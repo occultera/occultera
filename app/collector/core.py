@@ -13,10 +13,12 @@ from ..i18n import t
 from ..wazuh import indexer_health as IH
 from ..wazuh.api import WazuhAPI
 from ..wazuh.indexer import Indexer
-from ..wazuh.schema import S, bind
+from ..wazuh.schema import V4, S, bind, to_logical_doc
 from .extras import ExtrasMixin
 from .health import HealthMixin
 from .util import _b, accept_flags, iso, rng
+
+FULL_LOG = V4.FULL_LOG   # samples are handed over with 4.x names
 
 
 class Collector(HealthMixin, ExtrasMixin):
@@ -136,9 +138,9 @@ class Collector(HealthMixin, ExtrasMixin):
         for b in _b(r["aggregations"]["r"]):
             d = _b(b["d"])
             hit = b["s"]["hits"]["hits"]
-            sample = hit[0]["_source"] if hit else {}
-            if S.FULL_LOG in sample:
-                sample[S.FULL_LOG] = sample[S.FULL_LOG][:400]
+            sample = to_logical_doc(hit[0]["_source"]) if hit else {}   # 4.x names (the same dict on 4.x)
+            if FULL_LOG in sample:
+                sample[FULL_LOG] = sample[FULL_LOG][:400]
             out.append({
                 "id": b["key"], "count": b["doc_count"], "level": int(b["l"]["value"] or 0),
                 "desc": d[0]["key"] if d else "",

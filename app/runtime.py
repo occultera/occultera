@@ -48,6 +48,7 @@ from .watch import WatchMixin
 from .wazuh.api import WazuhAPI
 from .wazuh.indexer import Indexer
 from .wazuh.schema import bind as bind_schema
+from .wazuh.v5.indexer import adapt as adapt_indexer
 from .weekly import WeeklyMixin
 
 log = logging.getLogger("wdt")
@@ -93,6 +94,7 @@ class Runtime(KnowledgeIOMixin, RunMixin, ExternalMixin, ReviewMixin, RuleDeploy
                 api = WazuhAPI(e.api) if e.api else None
                 store = IndexStore(ix, e.storage_prefix)
             self.envs[e.id] = EnvRuntime(e, ix, api, store)
+            adapt_indexer(self.envs[e.id])   # wazuh_version: 5 reads through the 5.x adapter; 4.x unchanged
 
     # ------------------------------------------------------------ helpers
     def llm_cfg(self, env: Environment) -> LLMConfig:

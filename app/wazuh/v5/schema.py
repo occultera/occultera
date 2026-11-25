@@ -7,7 +7,8 @@ state indices, DECODER_PARENT is the decoder chain, the 4.x ``data.*`` bag becom
 vulnerability alerts live in the state index only.
 
 The level is categorical on 5.x (``wazuh.rule.level`` = informational … critical). Occultera keeps numeric
-thresholds; a threshold selects the severities whose band in ``LEVEL_BANDS`` overlaps it.
+levels: ``RULE_LEVEL`` is ``occultera_level``, a query-time number the 5.x indexer wrapper provides
+(``v5/indexer.py``), and a threshold selects the severities whose band in ``LEVEL_BANDS`` overlaps it.
 """
 from __future__ import annotations
 
@@ -15,6 +16,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..schema import LEVEL_BANDS, Schema
+
+LEVEL = "occultera_level"            # numeric level (derived at query time; no dots: those break derived queries)
+LEVEL_KEYWORD = "wazuh.rule.level"   # what 5.x stores
 
 
 def severities_between(gte: int | None = None, lte: int | None = None) -> list[str]:
@@ -26,18 +30,18 @@ def severities_between(gte: int | None = None, lte: int | None = None) -> list[s
 @dataclass(frozen=True)
 class SchemaV5(Schema):
     def level_gte(self, n: int) -> dict[str, Any]:
-        return {"terms": {self.RULE_LEVEL: severities_between(gte=n)}}
+        return {"terms": {LEVEL_KEYWORD: severities_between(gte=n)}}
 
     def level_range(self, gte: int | None = None, lte: int | None = None) -> dict[str, Any]:
-        return {"terms": {self.RULE_LEVEL: severities_between(gte, lte)}}
+        return {"terms": {LEVEL_KEYWORD: severities_between(gte, lte)}}
 
 
 V5 = SchemaV5(
     version=5, alerts_index="wazuh-findings-v5-*", vuln_index="wazuh-states-vulnerabilities*",
     TS="@timestamp",
-    RULE_ID="wazuh.rule.id", RULE_LEVEL="wazuh.rule.level", RULE_DESC="wazuh.rule.title",
+    RULE_ID="wazuh.rule.id", RULE_LEVEL=LEVEL, RULE_DESC="wazuh.rule.title",
     RULE_GROUPS="wazuh.rule.tags", MITRE="wazuh.rule.mitre", MITRE_ID="wazuh.rule.mitre.technique.id",
-    MITRE_TACTIC="wazuh.rule.mitre.tactic.name",
+    MITRE_TACTIC="wazuh.rule.mitre.tactic.name", MITRE_NAME="wazuh.rule.mitre.technique.name",
     AGENT_ID="wazuh.agent.id", AGENT_NAME="wazuh.agent.name", AGENT_IP="wazuh.agent.host.ip",
     MANAGER="wazuh.cluster.node", LOCATION="wazuh.protocol.location",
     DECODER="wazuh.integration.name", DECODER_PARENT="wazuh.integration.decoders",

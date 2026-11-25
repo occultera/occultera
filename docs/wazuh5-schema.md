@@ -79,3 +79,20 @@ There is no numeric level in 5.x. To keep thresholds working, Occultera maps eac
   `/tasks/status`. Inventory, vulnerabilities and SCA come only from the `wazuh-states-*` indices. As a
   consequence: `logtest=False`, `rule_deploy=False`, and `detect.py` cannot rely on `/manager/info`.
 - The API rate-limits quickly (429 after about 20 requests a minute without a token).
+
+## Normalisation (how 4.x-shaped code reads 5.x)
+
+- The 5.x schema names the level `occultera_level`: a number (`SEVERITY_LEVELS`) that `app/wazuh/v5/indexer.py`
+  provides. Only environments bound to 5.x get this wrapper; 4.x environments keep the plain indexer.
+- Aggregations on the level use an OpenSearch derived field (painless over `_source`). Tested on 3.6.0:
+  `max` and `terms` work across `wazuh-findings-v5-*`. Queries on a derived field return no hits across the
+  pattern, and a dotted derived name (`occultera.level`) does not query even on one index. Sorting on a
+  derived field is refused.
+- So level filters (`range`/`term`/`terms`/`exists`, and `rule.level:…` in query text) become `terms` on the
+  `wazuh.rule.level` keyword, and a sort on the level becomes a script sort on the keyword. Unsupported
+  level syntax in query text is refused (fail closed).
+- Returned documents get `occultera_level`; level buckets get int keys (the derived field answers `12.0`).
+- What the AI reads uses 4.x names: tool events (`_compact_event`), `aggregate_alerts` field names and the
+  collector's samples (`schema.to_logical_doc`, which returns the same object on 4.x).
+- Still open: the API side. On 5.x `/agents?select=node_name` is refused and `/manager/status` is gone, so
+  coverage, inactive agents and daemon health fail in the collector.

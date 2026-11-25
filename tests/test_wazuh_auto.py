@@ -56,7 +56,7 @@ async def test_two_auto_environments_bind_their_own_schema():
         await asyncio.sleep(0)
         return W.S.RULE_LEVEL
 
-    assert await asyncio.gather(level(a), level(b)) == ["rule.level", "wazuh.rule.level"]
+    assert await asyncio.gather(level(a), level(b)) == ["rule.level", "occultera_level"]
 
 
 async def test_auto_without_an_answer_stays_on_4x():

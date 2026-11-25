@@ -18,14 +18,15 @@ def test_v5_is_registered_with_its_indices_and_capabilities():
 
 
 def test_v5_translates_the_4x_vocabulary():
-    for logical, physical in [("rule.level", "wazuh.rule.level"), ("rule.id", "wazuh.rule.id"),
+    for logical, physical in [("rule.level", "occultera_level"), ("rule.id", "wazuh.rule.id"),
                               ("agent.name", "wazuh.agent.name"), ("data.srcip", "source.ip"),
                               ("timestamp", "@timestamp"), ("full_log", "event.original"),
                               ("syscheck.path", "file.path")]:
         assert W.to_physical(logical, V5) == physical
         assert W.to_physical(logical, W.V4) == logical
     assert W.to_logical("source.ip", V5) == "data.srcip"
-    assert W.to_physical("rule.mitre.technique", V5) == "wazuh.rule.mitre.technique"   # prefix match
+    assert W.to_physical("rule.mitre.technique", V5) == "wazuh.rule.mitre.technique.name"
+    assert W.to_physical("rule.mitre.foo", V5) == "wazuh.rule.mitre.foo"                # prefix match
 
 
 @pytest.mark.parametrize("gte,lte,expected", [
@@ -93,5 +94,5 @@ async def test_4x_and_5x_environments_run_side_by_side():
 
     v4, v5 = await asyncio.gather(one("4"), one("5"))
     assert v4 == ("rule.level", {"range": {"rule.level": {"gte": 7}}}, True)
-    assert v5 == ("wazuh.rule.level", {"terms": {"wazuh.rule.level": ["medium", "high", "critical"]}}, False)
+    assert v5 == ("occultera_level", {"terms": {"wazuh.rule.level": ["medium", "high", "critical"]}}, False)
     assert W.current() is W.V4

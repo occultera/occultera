@@ -33,6 +33,7 @@ class Schema:
     MITRE: str = "rule.mitre"
     MITRE_ID: str = "rule.mitre.id"
     MITRE_TACTIC: str = "rule.mitre.tactic"
+    MITRE_NAME: str = "rule.mitre.technique"     # technique names, in the order of MITRE_ID
     # where it came from
     AGENT_ID: str = "agent.id"
     AGENT_NAME: str = "agent.name"
@@ -137,6 +138,40 @@ def to_logical(name: str, schema: Schema | None = None) -> str:
         if getattr(sc, attr) == name:
             return k
     return name
+
+def dig(doc: Any, path: str) -> Any:
+    """The value at a dotted path of a nested document, None when absent."""
+    for p in path.split("."):
+        doc = doc.get(p) if isinstance(doc, dict) else None
+    return doc
+
+
+def to_logical_doc(src: dict, schema: Schema | None = None) -> dict:
+    """A document of the bound schema with 4.x field names, for what the AI reads (the same object on 4.x).
+
+    Only fields the schema names are kept, leaves only; when two 4.x names share one field the first wins."""
+    sc = schema or _CUR.get()
+    if sc is V4:
+        return src
+    out: dict[str, Any] = {}
+    seen: set[str] = set()
+    for logical, attr in LOGICAL.items():
+        phys = getattr(sc, attr)
+        v = dig(src, phys)
+        if v is None or isinstance(v, dict) or phys in seen:
+            continue
+        seen.add(phys)
+        cur = out
+        *head, last = logical.split(".")
+        for p in head:
+            nxt = cur.setdefault(p, {})
+            if not isinstance(nxt, dict):
+                break
+            cur = nxt
+        else:
+            cur[last] = v
+    return out
+
 
 # 5.x severity → the 4.x-style level Occultera uses for thresholds (Wazuh publishes no mapping; this is ours).
 SEVERITY_LEVELS = {"informational": 3, "low": 6, "medium": 9, "high": 12, "critical": 15}

@@ -6,6 +6,7 @@ from __future__ import annotations
 from .store import now_iso
 from .wazuh.resolve import is_auto, resolve
 from .wazuh.schema import S, bind
+from .wazuh.v5.indexer import adapt, raw_indexer
 
 
 class DiagnosticsMixin:
@@ -17,10 +18,11 @@ class DiagnosticsMixin:
         found = None
         if is_auto(env):   # wazuh_version: auto follows the server, so the steps below query the right schema
             try:
-                found = await resolve(env, rt.api, rt.ix)
+                found = await resolve(env, rt.api, raw_indexer(rt.ix))
             except Exception:  # noqa: BLE001 - the "wazuh" step reports why
                 pass
             bind(env)
+            adapt(rt)
 
         async def step(key, coro):
             try:

@@ -32,7 +32,7 @@ from ..sources import SourcePolicyError
 from ..store import KNOWLEDGE_KINDS, Repo
 from ..wazuh.api import WazuhAPI
 from ..wazuh.indexer import Indexer
-from ..wazuh.schema import S, bind
+from ..wazuh.schema import S, bind, to_logical
 from .events import _compact_event, _filters, event_fields  # noqa: F401
 from .sourcetools import SourceTools
 from .specs import (  # noqa: F401 - re-exported for app.mcp, app.reporting, app.web.ui
@@ -153,9 +153,9 @@ class ToolBox(SourceTools):
             row = {"key": b["key"], "count": b["doc_count"], "first": b["first"].get("value_as_string"),
                    "last": b["last"].get("value_as_string")}
             if sub and "sub" in b:
-                row[sub] = {s["key"]: s["doc_count"] for s in _b(b["sub"])}
+                row[to_logical(sub)] = {s["key"]: s["doc_count"] for s in _b(b["sub"])}
             out.append(row)
-        return {"total": r["hits"]["total"]["value"], "field": fld, "buckets": out,
+        return {"total": r["hits"]["total"]["value"], "field": to_logical(fld), "buckets": out,
                 "other": r["aggregations"]["x"].get("sum_other_doc_count", 0)}
 
     async def rule_timeline(self, a):

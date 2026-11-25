@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from .wazuh.schema import S, bind
+from .wazuh.schema import S, bind, dig
 
 # Enterprise ATT&CK tactics, in kill-chain order. Wazuh writes the tactic *name* into rule.mitre.tactic.
 TACTICS: list[tuple[str, str]] = [
@@ -56,8 +56,8 @@ def _technique_name(top_hits: dict, tid: str) -> str:
     """The technique name that belongs to ``tid``: Wazuh writes ``rule.mitre.id`` and ``rule.mitre.technique`` as
     two lists in the same order, so the name is at the id's position."""
     hits = ((top_hits or {}).get("hits") or {}).get("hits") or []
-    m = (((hits[0].get("_source") or {}).get("rule") or {}).get("mitre") or {}) if hits else {}
-    ids, names = m.get("id") or [], m.get("technique") or []
+    src = (hits[0].get("_source") or {}) if hits else {}
+    ids, names = dig(src, S.MITRE_ID) or [], dig(src, S.MITRE_NAME) or []
     ids, names = (ids if isinstance(ids, list) else [ids]), (names if isinstance(names, list) else [names])
     if tid in ids and ids.index(tid) < len(names):
         return str(names[ids.index(tid)])

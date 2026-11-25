@@ -8,7 +8,7 @@ from typing import Any
 
 from ..collector import iso
 from ..query_guard import field, query_string, time_range
-from ..wazuh.schema import S
+from ..wazuh.schema import S, to_logical
 
 
 def event_fields() -> list[str]:
@@ -55,5 +55,5 @@ def _compact_event(src: dict) -> dict:
             cur = cur.get(p) if isinstance(cur, dict) else None
         if isinstance(cur, dict):
             cur = json.dumps(cur, ensure_ascii=False)[:300]
-        put(f, cur)
+        put(to_logical(f), cur)   # the model always sees 4.x names (identical on 4.x)
     return out

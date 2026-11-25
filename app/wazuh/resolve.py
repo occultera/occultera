@@ -17,6 +17,7 @@ from typing import Any
 
 from .detect import Detection, detect
 from .schema import RESOLVED, SCHEMAS, V4
+from .v5.indexer import adapt, raw_indexer
 
 log = logging.getLogger("wdt")
 
@@ -54,7 +55,8 @@ async def resolve_all(runtimes: Iterable[Any], timeout: float = TIMEOUT) -> None
 
     async def one(rt: Any) -> None:
         try:
-            d = await resolve(rt.env, rt.api, rt.ix, timeout)
+            d = await resolve(rt.env, rt.api, raw_indexer(rt.ix), timeout)
+            adapt(rt)
         except Exception as e:  # noqa: BLE001 - an unreachable server must not stop the start
             log.warning("wazuh_version auto: %s: could not detect the version (%s); keeping 4.x", rt.env.id, e)
             return

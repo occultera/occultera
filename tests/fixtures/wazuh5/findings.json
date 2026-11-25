@@ -1,0 +1,3122 @@
+{
+ "source": "Wazuh 5.0.0-rc2 lab, wazuh-findings-v5-*, 20 newest, masked",
+ "docs": [
+  {
+   "process": {
+    "name": "sudo",
+    "pid": 1360201,
+    "working_directory": "/opt/occultera-dev/occultera",
+    "command_line": "/usr/bin/cat /opt/wazuh-docker/single-node/config/credentials/manager.env"
+   },
+   "@timestamp": "2026-11-25T13:16:45.304794103Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "user": [
+     "user01",
+     "root"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "low",
+     "compliance": {
+      "iso_27001": [
+       "A.8.2",
+       "A.8.5",
+       "A.8.15"
+      ],
+      "hipaa": [
+       "164.308.a.1.ii.D",
+       "164.308.a.5.ii.A",
+       "164.312.b"
+      ],
+      "pci_dss": [
+       "7.2",
+       "192.0.2.10",
+       "10.2.2"
+      ],
+      "tsc": [
+       "CC6.2",
+       "CC6.3",
+       "CC7.2"
+      ],
+      "nis2": [
+       "21.2.a",
+       "21.2.e",
+       "23"
+      ],
+      "nist_800_171": [
+       "3.1.5",
+       "3.1.6",
+       "3.3.1"
+      ],
+      "fedramp": [
+       "AC-6",
+       "AU-6",
+       "IR-4"
+      ],
+      "nist_800_53": [
+       "AC-6",
+       "AU-9",
+       "AU-12"
+      ],
+      "cmmc": [
+       "AC.L1-3.1.1",
+       "AC.L2-3.1.5",
+       "AU.L2-3.3.1"
+      ],
+      "gdpr": [
+       "IV_32.1.a",
+       "IV_33.1"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Abuse Elevation Control Mechanism"
+       ],
+       "id": [
+        "T1548"
+       ]
+      },
+      "subtechnique": {
+       "name": [
+        "Sudo and Sudo Caching"
+       ],
+       "id": [
+        "T1548.003"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Privilege Escalation"
+       ],
+       "id": [
+        "TA0004"
+       ]
+      }
+     },
+     "id": "8784f095-729a-5912-9315-000000000000",
+     "title": "Sudo command executed - user01",
+     "tags": [
+      "low",
+      "wazuh-generic-1",
+      "attack.privilege-escalation",
+      "attack.t1548",
+      "attack.t1548.003"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "480044e7-03d0-4673-a438-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "event": {
+    "original": "Nov 25 13:16:42 host-01 sudo[1360201]: user01 : TTY=/dev/pts/2 ; PWD=/opt/occultera-dev/occultera ; USER=root ; COMMAND=/usr/bin/cat /opt/wazuh-docker/single-node/config/credentials/manager.env",
+    "kind": "event",
+    "start": "2026-11-25T13:16:42.000Z",
+    "action": "sudo",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "authentication",
+     "process"
+    ],
+    "type": [
+     "start"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "Z4LaEqIBp8Jui-jsNHo3",
+    "outcome": "success"
+   },
+   "message": "user01 : TTY=/dev/pts/2 ; PWD=/opt/occultera-dev/occultera ; USER=root ; COMMAND=/usr/bin/cat /opt/wazuh-docker/single-node/config/credentials/manager.env",
+   "user": {
+    "effective": {
+     "name": "root"
+    },
+    "name": "user01"
+   }
+  },
+  {
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "syscollector",
+     "queue": 100
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "wazuh-it-hygiene",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/wazuh-it-hygiene/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "low",
+     "compliance": {
+      "iso_27001": [
+       "A.5.16",
+       "A.5.18",
+       "A.8.15"
+      ],
+      "hipaa": [
+       "164.308.a.1.ii.D",
+       "164.308.a.3",
+       "164.312.a.2.i"
+      ],
+      "pci_dss": [
+       "8.3.2",
+       "7.2",
+       "192.0.2.10"
+      ],
+      "tsc": [
+       "CC6.2",
+       "CC7.2",
+       "CC7.3"
+      ],
+      "nis2": [
+       "21.2.a",
+       "21.2.e",
+       "23"
+      ],
+      "nist_800_171": [
+       "3.1.1",
+       "3.5.1",
+       "3.3.1"
+      ],
+      "fedramp": [
+       "AC-2",
+       "AU-6",
+       "IR-4"
+      ],
+      "nist_800_53": [
+       "AC-2",
+       "AU-6",
+       "SI-4"
+      ],
+      "cmmc": [
+       "AC.L1-3.1.1",
+       "AC.L2-3.1.2",
+       "AU.L2-3.3.1"
+      ],
+      "gdpr": [
+       "IV_32.1.a",
+       "IV_33.1",
+       "IV_34.1"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Account Manipulation"
+       ],
+       "id": [
+        "T1098"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Persistence"
+       ],
+       "id": [
+        "TA0003"
+       ]
+      }
+     },
+     "id": "fd9a10e4-ca0f-5a4c-9a27-000000000000",
+     "title": "User account user01 modified",
+     "tags": [
+      "low",
+      "wazuh-generic-1",
+      "attack.persistence",
+      "attack.t1098"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "a9b31619-6ae7-4ff2-9424-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "@timestamp": "2026-11-25T13:04:25.097517903Z",
+   "event": {
+    "original": "{\"collector\":\"dbsync_users\",\"data\":{\"event\":{\"changed_fields\":[\"user.groups\",\"user.last_login\"],\"created\":\"2026-11-25T13:04:23.715Z\",\"type\":\"modified\"},\"host\":{\"ip\":null},\"login\":{\"status\":false,\"tty\":null,\"type\":null},\"process\":{\"pid\":0},\"user\":{\"auth_failures\":{\"count\":-1,\"timestamp\":null},\"created\":null,\"full_name\":\"user01\",\"group\":{\"id\":1000,\"id_signed\":1000},\"groups\":[\"user01\",\"adm\",\"cdrom\",\"sudo\",\"dip\",\"plugdev\",\"users\",\"lpadmin\",\"lxd\",\"docker\"],\"home\":\"/home/user01\",\"id\":\"1000\",\"is_hidden\":false,\"is_remote\":false,\"last_login\":\"2026-11-25T13:02:31.000Z\",\"name\":\"user01\",\"password\":{\"expiration_date\":null,\"hash_algorithm\":\"6\",\"inactive_days\":-1,\"last_change\":1780963200,\"max_days_between_changes\":99999,\"min_days_between_changes\":0,\"status\":\"active\",\"warning_days_before_expiration\":7},\"previous\":{\"groups\":[\"user01\",\"adm\",\"cdrom\",\"sudo\",\"dip\",\"plugdev\",\"users\",\"lpadmin\",\"lxd\"],\"last_login\":\"2026-11-24T10:03:52.000Z\"},\"roles\":[\"sudo\"],\"shell\":\"/bin/bash\",\"type\":null,\"uid_signed\":1000,\"uuid\":null}},\"module\":\"inventory\"}",
+    "kind": "event",
+    "created": "2026-11-25T13:04:23.715Z",
+    "action": "user-modified",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "iam"
+    ],
+    "type": [
+     "change",
+     "user"
+    ],
+    "doc_id": "S4LOEqIBp8Jui-js53q-",
+    "outcome": "success",
+    "changed_fields": [
+     "user.groups",
+     "user.last_login"
+    ]
+   },
+   "user": {
+    "target": {
+     "full_name": "user01",
+     "roles": [
+      "sudo"
+     ],
+     "name": "user01",
+     "id": "1000",
+     "group": {
+      "id": "1000"
+     }
+    }
+   }
+  },
+  {
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "syscollector",
+     "queue": 100
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "wazuh-it-hygiene",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/wazuh-it-hygiene/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "informational",
+     "compliance": {
+      "iso_27001": [
+       "A.8.15",
+       "A.8.8",
+       "A.8.22",
+       "A.6.8"
+      ],
+      "hipaa": [
+       "164.308.a.1.ii.D",
+       "164.308.a.6",
+       "164.312.b"
+      ],
+      "pci_dss": [
+       "6.3",
+       "10.2.2",
+       "11.4"
+      ],
+      "tsc": [
+       "A1.2",
+       "CC6.2",
+       "CC7.2"
+      ],
+      "nis2": [
+       "21.2.a",
+       "21.2.e",
+       "23"
+      ],
+      "nist_800_171": [
+       "3.3.8",
+       "3.4.1",
+       "3.4.2",
+       "3.4.7",
+       "3.14.1"
+      ],
+      "fedramp": [
+       "AU-6",
+       "CA-7",
+       "CM-3",
+       "SI-4"
+      ],
+      "nist_800_53": [
+       "AU-6",
+       "CA-7",
+       "CM-3",
+       "SI-4"
+      ],
+      "cmmc": [
+       "AU.L2-3.3.1",
+       "CA.L2-3.12.1",
+       "SC.L2-3.13.1",
+       "SI.L2-3.14.1"
+      ],
+      "gdpr": [
+       "II_5.1.b",
+       "IV_32.1.a",
+       "IV_33.1"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Account Manipulation"
+       ],
+       "id": [
+        "T1098"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Persistence"
+       ],
+       "id": [
+        "TA0003"
+       ]
+      }
+     },
+     "id": "d36cbbc5-ec69-5ec2-a2dc-000000000000",
+     "title": "Wazuh IT Hygiene - User account modified",
+     "tags": [
+      "informational",
+      "wazuh-it-hygiene",
+      "attack.persistence",
+      "attack.t1098"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "a9b31619-6ae7-4ff2-9424-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "@timestamp": "2026-11-25T13:04:25.097517903Z",
+   "event": {
+    "original": "{\"collector\":\"dbsync_users\",\"data\":{\"event\":{\"changed_fields\":[\"user.groups\",\"user.last_login\"],\"created\":\"2026-11-25T13:04:23.715Z\",\"type\":\"modified\"},\"host\":{\"ip\":null},\"login\":{\"status\":false,\"tty\":null,\"type\":null},\"process\":{\"pid\":0},\"user\":{\"auth_failures\":{\"count\":-1,\"timestamp\":null},\"created\":null,\"full_name\":\"user01\",\"group\":{\"id\":1000,\"id_signed\":1000},\"groups\":[\"user01\",\"adm\",\"cdrom\",\"sudo\",\"dip\",\"plugdev\",\"users\",\"lpadmin\",\"lxd\",\"docker\"],\"home\":\"/home/user01\",\"id\":\"1000\",\"is_hidden\":false,\"is_remote\":false,\"last_login\":\"2026-11-25T13:02:31.000Z\",\"name\":\"user01\",\"password\":{\"expiration_date\":null,\"hash_algorithm\":\"6\",\"inactive_days\":-1,\"last_change\":1780963200,\"max_days_between_changes\":99999,\"min_days_between_changes\":0,\"status\":\"active\",\"warning_days_before_expiration\":7},\"previous\":{\"groups\":[\"user01\",\"adm\",\"cdrom\",\"sudo\",\"dip\",\"plugdev\",\"users\",\"lpadmin\",\"lxd\"],\"last_login\":\"2026-11-24T10:03:52.000Z\"},\"roles\":[\"sudo\"],\"shell\":\"/bin/bash\",\"type\":null,\"uid_signed\":1000,\"uuid\":null}},\"module\":\"inventory\"}",
+    "kind": "event",
+    "created": "2026-11-25T13:04:23.715Z",
+    "action": "user-modified",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "iam"
+    ],
+    "type": [
+     "change",
+     "user"
+    ],
+    "doc_id": "S4LOEqIBp8Jui-js53q-",
+    "outcome": "success",
+    "changed_fields": [
+     "user.groups",
+     "user.last_login"
+    ]
+   },
+   "user": {
+    "target": {
+     "full_name": "user01",
+     "roles": [
+      "sudo"
+     ],
+     "name": "user01",
+     "id": "1000",
+     "group": {
+      "id": "1000"
+     }
+    }
+   }
+  },
+  {
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "syscollector",
+     "queue": 100
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "wazuh-it-hygiene",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/wazuh-it-hygiene/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "informational",
+     "compliance": {
+      "iso_27001": [
+       "A.8.15",
+       "A.8.8",
+       "A.8.22",
+       "A.6.8"
+      ],
+      "hipaa": [
+       "164.308.a.1.ii.D",
+       "164.308.a.6",
+       "164.312.b"
+      ],
+      "pci_dss": [
+       "6.3",
+       "10.2.2",
+       "11.4"
+      ],
+      "tsc": [
+       "A1.2",
+       "CC6.2",
+       "CC7.2"
+      ],
+      "nis2": [
+       "21.2.a",
+       "21.2.e",
+       "23"
+      ],
+      "nist_800_171": [
+       "3.3.8",
+       "3.4.1",
+       "3.4.2",
+       "3.4.7",
+       "3.14.1"
+      ],
+      "fedramp": [
+       "AU-6",
+       "CA-7",
+       "CM-3",
+       "SI-4"
+      ],
+      "nist_800_53": [
+       "AU-6",
+       "CA-7",
+       "CM-3",
+       "SI-4"
+      ],
+      "cmmc": [
+       "AU.L2-3.3.1",
+       "CA.L2-3.12.1",
+       "SC.L2-3.13.1",
+       "SI.L2-3.14.1"
+      ],
+      "gdpr": [
+       "II_5.1.b",
+       "IV_32.1.a",
+       "IV_33.1"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Account Manipulation"
+       ],
+       "id": [
+        "T1098"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Persistence"
+       ],
+       "id": [
+        "TA0003"
+       ]
+      }
+     },
+     "id": "0c8ec7c8-c407-5107-9f9e-000000000000",
+     "title": "Wazuh IT Hygiene - Group modified",
+     "tags": [
+      "informational",
+      "wazuh-it-hygiene",
+      "attack.persistence",
+      "attack.t1098"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "7457bae3-a940-4c98-9e72-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "@timestamp": "2026-11-25T13:04:25.097505503Z",
+   "event": {
+    "original": "{\"collector\":\"dbsync_groups\",\"data\":{\"event\":{\"changed_fields\":[\"group.users\"],\"created\":\"2026-11-25T13:04:23.674Z\",\"type\":\"modified\"},\"group\":{\"description\":null,\"id\":119,\"id_signed\":119,\"is_hidden\":false,\"name\":\"docker\",\"previous\":{\"users\":null},\"users\":[\"user01\"],\"uuid\":null}},\"module\":\"inventory\"}",
+    "kind": "event",
+    "created": "2026-11-25T13:04:23.674Z",
+    "action": "group-modified",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "iam"
+    ],
+    "type": [
+     "change",
+     "group"
+    ],
+    "doc_id": "SILOEqIBp8Jui-js53q-",
+    "outcome": "success",
+    "changed_fields": [
+     "group.users"
+    ]
+   },
+   "group": {
+    "name": "docker",
+    "id": "119"
+   }
+  },
+  {
+   "process": {
+    "name": "sshd-session",
+    "pid": 1348170
+   },
+   "@timestamp": "2026-11-25T13:03:04.990007445Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "ip": [
+     "192.0.2.11"
+    ],
+    "user": [
+     "user01"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "informational",
+     "compliance": {
+      "hipaa": [
+       "164.308(a)(5)(ii)(C)"
+      ],
+      "nis2": [
+       "IR-3.2"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Valid Accounts"
+       ],
+       "id": [
+        "T1078"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Initial Access"
+       ],
+       "id": [
+        "TA0001"
+       ]
+      }
+     },
+     "id": "296b2f4a-afed-5ed8-96fe-000000000000",
+     "title": "Successful user authentication - user01",
+     "tags": [
+      "informational",
+      "wazuh-generic-1",
+      "attack.initial-access",
+      "attack.t1078"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "518e13f5-d616-41b0-ba38-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "source": {
+    "address": "192.0.2.11",
+    "port": 56521,
+    "ip": "192.0.2.11"
+   },
+   "event": {
+    "reason": "Accepted password",
+    "original": "Nov 25 13:02:59 host-01 sshd-session[1348170]: Accepted password for user01 from 192.0.2.11 port 56521 ssh2",
+    "kind": "event",
+    "start": "2026-11-25T13:02:59.000Z",
+    "action": "logged-in",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "authentication",
+     "session"
+    ],
+    "type": [
+     "start"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "6YLNEqIBp8Jui-jsr3go",
+    "outcome": "success"
+   },
+   "message": "Accepted password for user01 from 192.0.2.11 port 56521 ssh2",
+   "user": {
+    "name": "user01"
+   }
+  },
+  {
+   "process": {
+    "name": "sshd-session",
+    "pid": 1347634
+   },
+   "@timestamp": "2026-11-25T13:02:34.944901308Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "ip": [
+     "192.0.2.11"
+    ],
+    "user": [
+     "user01"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "informational",
+     "compliance": {
+      "hipaa": [
+       "164.308(a)(5)(ii)(C)"
+      ],
+      "nis2": [
+       "IR-3.2"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Valid Accounts"
+       ],
+       "id": [
+        "T1078"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Initial Access"
+       ],
+       "id": [
+        "TA0001"
+       ]
+      }
+     },
+     "id": "296b2f4a-afed-5ed8-96fe-000000000000",
+     "title": "Successful user authentication - user01",
+     "tags": [
+      "informational",
+      "wazuh-generic-1",
+      "attack.initial-access",
+      "attack.t1078"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "508d94be-ec83-42c8-ae74-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "source": {
+    "address": "192.0.2.11",
+    "port": 53633,
+    "ip": "192.0.2.11"
+   },
+   "event": {
+    "reason": "Accepted password",
+    "original": "Nov 25 13:02:31 host-01 sshd-session[1347634]: Accepted password for user01 from 192.0.2.11 port 53633 ssh2",
+    "kind": "event",
+    "start": "2026-11-25T13:02:31.000Z",
+    "action": "logged-in",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "authentication",
+     "session"
+    ],
+    "type": [
+     "start"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "5oLNEqIBp8Jui-jsEnji",
+    "outcome": "success"
+   },
+   "message": "Accepted password for user01 from 192.0.2.11 port 53633 ssh2",
+   "user": {
+    "name": "user01"
+   }
+  },
+  {
+   "process": {
+    "name": "sshd-session",
+    "pid": 1347576
+   },
+   "@timestamp": "2026-11-25T13:02:34.944847277Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "ip": [
+     "192.0.2.11"
+    ],
+    "user": [
+     "user01"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "informational",
+     "compliance": {
+      "hipaa": [
+       "164.308(a)(5)(ii)(C)"
+      ],
+      "nis2": [
+       "IR-3.2"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Valid Accounts"
+       ],
+       "id": [
+        "T1078"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Initial Access"
+       ],
+       "id": [
+        "TA0001"
+       ]
+      }
+     },
+     "id": "296b2f4a-afed-5ed8-96fe-000000000000",
+     "title": "Successful user authentication - user01",
+     "tags": [
+      "informational",
+      "wazuh-generic-1",
+      "attack.initial-access",
+      "attack.t1078"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "9e1d3ef7-75ae-4f85-8b19-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "source": {
+    "address": "192.0.2.11",
+    "port": 50913,
+    "ip": "192.0.2.11"
+   },
+   "event": {
+    "reason": "Accepted password",
+    "original": "Nov 25 13:02:31 host-01 sshd-session[1347576]: Accepted password for user01 from 192.0.2.11 port 50913 ssh2",
+    "kind": "event",
+    "start": "2026-11-25T13:02:31.000Z",
+    "action": "logged-in",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "authentication",
+     "session"
+    ],
+    "type": [
+     "start"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "54LNEqIBp8Jui-jsEnji",
+    "outcome": "success"
+   },
+   "message": "Accepted password for user01 from 192.0.2.11 port 50913 ssh2",
+   "user": {
+    "name": "user01"
+   }
+  },
+  {
+   "process": {
+    "name": "sudo",
+    "pid": 1341975,
+    "working_directory": "/opt/occultera-dev",
+    "command_line": "/usr/bin/install -m 600 -o user01 -g user01 /root/occultera-api-pass /home/user01/occultera-api-pass"
+   },
+   "@timestamp": "2026-11-25T12:56:54.739136880Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "user": [
+     "root",
+     "root"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "low",
+     "compliance": {
+      "iso_27001": [
+       "A.8.2",
+       "A.8.5",
+       "A.8.15"
+      ],
+      "hipaa": [
+       "164.308.a.1.ii.D",
+       "164.308.a.5.ii.A",
+       "164.312.b"
+      ],
+      "pci_dss": [
+       "7.2",
+       "192.0.2.10",
+       "10.2.2"
+      ],
+      "tsc": [
+       "CC6.2",
+       "CC6.3",
+       "CC7.2"
+      ],
+      "nis2": [
+       "21.2.a",
+       "21.2.e",
+       "23"
+      ],
+      "nist_800_171": [
+       "3.1.5",
+       "3.1.6",
+       "3.3.1"
+      ],
+      "fedramp": [
+       "AC-6",
+       "AU-6",
+       "IR-4"
+      ],
+      "nist_800_53": [
+       "AC-6",
+       "AU-9",
+       "AU-12"
+      ],
+      "cmmc": [
+       "AC.L1-3.1.1",
+       "AC.L2-3.1.5",
+       "AU.L2-3.3.1"
+      ],
+      "gdpr": [
+       "IV_32.1.a",
+       "IV_33.1"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Abuse Elevation Control Mechanism"
+       ],
+       "id": [
+        "T1548"
+       ]
+      },
+      "subtechnique": {
+       "name": [
+        "Sudo and Sudo Caching"
+       ],
+       "id": [
+        "T1548.003"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Privilege Escalation"
+       ],
+       "id": [
+        "TA0004"
+       ]
+      }
+     },
+     "id": "8784f095-729a-5912-9315-000000000000",
+     "title": "Sudo command executed - root",
+     "tags": [
+      "low",
+      "wazuh-generic-1",
+      "attack.privilege-escalation",
+      "attack.t1548",
+      "attack.t1548.003"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "267f99ce-5a80-4430-844a-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "event": {
+    "original": "Nov 25 12:56:49 host-01 sudo[1341975]: root : TTY=/dev/pts/3 ; PWD=/opt/occultera-dev ; USER=root ; COMMAND=/usr/bin/install -m 600 -o user01 -g user01 /root/occultera-api-pass /home/user01/occultera-api-pass",
+    "kind": "event",
+    "start": "2026-11-25T12:56:49.000Z",
+    "action": "sudo",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "authentication",
+     "process"
+    ],
+    "type": [
+     "start"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "xILHEqIBp8Jui-js4nhd",
+    "outcome": "success"
+   },
+   "message": "root : TTY=/dev/pts/3 ; PWD=/opt/occultera-dev ; USER=root ; COMMAND=/usr/bin/install -m 600 -o user01 -g user01 /root/occultera-api-pass /home/user01/occultera-api-pass",
+   "user": {
+    "effective": {
+     "name": "root"
+    },
+    "name": "root"
+   }
+  },
+  {
+   "process": {
+    "name": "sudo",
+    "pid": 1341969,
+    "working_directory": "/opt/occultera-dev",
+    "command_line": "/usr/bin/install -m 600 -o user01 -g user01 /root/wazuhpass /home/user01/wazuhpass"
+   },
+   "@timestamp": "2026-11-25T12:56:54.739111183Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "user": [
+     "root",
+     "root"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "low",
+     "compliance": {
+      "iso_27001": [
+       "A.8.2",
+       "A.8.5",
+       "A.8.15"
+      ],
+      "hipaa": [
+       "164.308.a.1.ii.D",
+       "164.308.a.5.ii.A",
+       "164.312.b"
+      ],
+      "pci_dss": [
+       "7.2",
+       "192.0.2.10",
+       "10.2.2"
+      ],
+      "tsc": [
+       "CC6.2",
+       "CC6.3",
+       "CC7.2"
+      ],
+      "nis2": [
+       "21.2.a",
+       "21.2.e",
+       "23"
+      ],
+      "nist_800_171": [
+       "3.1.5",
+       "3.1.6",
+       "3.3.1"
+      ],
+      "fedramp": [
+       "AC-6",
+       "AU-6",
+       "IR-4"
+      ],
+      "nist_800_53": [
+       "AC-6",
+       "AU-9",
+       "AU-12"
+      ],
+      "cmmc": [
+       "AC.L1-3.1.1",
+       "AC.L2-3.1.5",
+       "AU.L2-3.3.1"
+      ],
+      "gdpr": [
+       "IV_32.1.a",
+       "IV_33.1"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Abuse Elevation Control Mechanism"
+       ],
+       "id": [
+        "T1548"
+       ]
+      },
+      "subtechnique": {
+       "name": [
+        "Sudo and Sudo Caching"
+       ],
+       "id": [
+        "T1548.003"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Privilege Escalation"
+       ],
+       "id": [
+        "TA0004"
+       ]
+      }
+     },
+     "id": "8784f095-729a-5912-9315-000000000000",
+     "title": "Sudo command executed - root",
+     "tags": [
+      "low",
+      "wazuh-generic-1",
+      "attack.privilege-escalation",
+      "attack.t1548",
+      "attack.t1548.003"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "310d8c21-d303-4d4e-a09c-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "event": {
+    "original": "Nov 25 12:56:49 host-01 sudo[1341969]: root : TTY=/dev/pts/3 ; PWD=/opt/occultera-dev ; USER=root ; COMMAND=/usr/bin/install -m 600 -o user01 -g user01 /root/wazuhpass /home/user01/wazuhpass",
+    "kind": "event",
+    "start": "2026-11-25T12:56:49.000Z",
+    "action": "sudo",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "authentication",
+     "process"
+    ],
+    "type": [
+     "start"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "u4LHEqIBp8Jui-js4nhd",
+    "outcome": "success"
+   },
+   "message": "root : TTY=/dev/pts/3 ; PWD=/opt/occultera-dev ; USER=root ; COMMAND=/usr/bin/install -m 600 -o user01 -g user01 /root/wazuhpass /home/user01/wazuhpass",
+   "user": {
+    "effective": {
+     "name": "root"
+    },
+    "name": "root"
+   }
+  },
+  {
+   "process": {
+    "name": "sudo",
+    "pid": 1341963,
+    "working_directory": "/opt/occultera-dev",
+    "command_line": "/usr/bin/chown -R user01:user01 /opt/occultera-dev"
+   },
+   "@timestamp": "2026-11-25T12:56:54.739103796Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "user": [
+     "root",
+     "root"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "low",
+     "compliance": {
+      "iso_27001": [
+       "A.8.2",
+       "A.8.5",
+       "A.8.15"
+      ],
+      "hipaa": [
+       "164.308.a.1.ii.D",
+       "164.308.a.5.ii.A",
+       "164.312.b"
+      ],
+      "pci_dss": [
+       "7.2",
+       "192.0.2.10",
+       "10.2.2"
+      ],
+      "tsc": [
+       "CC6.2",
+       "CC6.3",
+       "CC7.2"
+      ],
+      "nis2": [
+       "21.2.a",
+       "21.2.e",
+       "23"
+      ],
+      "nist_800_171": [
+       "3.1.5",
+       "3.1.6",
+       "3.3.1"
+      ],
+      "fedramp": [
+       "AC-6",
+       "AU-6",
+       "IR-4"
+      ],
+      "nist_800_53": [
+       "AC-6",
+       "AU-9",
+       "AU-12"
+      ],
+      "cmmc": [
+       "AC.L1-3.1.1",
+       "AC.L2-3.1.5",
+       "AU.L2-3.3.1"
+      ],
+      "gdpr": [
+       "IV_32.1.a",
+       "IV_33.1"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Abuse Elevation Control Mechanism"
+       ],
+       "id": [
+        "T1548"
+       ]
+      },
+      "subtechnique": {
+       "name": [
+        "Sudo and Sudo Caching"
+       ],
+       "id": [
+        "T1548.003"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Privilege Escalation"
+       ],
+       "id": [
+        "TA0004"
+       ]
+      }
+     },
+     "id": "8784f095-729a-5912-9315-000000000000",
+     "title": "Sudo command executed - root",
+     "tags": [
+      "low",
+      "wazuh-generic-1",
+      "attack.privilege-escalation",
+      "attack.t1548",
+      "attack.t1548.003"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "74ed091e-6895-49b8-9cd9-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "event": {
+    "original": "Nov 25 12:56:49 host-01 sudo[1341963]: root : TTY=/dev/pts/3 ; PWD=/opt/occultera-dev ; USER=root ; COMMAND=/usr/bin/chown -R user01:user01 /opt/occultera-dev",
+    "kind": "event",
+    "start": "2026-11-25T12:56:49.000Z",
+    "action": "sudo",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "authentication",
+     "process"
+    ],
+    "type": [
+     "start"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "vILHEqIBp8Jui-js4nhd",
+    "outcome": "success"
+   },
+   "message": "root : TTY=/dev/pts/3 ; PWD=/opt/occultera-dev ; USER=root ; COMMAND=/usr/bin/chown -R user01:user01 /opt/occultera-dev",
+   "user": {
+    "effective": {
+     "name": "root"
+    },
+    "name": "root"
+   }
+  },
+  {
+   "process": {
+    "name": "usermod",
+    "pid": 1341956
+   },
+   "@timestamp": "2026-11-25T12:56:54.739082991Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "user": [
+     "user01"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "medium",
+     "compliance": {
+      "nis2": [
+       "IR-11.2",
+       "IR-3.2"
+      ],
+      "fedramp": [
+       "AC-2(7)"
+      ],
+      "nist_800_53": [
+       "AC-2(7)"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Account Manipulation"
+       ],
+       "id": [
+        "T1098"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Persistence"
+       ],
+       "id": [
+        "TA0003"
+       ]
+      }
+     },
+     "id": "43de540b-d859-5314-87ba-000000000000",
+     "title": "User user01  added to group docker",
+     "tags": [
+      "medium",
+      "wazuh-generic-2",
+      "attack.persistence",
+      "attack.t1098"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "f66099d8-8456-4a2e-9f46-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "event": {
+    "original": "Nov 25 12:56:49 host-01 usermod[1341956]: add 'user01' to shadow group 'docker'",
+    "kind": "event",
+    "start": "2026-11-25T12:56:49.000Z",
+    "action": "user-added-to-group",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "type": [
+     "group",
+     "change"
+    ],
+    "category": [
+     "iam"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "uoLHEqIBp8Jui-js4nhd",
+    "outcome": "success"
+   },
+   "message": "add 'user01' to shadow group 'docker'",
+   "user": {
+    "target": {
+     "name": "user01"
+    }
+   },
+   "group": {
+    "name": "docker"
+   }
+  },
+  {
+   "process": {
+    "name": "usermod",
+    "pid": 1341956
+   },
+   "@timestamp": "2026-11-25T12:56:54.739082991Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "user": [
+     "user01"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "low",
+     "compliance": {
+      "nis2": [
+       "IR-11.2",
+       "IR-3.2"
+      ],
+      "fedramp": [
+       "AC-2(7)"
+      ],
+      "nist_800_53": [
+       "AC-2(7)"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Account Manipulation"
+       ],
+       "id": [
+        "T1098"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Persistence",
+        "Privilege Escalation"
+       ],
+       "id": [
+        "TA0003",
+        "TA0004"
+       ]
+      }
+     },
+     "id": "786d98a8-b936-5459-b815-000000000000",
+     "title": "User user01  added to privileged group docker",
+     "tags": [
+      "low",
+      "wazuh-generic-1",
+      "attack.persistence",
+      "attack.privilege-escalation",
+      "attack.t1098"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "f66099d8-8456-4a2e-9f46-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "event": {
+    "original": "Nov 25 12:56:49 host-01 usermod[1341956]: add 'user01' to shadow group 'docker'",
+    "kind": "event",
+    "start": "2026-11-25T12:56:49.000Z",
+    "action": "user-added-to-group",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "type": [
+     "group",
+     "change"
+    ],
+    "category": [
+     "iam"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "uoLHEqIBp8Jui-js4nhd",
+    "outcome": "success"
+   },
+   "message": "add 'user01' to shadow group 'docker'",
+   "user": {
+    "target": {
+     "name": "user01"
+    }
+   },
+   "group": {
+    "name": "docker"
+   }
+  },
+  {
+   "process": {
+    "name": "usermod",
+    "pid": 1341956
+   },
+   "@timestamp": "2026-11-25T12:56:54.739081457Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "user": [
+     "user01"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "medium",
+     "compliance": {
+      "nis2": [
+       "IR-11.2",
+       "IR-3.2"
+      ],
+      "fedramp": [
+       "AC-2(7)"
+      ],
+      "nist_800_53": [
+       "AC-2(7)"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Account Manipulation"
+       ],
+       "id": [
+        "T1098"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Persistence"
+       ],
+       "id": [
+        "TA0003"
+       ]
+      }
+     },
+     "id": "43de540b-d859-5314-87ba-000000000000",
+     "title": "User user01  added to group docker",
+     "tags": [
+      "medium",
+      "wazuh-generic-2",
+      "attack.persistence",
+      "attack.t1098"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "8d1950a3-8d0a-451b-aed7-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "event": {
+    "original": "Nov 25 12:56:49 host-01 usermod[1341956]: add 'user01' to group 'docker'",
+    "kind": "event",
+    "start": "2026-11-25T12:56:49.000Z",
+    "action": "user-added-to-group",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "type": [
+     "group",
+     "change"
+    ],
+    "category": [
+     "iam"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "uYLHEqIBp8Jui-js4nhd",
+    "outcome": "success"
+   },
+   "message": "add 'user01' to group 'docker'",
+   "user": {
+    "target": {
+     "name": "user01"
+    }
+   },
+   "group": {
+    "name": "docker"
+   }
+  },
+  {
+   "process": {
+    "name": "usermod",
+    "pid": 1341956
+   },
+   "@timestamp": "2026-11-25T12:56:54.739081457Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "user": [
+     "user01"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "low",
+     "compliance": {
+      "nis2": [
+       "IR-11.2",
+       "IR-3.2"
+      ],
+      "fedramp": [
+       "AC-2(7)"
+      ],
+      "nist_800_53": [
+       "AC-2(7)"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Account Manipulation"
+       ],
+       "id": [
+        "T1098"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Persistence",
+        "Privilege Escalation"
+       ],
+       "id": [
+        "TA0003",
+        "TA0004"
+       ]
+      }
+     },
+     "id": "786d98a8-b936-5459-b815-000000000000",
+     "title": "User user01  added to privileged group docker",
+     "tags": [
+      "low",
+      "wazuh-generic-1",
+      "attack.persistence",
+      "attack.privilege-escalation",
+      "attack.t1098"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "8d1950a3-8d0a-451b-aed7-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "event": {
+    "original": "Nov 25 12:56:49 host-01 usermod[1341956]: add 'user01' to group 'docker'",
+    "kind": "event",
+    "start": "2026-11-25T12:56:49.000Z",
+    "action": "user-added-to-group",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "type": [
+     "group",
+     "change"
+    ],
+    "category": [
+     "iam"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "uYLHEqIBp8Jui-js4nhd",
+    "outcome": "success"
+   },
+   "message": "add 'user01' to group 'docker'",
+   "user": {
+    "target": {
+     "name": "user01"
+    }
+   },
+   "group": {
+    "name": "docker"
+   }
+  },
+  {
+   "process": {
+    "name": "sudo",
+    "pid": 1341953,
+    "working_directory": "/opt/occultera-dev",
+    "command_line": "/usr/sbin/usermod -aG docker user01"
+   },
+   "@timestamp": "2026-11-25T12:56:54.739078842Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "user": [
+     "root",
+     "root"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "low",
+     "compliance": {
+      "iso_27001": [
+       "A.8.2",
+       "A.8.5",
+       "A.8.15"
+      ],
+      "hipaa": [
+       "164.308.a.1.ii.D",
+       "164.308.a.5.ii.A",
+       "164.312.b"
+      ],
+      "pci_dss": [
+       "7.2",
+       "192.0.2.10",
+       "10.2.2"
+      ],
+      "tsc": [
+       "CC6.2",
+       "CC6.3",
+       "CC7.2"
+      ],
+      "nis2": [
+       "21.2.a",
+       "21.2.e",
+       "23"
+      ],
+      "nist_800_171": [
+       "3.1.5",
+       "3.1.6",
+       "3.3.1"
+      ],
+      "fedramp": [
+       "AC-6",
+       "AU-6",
+       "IR-4"
+      ],
+      "nist_800_53": [
+       "AC-6",
+       "AU-9",
+       "AU-12"
+      ],
+      "cmmc": [
+       "AC.L1-3.1.1",
+       "AC.L2-3.1.5",
+       "AU.L2-3.3.1"
+      ],
+      "gdpr": [
+       "IV_32.1.a",
+       "IV_33.1"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Abuse Elevation Control Mechanism"
+       ],
+       "id": [
+        "T1548"
+       ]
+      },
+      "subtechnique": {
+       "name": [
+        "Sudo and Sudo Caching"
+       ],
+       "id": [
+        "T1548.003"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Privilege Escalation"
+       ],
+       "id": [
+        "TA0004"
+       ]
+      }
+     },
+     "id": "8784f095-729a-5912-9315-000000000000",
+     "title": "Sudo command executed - root",
+     "tags": [
+      "low",
+      "wazuh-generic-1",
+      "attack.privilege-escalation",
+      "attack.t1548",
+      "attack.t1548.003"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "dfe68c0a-c320-49cd-9ab6-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "event": {
+    "original": "Nov 25 12:56:49 host-01 sudo[1341953]: root : TTY=/dev/pts/3 ; PWD=/opt/occultera-dev ; USER=root ; COMMAND=/usr/sbin/usermod -aG docker user01",
+    "kind": "event",
+    "start": "2026-11-25T12:56:49.000Z",
+    "action": "sudo",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "authentication",
+     "process"
+    ],
+    "type": [
+     "start"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "vYLHEqIBp8Jui-js4nhd",
+    "outcome": "success"
+   },
+   "message": "root : TTY=/dev/pts/3 ; PWD=/opt/occultera-dev ; USER=root ; COMMAND=/usr/sbin/usermod -aG docker user01",
+   "user": {
+    "effective": {
+     "name": "root"
+    },
+    "name": "root"
+   }
+  },
+  {
+   "process": {
+    "name": "sudo",
+    "pid": 1320202,
+    "working_directory": "/root",
+    "command_line": "/usr/bin/docker inspect 000000000000 000000000000 000000000000 000000000000 --format {{.Name}} {{index .Config.Labels \\\"com.docker.compose.project.working_dir\\\"}}"
+   },
+   "@timestamp": "2026-11-25T12:36:25.170781962Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "user": [
+     "root",
+     "root"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "low",
+     "compliance": {
+      "iso_27001": [
+       "A.8.2",
+       "A.8.5",
+       "A.8.15"
+      ],
+      "hipaa": [
+       "164.308.a.1.ii.D",
+       "164.308.a.5.ii.A",
+       "164.312.b"
+      ],
+      "pci_dss": [
+       "7.2",
+       "192.0.2.10",
+       "10.2.2"
+      ],
+      "tsc": [
+       "CC6.2",
+       "CC6.3",
+       "CC7.2"
+      ],
+      "nis2": [
+       "21.2.a",
+       "21.2.e",
+       "23"
+      ],
+      "nist_800_171": [
+       "3.1.5",
+       "3.1.6",
+       "3.3.1"
+      ],
+      "fedramp": [
+       "AC-6",
+       "AU-6",
+       "IR-4"
+      ],
+      "nist_800_53": [
+       "AC-6",
+       "AU-9",
+       "AU-12"
+      ],
+      "cmmc": [
+       "AC.L1-3.1.1",
+       "AC.L2-3.1.5",
+       "AU.L2-3.3.1"
+      ],
+      "gdpr": [
+       "IV_32.1.a",
+       "IV_33.1"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Abuse Elevation Control Mechanism"
+       ],
+       "id": [
+        "T1548"
+       ]
+      },
+      "subtechnique": {
+       "name": [
+        "Sudo and Sudo Caching"
+       ],
+       "id": [
+        "T1548.003"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Privilege Escalation"
+       ],
+       "id": [
+        "TA0004"
+       ]
+      }
+     },
+     "id": "8784f095-729a-5912-9315-000000000000",
+     "title": "Sudo command executed - root",
+     "tags": [
+      "low",
+      "wazuh-generic-1",
+      "attack.privilege-escalation",
+      "attack.t1548",
+      "attack.t1548.003"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "9635b4fd-490b-45df-ade9-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "event": {
+    "original": "Nov 25 12:36:21 host-01 sudo[1320202]: root : TTY=/dev/pts/3 ; PWD=/root ; USER=root ; COMMAND=/usr/bin/docker inspect 000000000000 000000000000 000000000000 000000000000 --format {{.Name}} {{index .Config.Labels \\\"com.docker.compose.project.working_dir\\\"}}",
+    "kind": "event",
+    "start": "2026-11-25T12:36:21.000Z",
+    "action": "sudo",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "authentication",
+     "process"
+    ],
+    "type": [
+     "start"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "5R61EqIBiLOeFmECEZF0",
+    "outcome": "success"
+   },
+   "message": "root : TTY=/dev/pts/3 ; PWD=/root ; USER=root ; COMMAND=/usr/bin/docker inspect 000000000000 000000000000 000000000000 000000000000 --format {{.Name}} {{index .Config.Labels \\\"com.docker.compose.project.working_dir\\\"}}",
+   "user": {
+    "effective": {
+     "name": "root"
+    },
+    "name": "root"
+   }
+  },
+  {
+   "process": {
+    "name": "sudo",
+    "pid": 1320205,
+    "working_directory": "/root",
+    "command_line": "/usr/bin/docker ps -q"
+   },
+   "@timestamp": "2026-11-25T12:36:25.170771779Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "user": [
+     "root",
+     "root"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "low",
+     "compliance": {
+      "iso_27001": [
+       "A.8.2",
+       "A.8.5",
+       "A.8.15"
+      ],
+      "hipaa": [
+       "164.308.a.1.ii.D",
+       "164.308.a.5.ii.A",
+       "164.312.b"
+      ],
+      "pci_dss": [
+       "7.2",
+       "192.0.2.10",
+       "10.2.2"
+      ],
+      "tsc": [
+       "CC6.2",
+       "CC6.3",
+       "CC7.2"
+      ],
+      "nis2": [
+       "21.2.a",
+       "21.2.e",
+       "23"
+      ],
+      "nist_800_171": [
+       "3.1.5",
+       "3.1.6",
+       "3.3.1"
+      ],
+      "fedramp": [
+       "AC-6",
+       "AU-6",
+       "IR-4"
+      ],
+      "nist_800_53": [
+       "AC-6",
+       "AU-9",
+       "AU-12"
+      ],
+      "cmmc": [
+       "AC.L1-3.1.1",
+       "AC.L2-3.1.5",
+       "AU.L2-3.3.1"
+      ],
+      "gdpr": [
+       "IV_32.1.a",
+       "IV_33.1"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Abuse Elevation Control Mechanism"
+       ],
+       "id": [
+        "T1548"
+       ]
+      },
+      "subtechnique": {
+       "name": [
+        "Sudo and Sudo Caching"
+       ],
+       "id": [
+        "T1548.003"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Privilege Escalation"
+       ],
+       "id": [
+        "TA0004"
+       ]
+      }
+     },
+     "id": "8784f095-729a-5912-9315-000000000000",
+     "title": "Sudo command executed - root",
+     "tags": [
+      "low",
+      "wazuh-generic-1",
+      "attack.privilege-escalation",
+      "attack.t1548",
+      "attack.t1548.003"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "30cd93d6-ba16-4c08-acb2-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "event": {
+    "original": "Nov 25 12:36:21 host-01 sudo[1320205]: root : TTY=/dev/pts/3 ; PWD=/root ; USER=root ; COMMAND=/usr/bin/docker ps -q",
+    "kind": "event",
+    "start": "2026-11-25T12:36:21.000Z",
+    "action": "sudo",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "authentication",
+     "process"
+    ],
+    "type": [
+     "start"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "5B61EqIBiLOeFmECEZF0",
+    "outcome": "success"
+   },
+   "message": "root : TTY=/dev/pts/3 ; PWD=/root ; USER=root ; COMMAND=/usr/bin/docker ps -q",
+   "user": {
+    "effective": {
+     "name": "root"
+    },
+    "name": "root"
+   }
+  },
+  {
+   "process": {
+    "name": "sudo",
+    "pid": 1320184,
+    "working_directory": "/root",
+    "command_line": "/usr/bin/docker ps --format table {{.Names}}\\\\t{{.Image}}\\\\t{{.Ports}}"
+   },
+   "@timestamp": "2026-11-25T12:36:25.170762719Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "user": [
+     "root",
+     "root"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "low",
+     "compliance": {
+      "iso_27001": [
+       "A.8.2",
+       "A.8.5",
+       "A.8.15"
+      ],
+      "hipaa": [
+       "164.308.a.1.ii.D",
+       "164.308.a.5.ii.A",
+       "164.312.b"
+      ],
+      "pci_dss": [
+       "7.2",
+       "192.0.2.10",
+       "10.2.2"
+      ],
+      "tsc": [
+       "CC6.2",
+       "CC6.3",
+       "CC7.2"
+      ],
+      "nis2": [
+       "21.2.a",
+       "21.2.e",
+       "23"
+      ],
+      "nist_800_171": [
+       "3.1.5",
+       "3.1.6",
+       "3.3.1"
+      ],
+      "fedramp": [
+       "AC-6",
+       "AU-6",
+       "IR-4"
+      ],
+      "nist_800_53": [
+       "AC-6",
+       "AU-9",
+       "AU-12"
+      ],
+      "cmmc": [
+       "AC.L1-3.1.1",
+       "AC.L2-3.1.5",
+       "AU.L2-3.3.1"
+      ],
+      "gdpr": [
+       "IV_32.1.a",
+       "IV_33.1"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Abuse Elevation Control Mechanism"
+       ],
+       "id": [
+        "T1548"
+       ]
+      },
+      "subtechnique": {
+       "name": [
+        "Sudo and Sudo Caching"
+       ],
+       "id": [
+        "T1548.003"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Privilege Escalation"
+       ],
+       "id": [
+        "TA0004"
+       ]
+      }
+     },
+     "id": "8784f095-729a-5912-9315-000000000000",
+     "title": "Sudo command executed - root",
+     "tags": [
+      "low",
+      "wazuh-generic-1",
+      "attack.privilege-escalation",
+      "attack.t1548",
+      "attack.t1548.003"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "d9d3118f-74f6-4ab1-9cce-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "event": {
+    "original": "Nov 25 12:36:21 host-01 sudo[1320184]: root : TTY=/dev/pts/3 ; PWD=/root ; USER=root ; COMMAND=/usr/bin/docker ps --format table {{.Names}}\\\\t{{.Image}}\\\\t{{.Ports}}",
+    "kind": "event",
+    "start": "2026-11-25T12:36:21.000Z",
+    "action": "sudo",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "authentication",
+     "process"
+    ],
+    "type": [
+     "start"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "6B61EqIBiLOeFmECEZF0",
+    "outcome": "success"
+   },
+   "message": "root : TTY=/dev/pts/3 ; PWD=/root ; USER=root ; COMMAND=/usr/bin/docker ps --format table {{.Names}}\\\\t{{.Image}}\\\\t{{.Ports}}",
+   "user": {
+    "effective": {
+     "name": "root"
+    },
+    "name": "root"
+   }
+  },
+  {
+   "process": {
+    "name": "su",
+    "pid": 1320075
+   },
+   "@timestamp": "2026-11-25T12:36:15.113220821Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "user": [
+     "root",
+     "root"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "informational",
+     "compliance": {
+      "hipaa": [
+       "164.308(a)(5)(ii)(C)"
+      ],
+      "nis2": [
+       "IR-3.2"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Valid Accounts"
+       ],
+       "id": [
+        "T1078"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Initial Access"
+       ],
+       "id": [
+        "TA0001"
+       ]
+      }
+     },
+     "id": "296b2f4a-afed-5ed8-96fe-000000000000",
+     "title": "Successful user authentication - root",
+     "tags": [
+      "informational",
+      "wazuh-generic-1",
+      "attack.initial-access",
+      "attack.t1078"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "18b2b0fa-6610-488f-a433-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "event": {
+    "original": "Nov 25 12:36:10 host-01 su[1320075]: (to root) root on pts/3",
+    "kind": "event",
+    "start": "2026-11-25T12:36:10.000Z",
+    "action": "logged-in",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "authentication",
+     "session"
+    ],
+    "type": [
+     "start"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "4B61EqIBiLOeFmECEZF0",
+    "outcome": "success"
+   },
+   "message": "(to root) root on pts/3",
+   "user": {
+    "name": "root",
+    "target": {
+     "name": "root"
+    }
+   }
+  },
+  {
+   "process": {
+    "name": "sudo",
+    "pid": 1320051,
+    "working_directory": "/home/user01",
+    "command_line": "/usr/bin/su -"
+   },
+   "@timestamp": "2026-11-25T12:36:15.113217551Z",
+   "related": {
+    "hosts": [
+     "host-01"
+    ],
+    "user": [
+     "user01",
+     "root"
+    ]
+   },
+   "host": {
+    "hostname": "host-01"
+   },
+   "wazuh": {
+    "cluster": {
+     "node": "manager",
+     "name": "wazuh"
+    },
+    "protocol": {
+     "location": "journald",
+     "queue": 49
+    },
+    "agent": {
+     "host": {
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)",
+       "platform": "ubuntu"
+      },
+      "architecture": "x86_64"
+     },
+     "name": "host-01",
+     "groups": [
+      "default"
+     ],
+     "id": "001",
+     "version": "v5.0.0"
+    },
+    "integration": {
+     "name": "system-auth",
+     "decoders": [
+      "decoder/core-wazuh-message/0",
+      "decoder/syslog/0",
+      "decoder/system-auth/0"
+     ],
+     "category": "system-activity"
+    },
+    "rule": {
+     "level": "low",
+     "compliance": {
+      "iso_27001": [
+       "A.8.2",
+       "A.8.5",
+       "A.8.15"
+      ],
+      "hipaa": [
+       "164.308.a.1.ii.D",
+       "164.308.a.5.ii.A",
+       "164.312.b"
+      ],
+      "pci_dss": [
+       "7.2",
+       "192.0.2.10",
+       "10.2.2"
+      ],
+      "tsc": [
+       "CC6.2",
+       "CC6.3",
+       "CC7.2"
+      ],
+      "nis2": [
+       "21.2.a",
+       "21.2.e",
+       "23"
+      ],
+      "nist_800_171": [
+       "3.1.5",
+       "3.1.6",
+       "3.3.1"
+      ],
+      "fedramp": [
+       "AC-6",
+       "AU-6",
+       "IR-4"
+      ],
+      "nist_800_53": [
+       "AC-6",
+       "AU-9",
+       "AU-12"
+      ],
+      "cmmc": [
+       "AC.L1-3.1.1",
+       "AC.L2-3.1.5",
+       "AU.L2-3.3.1"
+      ],
+      "gdpr": [
+       "IV_32.1.a",
+       "IV_33.1"
+      ]
+     },
+     "mitre": {
+      "technique": {
+       "name": [
+        "Abuse Elevation Control Mechanism"
+       ],
+       "id": [
+        "T1548"
+       ]
+      },
+      "subtechnique": {
+       "name": [
+        "Sudo and Sudo Caching"
+       ],
+       "id": [
+        "T1548.003"
+       ]
+      },
+      "tactic": {
+       "name": [
+        "Privilege Escalation"
+       ],
+       "id": [
+        "TA0004"
+       ]
+      }
+     },
+     "id": "8784f095-729a-5912-9315-000000000000",
+     "title": "Sudo command executed - user01",
+     "tags": [
+      "low",
+      "wazuh-generic-1",
+      "attack.privilege-escalation",
+      "attack.t1548",
+      "attack.t1548.003"
+     ],
+     "status": "stable"
+    },
+    "event": {
+     "id": "ade1ab87-2e82-45a3-9673-000000000000"
+    },
+    "space": {
+     "name": "standard"
+    }
+   },
+   "event": {
+    "original": "Nov 25 12:36:10 host-01 sudo[1320051]: user01 : TTY=/dev/pts/2 ; PWD=/home/user01 ; USER=root ; COMMAND=/usr/bin/su -",
+    "kind": "event",
+    "start": "2026-11-25T12:36:10.000Z",
+    "action": "sudo",
+    "index": ".ds-wazuh-events-v5-system-activity-000001",
+    "category": [
+     "authentication",
+     "process"
+    ],
+    "type": [
+     "start"
+    ],
+    "dataset": "system-auth",
+    "doc_id": "4h61EqIBiLOeFmECEZF0",
+    "outcome": "success"
+   },
+   "message": "user01 : TTY=/dev/pts/2 ; PWD=/home/user01 ; USER=root ; COMMAND=/usr/bin/su -",
+   "user": {
+    "effective": {
+     "name": "root"
+    },
+    "name": "user01"
+   }
+  }
+ ]
+}
