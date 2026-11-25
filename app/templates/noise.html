@@ -43,7 +43,7 @@
       <td class="small">{{ r.top_agent }} ({{ (r.top_agent_share * 100)|round(0)|int }}%){% if r.agents > 1 %} · {{ _('nm.agents', n=r.agents) }}{% endif %}<br><span class="muted">{{ r.top_location|truncate(50) }}</span></td>
       <td class="nowrap">{% if r.candidate %}<span class="pill amber">{{ _('nm.cand') }}</span><br>{% endif %}
         {% if can.knowledge and r.level >= 3 %}<button class="btn small" data-noise-mode="request" title="{{ _('nm.req_hint') }}">{{ _('nm.req_btn') }}</button>
-        <button class="btn small" data-noise-mode="skeleton" title="{{ _('nm.skel_hint') }}">{{ _('nm.skel_btn') }}</button>{% endif %}</td>
+        {% if xml_rules %}<button class="btn small" data-noise-mode="skeleton" title="{{ _('nm.skel_hint') }}">{{ _('nm.skel_btn') }}</button>{% endif %}{% endif %}</td>
     </tr>
     {% endfor %}
   </table></div>

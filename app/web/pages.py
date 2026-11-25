@@ -255,4 +255,5 @@ async def noise_page(request: Request, env_id: str, days: int = 7):
     days = days if days in (1, 7, 14, 30) else 7
     nm = await _safe(noise_map(er.env, er.ix, days=days), None, request=request)
     peak = max((s["total"] for s in (nm or {}).get("series", [])), default=0)
-    return tpl.TemplateResponse(request, "noise.html", _ctx(request, er=er, env=er.env, nm=nm, days=days, peak=peak))
+    return tpl.TemplateResponse(request, "noise.html", _ctx(request, er=er, env=er.env, nm=nm, days=days, peak=peak,
+                                                            xml_rules=schema_for(er.env).can("rule_simulate")))

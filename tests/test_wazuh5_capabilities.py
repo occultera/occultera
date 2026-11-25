@@ -52,6 +52,7 @@ def c():
 def test_whatif_and_deploy_are_hidden_on_5x(c):
     k = c.post("/api/e/demo/k/noise-draft", json={"rule_id": "31101", "mode": "skeleton"}).json()
     assert "data-whatif" in c.get("/e/demo/k?kind=rule_draft").text                 # 4.x: offered
+    assert 'data-noise-mode="skeleton"' in c.get("/e/demo/noise").text
     env = app.state.rt.envs["demo"].env
     before = env.wazuh_version
     env.wazuh_version = "5"
@@ -59,6 +60,8 @@ def test_whatif_and_deploy_are_hidden_on_5x(c):
         page = c.get("/e/demo/k?kind=rule_draft").text
         assert "data-whatif" not in page and "data-deploy" not in page
         assert c.get(f"/api/e/demo/k/{k['id']}/whatif").status_code == 409
+        assert 'data-noise-mode="skeleton"' not in c.get("/e/demo/noise").text
+        assert c.post("/api/e/demo/k/noise-draft", json={"rule_id": "31101", "mode": "skeleton"}).status_code == 409
     finally:
         env.wazuh_version = before
     assert W.schema_for(env) is W.V4

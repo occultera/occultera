@@ -268,6 +268,8 @@ async def api_noise_draft(request: Request, env_id: str, body: NoiseDraftReq):
     from ..noise import next_rule_id, noise_map, skeleton
     er = _env(request, env_id)
     lang = ui_lang(request)
+    if body.mode == "skeleton" and not schema_for(er.env).can("rule_simulate"):
+        raise HTTPException(409, "XML rule skeletons are for Wazuh 4.x; on Wazuh 5.x use mode=request")
     nm = await noise_map(er.env, er.ix, days=7)
     row = next((x for x in nm["rules"] if x["id"] == body.rule_id), None)
     if not row:
