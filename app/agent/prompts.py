@@ -7,6 +7,7 @@ import json
 
 from ..i18n import OUTPUT_LANGUAGE
 from ..store import KNOWLEDGE_KINDS
+from ..wazuh.schema import schema_for
 
 METHOD = """\
 ## Method (in this order)
@@ -157,9 +158,26 @@ def _knowledge_block(items: list[dict]) -> str:
     return "\n".join(lines)
 
 
+RULES_WITHOUT_XML = """## Rule changes (Wazuh 5.x)
+- Detection on this server runs on Wazuh 5.x rules managed in the indexer. Occultera cannot draft, test or
+  deploy them here: do not write XML rules and do not propose `rule_draft`.
+- For a `detection_gap` or a `false_positive`, describe the change in plain words (which events, what should
+  happen, the evidence) and propose it with `propose_knowledge(kind="request")`.
+
+"""
+
+
+def _method(env) -> str:
+    method = METHOD.replace("{id_range}", f"{env.rule_deploy.id_min}-{env.rule_deploy.id_max}")
+    if schema_for(env).can("rule_simulate"):
+        return method
+    head, _, rest = method.partition("## Rule drafts\n")
+    return head + RULES_WITHOUT_XML + rest[rest.index("## Work only a human can do"):]
+
+
 def system_prompt(env, context_md: str, knowledge: list[dict], timezone: str, lang: str = "en") -> str:
     out_lang = OUTPUT_LANGUAGE.get(lang, "English")
-    method = METHOD.replace("{id_range}", f"{env.rule_deploy.id_min}-{env.rule_deploy.id_max}")
+    method = _method(env)
     return f"""{ROLE_TRIAGE}
 **Write every piece of text you produce (summary, findings, questions, answers) in {out_lang}.**
 

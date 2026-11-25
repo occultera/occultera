@@ -62,3 +62,26 @@ def test_whatif_and_deploy_are_hidden_on_5x(c):
     finally:
         env.wazuh_version = before
     assert W.schema_for(env) is W.V4
+
+
+def _env(version):
+    from app.config.core import Environment
+    return Environment(id=f"p{version}", name="p", indexer={"url": "https://i:9200"}, wazuh_version=version)
+
+
+def test_prompt_rule_section_follows_the_version():
+    from app.agent.prompts import METHOD, system_prompt
+    four = system_prompt(_env("4"), "", [], "UTC")
+    five = system_prompt(_env("5"), "", [], "UTC")
+    lo, hi = _env("4").rule_deploy.id_min, _env("4").rule_deploy.id_max
+    assert METHOD.replace("{id_range}", f"{lo}-{hi}") in four                     # 4.x: the method as before
+    assert "## Rule drafts" not in five and "<if_sid>" not in five and "validate_rule_xml" not in five
+    assert "Wazuh 5.x" in five and 'kind="request"' in five
+    assert "## Work only a human can do" in five and "## Labels" in five
+
+
+async def test_rule_drafts_are_refused_on_5x():
+    from app.agent.tools import ToolBox
+    tb = ToolBox(_env("5"), object(), None, None, mode="tools")
+    r = await tb.propose_knowledge({"kind": "rule_draft", "title": "x", "body": "y", "xml": "<group/>"})
+    assert "not available on Wazuh 5.x" in r["error"]

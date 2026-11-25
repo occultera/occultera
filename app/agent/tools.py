@@ -359,6 +359,9 @@ class ToolBox(SourceTools):
         if len(self.proposals) >= 10:
             return {"error": "at most 10 proposals per run"}
         extra = {}
+        if kind == "rule_draft" and not schema_for(self.env).can("rule_simulate"):
+            return {"error": "rule drafts (XML) are not available on Wazuh 5.x; describe the change and propose "
+                             "it with kind=request"}
         if kind == "rule_draft":
             if a.get("xml"):
                 extra["xml"] = str(a["xml"])[:20000]
