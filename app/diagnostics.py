@@ -4,7 +4,8 @@
 from __future__ import annotations
 
 from .store import now_iso
-from .wazuh.schema import S
+from .wazuh.resolve import is_auto, resolve
+from .wazuh.schema import S, bind
 
 
 class DiagnosticsMixin:
@@ -13,6 +14,13 @@ class DiagnosticsMixin:
         rt = self.get(env_id)
         env = rt.env
         out: list[dict] = []
+        found = None
+        if is_auto(env):   # wazuh_version: auto follows the server, so the steps below query the right schema
+            try:
+                found = await resolve(env, rt.api, rt.ix)
+            except Exception:  # noqa: BLE001 - the "wazuh" step reports why
+                pass
+            bind(env)
 
         async def step(key, coro):
             try:
@@ -52,7 +60,8 @@ class DiagnosticsMixin:
 
         async def wazuh():
             from .wazuh.detect import detect, verdict
-            ok, detail = verdict(env.wazuh_version, await detect(rt.api, rt.ix, env.alerts_index))
+            d = found or await detect(rt.api, rt.ix, env.alerts_index)
+            ok, detail = verdict(env.wazuh_version, d)
             if not ok:
                 raise RuntimeError(detail)
             return detail

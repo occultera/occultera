@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from ..backupcfg import BackupCfg
 from ..notify import NotifyCfg
 from ..wazuh.schema import V4
+from ..wazuh.v5.schema import V5
 from .base import LANGUAGES
 from .models import (
     ComplianceCfg,
@@ -37,17 +38,15 @@ class Environment(BaseModel):
     description: str = ""
     indexer: Endpoint
     api: Endpoint | None = None
-    # Wazuh major version: "auto" reads it from the server API at startup (4 when it cannot tell). 5 is planned for
-    # 1.0; see app/wazuh/schema.py and the wiki page "Wazuh 5".
-    wazuh_version: Literal["auto", "4"] = "auto"
+    # Wazuh major version: "auto" detects it per environment at startup and in the connection test (4.x when it
+    # cannot tell; app/wazuh/resolve.py); "5" binds the 5.x schema (preview) and its default index patterns.
+    wazuh_version: Literal["auto", "4", "5"] = "auto"
 
     @field_validator("wazuh_version", mode="before")
     @classmethod
     def _wv(cls, v):
         v = str(v).strip().lower() if v is not None else "auto"
-        if v in ("5", "5.x"):
-            raise ValueError("Wazuh 5.x is not supported yet: it is planned for Occultera 1.0 (wiki: Wazuh 5)")
-        return {"4.x": "4", "": "auto"}.get(v, v)
+        return {"4.x": "4", "5.x": "5", "": "auto"}.get(v, v)
 
     alerts_index: str = V4.alerts_index
     vuln_index: str = V4.vuln_index
@@ -97,6 +96,16 @@ class Environment(BaseModel):
         if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,40}", v):
             raise ValueError("id must be lowercase letters/digits/-/_")
         return v
+
+    @model_validator(mode="after")
+    def _v5_indices(self):
+        # the 4.x defaults would match nothing on 5.x; patterns set in the file are kept as written
+        if self.wazuh_version == "5":
+            if "alerts_index" not in self.model_fields_set:
+                self.alerts_index = V5.alerts_index
+            if "vuln_index" not in self.model_fields_set:
+                self.vuln_index = V5.vuln_index
+        return self
 
     @model_validator(mode="after")
     def _redact_alias(self):

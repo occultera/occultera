@@ -111,6 +111,11 @@ class Runtime(KnowledgeIOMixin, RunMixin, ExternalMixin, ReviewMixin, RuleDeploy
     def lang(self, env: Environment) -> str:
         return self.settings.lang_for(env)
 
+    async def resolve_wazuh_versions(self) -> None:
+        """Bind the detected Wazuh schema for every ``wazuh_version: auto`` environment."""
+        from .wazuh.resolve import resolve_all
+        await resolve_all(self.envs.values())
+
     def get(self, env_id: str) -> EnvRuntime:
         if env_id not in self.envs:
             raise KeyError(env_id)

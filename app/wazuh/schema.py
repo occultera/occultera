@@ -154,10 +154,15 @@ def severity_of(level: int) -> str:
 _CUR: contextvars.ContextVar[Schema] = contextvars.ContextVar("occultera_schema", default=V4)
 
 
+RESOLVED: dict[str, int] = {}   # env id -> major version found for wazuh_version: auto (wazuh/resolve.py)
+
+
 def schema_for(env: Any) -> Schema:
     v = getattr(env, "wazuh_version", None)
+    if v in (None, "auto"):
+        v = RESOLVED.get(getattr(env, "id", None) or "", 4)
     try:
-        return SCHEMAS[int(v)] if v not in (None, "auto") else V4
+        return SCHEMAS[int(v)]
     except (KeyError, TypeError, ValueError):
         return V4
 
@@ -192,3 +197,9 @@ class _Active:
 
 
 S: Schema = _Active()  # type: ignore[assignment]
+
+
+# The 5.x adapter (preview) registers next to V4. Imported last: it builds on Schema and LEVEL_BANDS above.
+from .v5.schema import V5  # noqa: E402
+
+SCHEMAS[5] = V5

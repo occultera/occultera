@@ -1,0 +1,81 @@
+# Wazuh 5.x schema notes (preview)
+
+Taken from a discovery run against Wazuh **5.0.0-rc2** (wazuh-docker single-node, indexer = OpenSearch 3.6.0) on
+25 Nov 2026: index templates, mappings and 20 recent documents per index family. These notes feed the `V5`
+schema in `app/wazuh/v5/schema.py` (a separate adapter; the 4.x path is unchanged). They describe an RC, so check them again on 5.0 GA.
+
+## Indices
+
+| 4.x | 5.x | Notes |
+|---|---|---|
+| `wazuh-alerts-4.x-*` | `wazuh-findings-v5-<category>*` | Only documents that matched a rule. Data streams (`.ds-…-000001`). |
+| (archives) | `wazuh-events-v5-<category>*` | Every decoded event. No `wazuh.rule.*`. Not an alert source. |
+| — | `wazuh-events-raw-v5*` | Raw events, `dynamic: strict`. Ignore. |
+| `wazuh-states-vulnerabilities-*` | `wazuh-states-vulnerabilities` | **No suffix.** The 4.x pattern with a trailing `-*` does not match it; use `wazuh-states-vulnerabilities*`. |
+| — | `wazuh-states-{fim-*,inventory-*,sca,agent-*}` | State indices. They have **no `@timestamp`**, so a sort on it fails. |
+
+Categories (one data stream per category per family): `access-management`, `applications`, `cloud-services`,
+`network-activity`, `other`, `security`, `system-activity`, `unclassified`. The alert pattern is therefore
+`wazuh-findings-v5-*`.
+
+Mappings are `dynamic: strict_allow_templates`: the template only declares object skeletons, and leaf fields come
+from about 2,300 `dynamic_templates`. A category index that never received a document has **no**
+`wazuh.rule.*` / `wazuh.agent.*` leaves in its mapping. Queries across `wazuh-findings-v5-*` still work
+(unmapped fields simply don't match), but `_mapping`-based field discovery must merge every category instead of
+reading the first index.
+
+## Field map (4.x logical name → 5.x)
+
+| 4.x (`Schema` attr) | 5.x | Type / remark |
+|---|---|---|
+| `timestamp` (TS) | `@timestamp` | `date_nanos` |
+| `rule.id` | `wazuh.rule.id` | keyword, **UUID** (e.g. `8784f095-…`), not a number |
+| `rule.level` | `wazuh.rule.level` | keyword, **categorical**: `informational`, `low`, `medium`, `high` seen; `critical` expected. Not a number, so `range` does not work: use `terms` on the categories at or above the threshold. |
+| `rule.description` | `wazuh.rule.title` | `wazuh.rule.description` exists in the template but was empty in every sample. Titles carry the instance value (`Sudo command executed - root`). |
+| `rule.groups` | `wazuh.rule.tags` | Tags mix the severity, the source (`auditd`, `wazuh-fim`, `linux`), and `attack.*` entries. There is no separate group list. |
+| `rule.mitre.id` | `wazuh.rule.mitre.technique.id` (+ `subtechnique.id`) | Arrays |
+| `rule.mitre.tactic` | `wazuh.rule.mitre.tactic.name` | `tactic.id` (`TA0004`) is available as well |
+| `rule.pci_dss`, `rule.gdpr`, … | `wazuh.rule.compliance.<framework>` | New frameworks: `iso_27001`, `nis2`, `cmmc`, `fedramp`, `nist_800_171` |
+| `agent.id` | `wazuh.agent.id` | `"001"` |
+| `agent.name` | `wazuh.agent.name` | |
+| `agent.ip` | — | Not in findings. The states indices have `wazuh.agent.host.ip`. |
+| `manager.name` | `wazuh.cluster.node` | `wazuh.cluster.name` holds the cluster |
+| `location` | `wazuh.protocol.location` | e.g. `journald` |
+| `decoder.name` | `wazuh.integration.name` | `system-auth`, `linux`, `wazuh-fim`; `wazuh.integration.decoders` lists the chain |
+| `decoder.parent` | — | Closest field: the first entry of `wazuh.integration.decoders` |
+| `predecoder.program_name` | `process.name` | |
+| `predecoder.hostname` | `host.hostname` | |
+| `full_log` | `event.original` | `message` holds the body without the syslog header |
+| `data.srcip` | `source.ip` | type `ip`. Also `source.address`, `source.port` |
+| `data.dstip` | `destination.ip` | type `ip` |
+| `data.srcport` / `data.dstport` | `source.port` / `destination.port` | |
+| `data.srcuser` | `user.name` | |
+| `data.dstuser` | `user.target.name` / `user.effective.name` | sudo: `user.effective.name` is the target |
+| `data.action` | `event.action` | e.g. `sudo`, `logged-in`, `modified` |
+| `data.status` | `event.outcome` | `success` / `failure` |
+| `syscheck.path` | `file.path` | |
+| `syscheck.event` | `event.action` | `modified`, `accessed`, … (`event.changed_fields` lists what changed) |
+| `data.vulnerability.*` (alerts) | — | 5.x has no vulnerability alerts in findings; use the state index |
+| `vulnerability.*`, `package.*` (state) | unchanged | Agent is `wazuh.agent.*` |
+
+New in 5.x with no 4.x equivalent: `wazuh.integration.category`, `wazuh.rule.status` (`stable` /
+`experimental`), `wazuh.space.name`, `event.index` + `event.doc_id` (the source event in `wazuh-events-v5-*`),
+`wazuh.event.id`, `rule.name` (an ECS field filled by some decoders: **not** the Wazuh rule).
+
+## Severity
+
+There is no numeric level in 5.x. To keep thresholds working, Occultera maps each category to a 4.x-style level
+(`SEVERITY_LEVELS`) and a threshold `n` to the categories with `SEVERITY_LEVELS[c] >= n`. Sample distribution
+(20 newest findings): low 11, high 4, medium 3, informational 2.
+
+## Wazuh API (5.0.0-rc2)
+
+- `POST /security/user/authenticate` (basic auth → JWT) is unchanged. `?raw=true` is accepted.
+- Version detection: `GET /` returns `{"api_version": "5.0.0", "revision": "rc2", …}`.
+- Present (200 with a readonly token): `/`, `/agents`, `/agents/summary/status`, `/overview/agents`,
+  `/cluster/status`, `/cluster/local/info`, `/mitre/techniques`, `/security/users/me`.
+- Gone (404, also without a token): `/manager/info`, `/manager/status`, `/manager/version/check`, `/rules`,
+  `/decoders`, `/logtest`, `/syscollector/{agent}/*`, `/vulnerability/{agent}`, `/sca/{agent}`, `/server/*`,
+  `/tasks/status`. Inventory, vulnerabilities and SCA come only from the `wazuh-states-*` indices. As a
+  consequence: `logtest=False`, `rule_deploy=False`, and `detect.py` cannot rely on `/manager/info`.
+- The API rate-limits quickly (429 after about 20 requests a minute without a token).

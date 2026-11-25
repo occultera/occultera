@@ -55,6 +55,7 @@ async def lifespan(app: FastAPI):
     app.state.rt = rt
     await rt.recover_stale()
     await rt.load_all_settings()
+    await rt.resolve_wazuh_versions()                       # wazuh_version: auto → the schema each server runs
     if demo:
         from . import demo_seed
         if demo_seed.enabled():

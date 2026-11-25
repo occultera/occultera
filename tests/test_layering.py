@@ -152,4 +152,7 @@ async def test_version_detection():
         async def info(self):
             return {"api_version": "5.0.0"}
     ok, detail = verdict("auto", await detect(V5(), FakeIndexer(), "wazuh-alerts-4.x-*"))
-    assert not ok and "1.0" in detail
+    assert ok and "auto" in detail                       # auto follows the server (wazuh/resolve.py)
+    ok, detail = verdict("5", await detect(V5(), FakeIndexer(), "wazuh-findings-v5-*"))
+    assert ok and "5.x" in detail
+    assert not verdict("5", await detect(FakeAPI(), FakeIndexer(), "wazuh-alerts-4.x-*"))[0]

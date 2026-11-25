@@ -3,8 +3,8 @@
 """Which Wazuh major version an environment talks to.
 
 The server API says it outright (``GET /`` → ``api_version``). Without an API the index patterns tell:
-``wazuh-alerts-4.x-*`` holds documents on 4.x, ``wazuh-findings-v5-*`` on 5.x. The result is informational today
-(only 4.x is supported); from 1.0 on, ``wazuh_version: auto`` binds the matching schema.
+``wazuh-alerts-4.x-*`` holds documents on 4.x, ``wazuh-findings-v5-*`` on 5.x. ``GET /`` still answers on 5.x
+(``/manager/info`` is gone there). ``wazuh/resolve.py`` turns the answer into the binding for ``auto``.
 """
 from __future__ import annotations
 
@@ -37,6 +37,8 @@ async def detect(api: Any, ix: Any, alerts_index: str) -> Detection:
         except Exception:  # noqa: BLE001 - fall back to the indices
             pass
     for pattern, major in ((alerts_index, 4), (V5_FINDINGS, 5)):
+        if major == 4 and pattern.startswith(V5_FINDINGS.rstrip("*")):
+            continue  # a 5.x environment's alerts pattern is not evidence of 4.x
         try:
             if await ix.count(pattern, {"match_all": {}}) > 0:
                 return Detection(major, "", "indices")
@@ -48,10 +50,14 @@ async def detect(api: Any, ix: Any, alerts_index: str) -> Detection:
 def verdict(configured: str, d: Detection) -> tuple[bool, str]:
     """(ok, detail) for the connection test."""
     seen = f"Wazuh {d.version or str(d.major) + '.x'} (from the {d.source})" if d.major else "version unknown"
-    if d.major == 5:
-        return False, f"{seen}: Wazuh 5.x is not supported yet — planned for Occultera 1.0 (wiki: Wazuh 5)"
+    if d.major == 5 and str(configured) == "5":
+        return True, f"{seen}; schema 5.x (preview)"
+    if d.major == 5 and configured in ("auto", "", None):
+        return True, f"{seen}; schema 5.x (auto, preview)"
     if configured not in ("auto", "", None) and d.major and str(d.major) != str(configured):
         return False, f"{seen}, but wazuh_version is {configured}"
+    if d.major is None and str(configured) == "5":
+        return True, f"{seen}; using the 5.x schema from wazuh_version"
     if d.major is None:
         return True, f"{seen}; assuming 4.x (set wazuh_version to be explicit)"
     return True, f"{seen}; schema {d.major}.x"

@@ -187,7 +187,7 @@ environments:
       username: ${PROD_API_USER}
       password: ${PROD_API_PASSWORD}
       ca_file: /app/config/certs/root-ca.pem
-    wazuh_version: auto      # auto | 4 (5: Occultera 1.0)
+    wazuh_version: auto      # auto | 4 | 5 (auto: detected per environment; 5: preview)
     alerts_index: wazuh-alerts-4.x-*
     vuln_index: wazuh-states-vulnerabilities-*
     storage_prefix: daily-triage      # results in daily-triage-runs / -knowledge
