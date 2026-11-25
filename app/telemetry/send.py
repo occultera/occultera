@@ -6,18 +6,43 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import secrets
 import time
 from typing import Any
 
 import httpx
 
-from .schema import check, error_event, features_of, level, usage_event
+from .schema import check, error_event, features_of, has_salt, install_id, level, set_install_id, usage_event
 
 log = logging.getLogger("wdt.telemetry")
 URL = "https://telemetry.occultera.dev/v1/events"
 ERROR_DEDUP_S = 24 * 3600
 MAX_ERRORS_PER_DAY = 20
 USAGE_EVERY_S = 7 * 24 * 3600
+ID_DOC = "_telemetry_id"
+
+
+async def load_install_id(rt: Any) -> bool:
+    """Without PRIVACY_SALT/APP_SECRET the salt is random per process, so the installation id would change on every
+    restart. Keep a random id in the indexer instead (settings index of the first reachable environment)."""
+    if has_salt() or rt is None:
+        return True
+    for er in getattr(rt, "envs", {}).values():
+        store = getattr(er, "store", None)
+        if store is None:
+            continue
+        try:
+            d = await store.get("settings", ID_DOC)
+            v = (d or {}).get("value")
+            if not v:
+                v = secrets.token_hex(8)
+                await store.put("settings", ID_DOC, {"id": ID_DOC, "env": "__meta__", "kind": "telemetry_id",
+                                                     "status": "closed", "title": "telemetry", "value": v})
+            set_install_id(v)
+            return True
+        except Exception:  # noqa: BLE001 - indexer not reachable yet; try again later
+            continue
+    return False
 
 
 class Telemetry:
@@ -30,6 +55,7 @@ class Telemetry:
         self.day: tuple[int, int] = (0, 0)          # (day number, errors sent that day)
         self._task: asyncio.Task | None = None
         self.sent: list[dict] = []                  # last events, for the About page and tests
+        self._id_ok = False
 
     # ------------------------------------------------------------------ public
     def start(self) -> None:
@@ -81,6 +107,10 @@ class Telemetry:
 
     # ------------------------------------------------------------------ internals
     async def _post(self, ev: dict) -> None:
+        if not self._id_ok:
+            self._id_ok = await load_install_id(self.rt)
+        if "install" in ev:
+            ev = check({**ev, "install": install_id()})    # queued before the stored id was known
         try:
             async with httpx.AsyncClient(timeout=5, transport=self.transport) as c:
                 r = await c.post(self.url, json=ev, headers={"User-Agent": f"occultera/{ev.get('app')}"})

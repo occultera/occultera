@@ -87,3 +87,38 @@ async def test_off_sends_nothing(monkeypatch):
         _boom()
     except ValueError as e:
         assert tel.report_error(e) is False
+
+
+class _Store:
+    def __init__(self, fail=False):
+        self.docs, self.fail = {}, fail
+
+    async def get(self, kind, doc_id):
+        if self.fail:
+            raise RuntimeError("indexer down")
+        return self.docs.get((kind, doc_id))
+
+    async def put(self, kind, doc_id, doc):
+        self.docs[(kind, doc_id)] = doc
+
+
+class _Rt:
+    def __init__(self, *stores):
+        self.envs = {str(i): type("E", (), {"store": s})() for i, s in enumerate(stores)}
+
+
+def test_install_id_survives_restart_without_salt(monkeypatch):
+    from app.telemetry import schema
+    from app.telemetry.send import load_install_id
+    for k in ("PRIVACY_SALT", "APP_SECRET", "TELEMETRY_ID"):
+        monkeypatch.delenv(k, raising=False)
+    store = _Store()
+    assert asyncio.run(load_install_id(_Rt(_Store(fail=True), store)))   # first env unreachable → next one
+    first = schema.install_id()
+    schema.set_install_id(None)                                           # "restart"
+    assert asyncio.run(load_install_id(_Rt(store)))
+    assert schema.install_id() == first
+    assert not asyncio.run(load_install_id(_Rt(_Store(fail=True))))
+    monkeypatch.setenv("PRIVACY_SALT", "x")                               # a configured salt wins
+    assert schema.install_id() != first
+    schema.set_install_id(None)

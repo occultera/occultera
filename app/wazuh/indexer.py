@@ -98,7 +98,7 @@ class Indexer:
         try:
             r = await self._client.head(f"/{index}")
         except httpx.HTTPError as e:
-            raise IndexerError(str(e)) from e
+            raise IndexerError(f"cannot reach indexer ({self.ep.url}): {e}") from e
         return r.status_code == 200
 
     async def create_index(self, index: str, body: dict):

@@ -16,6 +16,7 @@ from .notify import build_message, critical_items, plain_message, recently_notif
 from .notify import send as notify_send
 from .reporting import _fmt_local, _neg_ts
 from .store import now_iso
+from .wazuh.indexer import IndexerError
 
 if TYPE_CHECKING:
     from .services import EnvRuntime
@@ -84,7 +85,10 @@ class ReviewMixin:
     # ------------------------------------------------------------ liveness
     async def liveness_state(self, env_id: str) -> dict | None:
         if env_id not in self.live_state:
-            d = await self.get(env_id).store.get("knowledge", f"_live_{env_id}")
+            try:
+                d = await self.get(env_id).store.get("knowledge", f"_live_{env_id}")
+            except IndexerError:
+                return None  # indexer down: the probe itself reports it; the state is read once it is back
             if d:
                 self.live_state[env_id] = d
         return self.live_state.get(env_id)
