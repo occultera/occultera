@@ -66,7 +66,7 @@ def test_level_aggregations_get_the_derived_field():
     body = {"size": 0, "aggs": {"r": {"terms": {"field": "wazuh.rule.id"},
                                       "aggs": {"l": {"max": {"field": LEVEL}}}}}}
     out = X.request(body)
-    assert out["derived"][LEVEL] == X.DERIVED
+    assert out["derived"][LEVEL] == X.derived(V5)
     assert out["aggs"] == body["aggs"]                           # the aggregation itself is unchanged
     assert "derived" not in X.request({"size": 0, "aggs": {"a": {"terms": {"field": "wazuh.agent.name"}}}})
 

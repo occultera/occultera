@@ -188,6 +188,12 @@ environments:
       password: ${PROD_API_PASSWORD}
       ca_file: /app/config/certs/root-ca.pem
     wazuh_version: auto      # auto | 4 | 5 (auto: detected per environment; 5: preview)
+    # severity_bands:        # Wazuh 5.x only: 4.x-style levels per severity (these are the defaults)
+    #   informational: [0, 3]
+    #   low: [4, 6]
+    #   medium: [7, 9]
+    #   high: [10, 12]
+    #   critical: [13, 16]
     alerts_index: wazuh-alerts-4.x-*
     vuln_index: wazuh-states-vulnerabilities-*
     storage_prefix: daily-triage      # results in daily-triage-runs / -knowledge

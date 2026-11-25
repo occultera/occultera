@@ -12,7 +12,8 @@ levels: ``RULE_LEVEL`` is ``occultera_level``, a query-time number the 5.x index
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from functools import lru_cache
 from typing import Any
 
 from ..schema import LEVEL_BANDS, Schema
@@ -21,19 +22,65 @@ LEVEL = "occultera_level"            # numeric level (derived at query time; no 
 LEVEL_KEYWORD = "wazuh.rule.level"   # what 5.x stores
 
 
-def severities_between(gte: int | None = None, lte: int | None = None) -> list[str]:
+Bands = tuple[tuple[int, int, str], ...]
+SEVERITIES = tuple(name for _, _, name in LEVEL_BANDS)     # informational … critical
+MAX_LEVEL = 15                                             # the level a finding of the top band counts as
+
+
+def severities_between(gte: int | None = None, lte: int | None = None, bands: Bands = LEVEL_BANDS) -> list[str]:
     """The 5.x severities whose level band overlaps [gte, lte]: ``gte=7`` → medium, high, critical."""
-    return [name for lo, hi, name in LEVEL_BANDS
+    return [name for lo, hi, name in bands
             if (gte is None or hi >= int(gte)) and (lte is None or lo <= int(lte))]
+
+
+def bands_from(cfg: dict | None) -> Bands:
+    """``{"informational": [0, 3], …}`` → bands; they must cover 0–16 in severity order without gaps or overlaps."""
+    if not cfg:
+        return LEVEL_BANDS
+    if set(cfg) != set(SEVERITIES):
+        raise ValueError(f"severity_bands needs exactly: {', '.join(SEVERITIES)}")
+    out, nxt = [], 0
+    for name in SEVERITIES:
+        r = cfg[name]
+        if not (isinstance(r, (list, tuple)) and len(r) == 2 and all(isinstance(x, int) for x in r)):
+            raise ValueError(f"severity_bands.{name} must be [from, to] levels")
+        lo, hi = int(r[0]), int(r[1])
+        if lo != nxt or hi < lo:
+            raise ValueError(f"severity_bands.{name} must start at level {nxt} and not end before it starts "
+                             "(the bands cover 0-16 in order, without gaps)")
+        out.append((lo, hi, name))
+        nxt = hi + 1
+    if nxt != 17:
+        raise ValueError("severity_bands must end at level 16")
+    return tuple(out)
 
 
 @dataclass(frozen=True)
 class SchemaV5(Schema):
+    bands: Bands = LEVEL_BANDS
+
+    def severities_between(self, gte: int | None = None, lte: int | None = None) -> list[str]:
+        return severities_between(gte, lte, self.bands)
+
+    def severity_of(self, level: int) -> str:
+        return next((name for lo, hi, name in self.bands if lo <= int(level) <= hi), self.bands[-1][2])
+
+    def level_of(self, severity: str) -> int | None:
+        """The level a finding of ``severity`` counts as: the top of its band (at most ``MAX_LEVEL``)."""
+        return next((min(hi, MAX_LEVEL) for _, hi, name in self.bands if name == severity), None)
+
+    def levels(self) -> dict[str, int]:
+        return {name: min(hi, MAX_LEVEL) for _, hi, name in self.bands}
+
     def level_gte(self, n: int) -> dict[str, Any]:
-        return {"terms": {LEVEL_KEYWORD: severities_between(gte=n)}}
+        return {"terms": {LEVEL_KEYWORD: self.severities_between(gte=n)}}
 
     def level_range(self, gte: int | None = None, lte: int | None = None) -> dict[str, Any]:
-        return {"terms": {LEVEL_KEYWORD: severities_between(gte, lte)}}
+        return {"terms": {LEVEL_KEYWORD: self.severities_between(gte, lte)}}
+
+    def for_env(self, env: Any) -> Schema:
+        b = bands_from(getattr(env, "severity_bands", None))
+        return self if b == self.bands else _with_bands(b)
 
 
 V5 = SchemaV5(
@@ -59,3 +106,8 @@ V5 = SchemaV5(
     # no logtest, no rule deployment, no XML rule replay: those API routes are gone on 5.x
     capabilities=frozenset({"alerts", "vulnerabilities", "agents"}),
 )
+
+
+@lru_cache(maxsize=32)
+def _with_bands(bands: Bands) -> SchemaV5:
+    return replace(V5, bands=bands)

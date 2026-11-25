@@ -64,8 +64,10 @@ New in 5.x with no 4.x equivalent: `wazuh.integration.category`, `wazuh.rule.sta
 
 ## Severity
 
-There is no numeric level in 5.x. To keep thresholds working, Occultera maps each category to a 4.x-style level
-(`SEVERITY_LEVELS`) and a threshold `n` to the categories with `SEVERITY_LEVELS[c] >= n`. Sample distribution
+There is no numeric level in 5.x. To keep thresholds working, each severity stands for a band of 4.x-style
+levels: informational 0-3, low 4-6, medium 7-9, high 10-12, critical 13-16, configurable per environment with
+`severity_bands`. A threshold `n` selects the severities whose band reaches `n`, and a finding counts as the
+top of its band (at most 15). Sample distribution
 (20 newest findings): low 11, high 4, medium 3, informational 2.
 
 ## Wazuh API (5.0.0-rc2)

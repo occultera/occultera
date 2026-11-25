@@ -97,6 +97,10 @@ class Schema:
     def can(self, capability: str) -> bool:
         return capability in self.capabilities
 
+    def for_env(self, env: Any) -> Schema:
+        """This schema with the environment's own settings (5.x: severity bands); 4.x has none."""
+        return self
+
 
 V4 = Schema(
     version=4, alerts_index="wazuh-alerts-4.x-*", vuln_index="wazuh-states-vulnerabilities-*",
@@ -197,7 +201,7 @@ def schema_for(env: Any) -> Schema:
     if v in (None, "auto"):
         v = RESOLVED.get(getattr(env, "id", None) or "", 4)
     try:
-        return SCHEMAS[int(v)]
+        return SCHEMAS[int(v)].for_env(env)
     except (KeyError, TypeError, ValueError):
         return V4
 

@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from ..backupcfg import BackupCfg
 from ..notify import NotifyCfg
 from ..wazuh.schema import V4
-from ..wazuh.v5.schema import V5
+from ..wazuh.v5.schema import V5, bands_from
 from .base import LANGUAGES
 from .models import (
     ComplianceCfg,
@@ -47,6 +47,17 @@ class Environment(BaseModel):
     def _wv(cls, v):
         v = str(v).strip().lower() if v is not None else "auto"
         return {"4.x": "4", "5.x": "5", "": "auto"}.get(v, v)
+
+    # Wazuh 5.x only: which 4.x-style levels each severity stands for (thresholds such as high_level, level
+    # filters, the watch). Unset: informational 0-3, low 4-6, medium 7-9, high 10-12, critical 13-16. A finding
+    # counts as the top of its band (at most 15).
+    severity_bands: dict[str, list[int]] | None = None
+
+    @field_validator("severity_bands")
+    @classmethod
+    def _bands(cls, v):
+        bands_from(v)   # raises ValueError with what is wrong
+        return v
 
     alerts_index: str = V4.alerts_index
     vuln_index: str = V4.vuln_index

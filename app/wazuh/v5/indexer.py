@@ -4,7 +4,8 @@
 
 Wazuh 5.x stores the level as a severity name (``wazuh.rule.level`` = informational … critical). The code that
 aggregates, filters and reads levels is written for a number, so the 5.x schema names the level
-``occultera_level``: a query-time number (``SEVERITY_LEVELS``) that this wrapper provides.
+``occultera_level``: a query-time number (the top of the severity's band, ``SchemaV5.levels``) that this
+wrapper provides. The bands are the environment's (``severity_bands``), read from the schema bound to the task.
 
 * aggregations on the level get a derived field (OpenSearch computes it per document);
 * filters on the level (``range``/``term``/``terms``/``exists`` and ``rule.level:…`` in query text) become
@@ -24,15 +25,27 @@ import re
 from typing import Any
 
 from ...query_guard import QueryError
-from ..schema import SEVERITY_LEVELS, severity_of
-from .schema import LEVEL, LEVEL_KEYWORD, severities_between
+from ..schema import current
+from .schema import LEVEL, LEVEL_KEYWORD, V5, SchemaV5
 
-_EMIT = " else ".join(f"if (v == '{k}') emit({n}L);" for k, n in SEVERITY_LEVELS.items())
-DERIVED = {"type": "long", "script": {"source": (
-    "def w = params._source.wazuh; if (w == null || w.rule == null) return; def v = w.rule.level; " + _EMIT)}}
-_SORT_SCRIPT = (f"if (doc['{LEVEL_KEYWORD}'].size() == 0) return 0; def v = doc['{LEVEL_KEYWORD}'].value; "
-                + " ".join(f"if (v == '{k}') return {n};" for k, n in SEVERITY_LEVELS.items()) + " return 0;")
 _NONE = "__occultera_no_severity__"
+
+
+def _sv() -> SchemaV5:
+    """The bound 5.x schema (its severity bands are the environment's)."""
+    s = current()
+    return s if isinstance(s, SchemaV5) else V5
+
+
+def derived(sv: SchemaV5) -> dict:
+    emit = " else ".join(f"if (v == '{k}') emit({n}L);" for k, n in sv.levels().items())
+    return {"type": "long", "script": {"source": (
+        "def w = params._source.wazuh; if (w == null || w.rule == null) return; def v = w.rule.level; " + emit)}}
+
+
+def sort_script(sv: SchemaV5) -> str:
+    return (f"if (doc['{LEVEL_KEYWORD}'].size() == 0) return 0; def v = doc['{LEVEL_KEYWORD}'].value; "
+            + " ".join(f"if (v == '{k}') return {n};" for k, n in sv.levels().items()) + " return 0;")
 
 
 # ------------------------------------------------------------------ filters
@@ -49,7 +62,7 @@ def _bounds(spec: dict) -> tuple[int | None, int | None]:
 def _names(levels) -> list[str]:
     out: list[str] = []
     for x in levels:
-        n = severity_of(int(x))
+        n = _sv().severity_of(int(x))
         if n not in out:
             out.append(n)
     return out
@@ -72,7 +85,7 @@ def _filter(node: dict) -> dict | None:
         return None
     v = arg[LEVEL]
     if kind == "range" and isinstance(v, dict):
-        return _terms(severities_between(*_bounds(v)))
+        return _terms(_sv().severities_between(*_bounds(v)))
     if kind == "term":
         return _terms(_names([v.get("value") if isinstance(v, dict) else v]))
     if kind == "terms" and isinstance(v, list):
@@ -91,12 +104,12 @@ def _qs_level(m: re.Match) -> str:
         names = _names([m.group("eq")])
     elif m.group("op"):
         n, op = int(m.group("n")), m.group("op")
-        names = severities_between(**{">=": {"gte": n}, ">": {"gte": n + 1},
+        names = _sv().severities_between(**{">=": {"gte": n}, ">": {"gte": n + 1},
                                       "<=": {"lte": n}, "<": {"lte": n - 1}}[op])
     else:
         a = None if m.group("a") == "*" else int(m.group("a")) + (m.group("lb") == "{")
         b = None if m.group("b") == "*" else int(m.group("b")) - (m.group("rb") == "}")
-        names = severities_between(a, b)
+        names = _sv().severities_between(a, b)
     return f"{LEVEL_KEYWORD}:({' OR '.join(names or [_NONE])})"
 
 
@@ -119,7 +132,7 @@ def _sort_entry(e: Any) -> Any:
         order = v if isinstance(v, str) else (v.get("order") or "asc")
     if order is None:
         return e
-    return {"_script": {"type": "number", "order": order, "script": {"source": _SORT_SCRIPT}}}
+    return {"_script": {"type": "number", "order": order, "script": {"source": sort_script(_sv())}}}
 
 
 def _source_spec(v: Any) -> Any:
@@ -156,7 +169,7 @@ def _rewrite(node: Any) -> Any:
 def request(body: dict) -> dict:
     out = _rewrite(copy.deepcopy(body))
     if LEVEL in json.dumps(out.get("aggs") or out.get("aggregations") or {}):
-        out.setdefault("derived", {})[LEVEL] = DERIVED
+        out.setdefault("derived", {})[LEVEL] = derived(_sv())
     return out
 
 
@@ -165,8 +178,9 @@ def _fill(src: dict) -> None:
     cur: Any = src
     for p in LEVEL_KEYWORD.split("."):
         cur = cur.get(p) if isinstance(cur, dict) else None
-    if isinstance(cur, str) and cur in SEVERITY_LEVELS:
-        src[LEVEL] = SEVERITY_LEVELS[cur]
+    n = _sv().level_of(cur) if isinstance(cur, str) else None
+    if n is not None:
+        src[LEVEL] = n
 
 
 def _hits(node: Any) -> None:
