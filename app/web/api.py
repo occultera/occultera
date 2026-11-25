@@ -12,6 +12,7 @@ from ..i18n import t
 from ..jobs import Job, JobError
 from ..observability import REQUEST_ID, metrics
 from ..store import KNOWLEDGE_KINDS, now_iso
+from ..wazuh.schema import schema_for
 from .common import AUTH_DISABLED, actor, proxy_hint, ui_lang
 from .common import env as _env
 from .common import role as _role
@@ -334,7 +335,9 @@ async def api_rule_view(request: Request, env_id: str, kid: str):
 
 @router.get("/api/e/{env_id}/k/{kid}/whatif")
 async def api_rule_whatif(request: Request, env_id: str, kid: str, days: int = 14):
-    _env(request, env_id)
+    er = _env(request, env_id)
+    if not schema_for(er.env).can("rule_simulate"):
+        raise HTTPException(409, "what-if replays Wazuh 4.x XML rules; not available on Wazuh 5.x")
     rt = _rt(request)
     try:
         await rt._rule_entry(rt.envs[env_id], kid)

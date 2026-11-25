@@ -10,6 +10,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
 from ..rules import extract_xml
+from ..wazuh.schema import schema_for
 from .common import ctx as _ctx
 from .common import env as _env
 from .common import runtime as _rt
@@ -182,6 +183,7 @@ async def knowledge_page(request: Request, env_id: str, kind: str | None = None,
     return tpl.TemplateResponse(request, "knowledge.html", _ctx(request, er=er, env=er.env, rows=rows,
                                                                 kind=kind, status=status, ctx_md=ctx_md,
                                                                 deploy_on=_rt(request).deploy_ready(er.env),
+                                                                whatif_on=schema_for(er.env).can("rule_simulate"),
                                                                 deploy_doc=wiki_url(ui_lang(request), "Features")))
 
 

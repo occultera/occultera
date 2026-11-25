@@ -12,7 +12,7 @@ from .collector import _parse, iso
 from .config import Environment
 from .store import now_iso
 from .wazuh.api import WazuhAPI, WazuhAPIError
-from .wazuh.schema import S
+from .wazuh.schema import S, schema_for
 
 if TYPE_CHECKING:
     from .services import EnvRuntime
@@ -22,9 +22,10 @@ log = logging.getLogger("wdt")
 
 class RuleDeployMixin:
     def deploy_ready(self, env: Environment) -> bool:
-        """Deployment is on, the environment has an API, and a separate deploy user is configured."""
+        """Deployment is on, the environment has an API, a separate deploy user is configured, and the Wazuh
+        version can take XML rule files (not 5.x)."""
         cfg = env.rule_deploy
-        return bool(cfg.enabled and env.api and (self.demo or cfg.username))
+        return bool(cfg.enabled and env.api and (self.demo or cfg.username) and schema_for(env).can("rule_deploy"))
 
     def _deploy_api(self, rt: EnvRuntime):
         """Write-enabled API client (separate user) — or the demo fake. None when deployment is off."""

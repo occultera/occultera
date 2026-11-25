@@ -94,5 +94,10 @@ There is no numeric level in 5.x. To keep thresholds working, Occultera maps eac
 - Returned documents get `occultera_level`; level buckets get int keys (the derived field answers `12.0`).
 - What the AI reads uses 4.x names: tool events (`_compact_event`), `aggregate_alerts` field names and the
   collector's samples (`schema.to_logical_doc`, which returns the same object on 4.x).
-- Still open: the API side. On 5.x `/agents?select=node_name` is refused and `/manager/status` is gone, so
-  coverage, inactive agents and daemon health fail in the collector.
+- The server API goes through `app/wazuh/v5/api.py`: daemon status and manager logs come from
+  `/cluster/{node}/status|logs`, with daemons renamed `wazuh-manager-<x>` → `wazuh-<x>` so
+  `required_daemons` keeps its meaning; `/agents` is called without `node_name`; `/cluster/status`
+  (`running` only) counts as enabled. Rules, logtest and rule files raise a clear error.
+- Capabilities: 5.x has no `logtest`, `rule_deploy` or `rule_simulate`. Rule deployment is off
+  (`deploy_ready`), the what-if button and endpoint are hidden or refused (409), and the AI does not get
+  the `logtest`, `rule_info`, `validate_rule_xml` and `simulate_rule` tools.

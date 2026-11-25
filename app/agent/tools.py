@@ -32,7 +32,7 @@ from ..sources import SourcePolicyError
 from ..store import KNOWLEDGE_KINDS, Repo
 from ..wazuh.api import WazuhAPI
 from ..wazuh.indexer import Indexer
-from ..wazuh.schema import S, bind, to_logical
+from ..wazuh.schema import S, bind, schema_for, to_logical
 from .events import _compact_event, _filters, event_fields  # noqa: F401
 from .sourcetools import SourceTools
 from .specs import (  # noqa: F401 - re-exported for app.mcp, app.reporting, app.web.ui
@@ -76,9 +76,14 @@ class ToolBox(SourceTools):
             "validate_rule_xml": self.validate_rule_xml,
             "simulate_rule": self.simulate_rule,
         }
+        sc = schema_for(env)   # 4.x has every capability; 5.x has no XML rules, logtest or /rules
+        if not sc.can("rule_simulate"):
+            for n in ("validate_rule_xml", "simulate_rule"):
+                self._handlers.pop(n)
         if api:
-            self._handlers.update({"agent_info": self.agent_info, "rule_info": self.rule_info,
-                                   "logtest": self.logtest})
+            self._handlers["agent_info"] = self.agent_info
+            if sc.can("logtest"):
+                self._handlers.update({"rule_info": self.rule_info, "logtest": self.logtest})
         if self.sources.get("prometheus"):
             self._handlers.update({"prom_query": self.prom_query, "prom_range": self.prom_range,
                                    "prom_alerts": self.prom_alerts})

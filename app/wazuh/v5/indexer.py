@@ -13,7 +13,7 @@ aggregates, filters and reads levels is written for a number, so the 5.x schema 
 * sorting by the level becomes a script sort on the keyword (derived fields cannot sort);
 * every returned document gets ``occultera_level`` next to ``wazuh.rule.level``; level buckets get int keys.
 
-Only environments bound to the 5.x schema get this wrapper (``adapt``); 4.x environments keep the plain
+Only environments bound to the 5.x schema get this wrapper (``v5/adapt.py``); 4.x environments keep the plain
 indexer. Everything that is not ``search``/``count`` passes through unchanged.
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ import re
 from typing import Any
 
 from ...query_guard import QueryError
-from ..schema import SEVERITY_LEVELS, schema_for, severity_of
+from ..schema import SEVERITY_LEVELS, severity_of
 from .schema import LEVEL, LEVEL_KEYWORD, severities_between
 
 _EMIT = " else ".join(f"if (v == '{k}') emit({n}L);" for k, n in SEVERITY_LEVELS.items())
@@ -217,13 +217,3 @@ class V5Indexer:
 
     async def count(self, index: str, query: dict) -> int:
         return await self.raw.count(index, _rewrite(copy.deepcopy(query)))
-
-
-def raw_indexer(ix: Any) -> Any:
-    return ix.raw if isinstance(ix, V5Indexer) else ix
-
-
-def adapt(rt: Any) -> None:
-    """Give ``rt`` the indexer its bound schema needs: wrapped on 5.x, the plain one otherwise."""
-    raw = raw_indexer(rt.ix)
-    rt.ix = V5Indexer(raw) if schema_for(rt.env).version == 5 else raw

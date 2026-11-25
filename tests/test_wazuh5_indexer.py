@@ -9,6 +9,7 @@ import pytest
 
 from app.query_guard import QueryError
 from app.wazuh import schema as W
+from app.wazuh.v5 import adapt as A
 from app.wazuh.v5 import indexer as X
 from app.wazuh.v5.schema import LEVEL, LEVEL_KEYWORD, V5
 
@@ -136,16 +137,16 @@ class Raw:
 def test_adapt_wraps_only_5x_environments():
     W.RESOLVED.clear()
     raw = Raw()
-    four = SimpleNamespace(env=SimpleNamespace(id="a", wazuh_version="4"), ix=raw)
-    X.adapt(four)
+    four = SimpleNamespace(env=SimpleNamespace(id="a", wazuh_version="4"), ix=raw, api=None)
+    A.adapt(four)
     assert four.ix is raw                                        # 4.x keeps the plain indexer object
-    five = SimpleNamespace(env=SimpleNamespace(id="b", wazuh_version="5"), ix=raw)
-    X.adapt(five)
+    five = SimpleNamespace(env=SimpleNamespace(id="b", wazuh_version="5"), ix=raw, api=None)
+    A.adapt(five)
     assert isinstance(five.ix, X.V5Indexer) and five.ix.raw is raw
-    X.adapt(five)
+    A.adapt(five)
     assert five.ix.raw is raw                                    # never wrapped twice
     five.env.wazuh_version = "4"
-    X.adapt(five)
+    A.adapt(five)
     assert five.ix is raw
 
 
