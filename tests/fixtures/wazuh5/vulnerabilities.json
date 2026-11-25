@@ -1,0 +1,2045 @@
+{
+ "source": "Wazuh 5.0.0-rc2 lab, wazuh-states-vulnerabilities, 30 documents, masked",
+ "docs": [
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.699Z",
+    "id": "CVE-2026-99287",
+    "published_at": "2026-11-10T18:16:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99287",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 9.4,
+     "version": "4.0"
+    },
+    "severity": "Critical",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.699Z",
+    "id": "CVE-2026-99283",
+    "published_at": "2026-11-07T20:14:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99283",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 6.3,
+     "version": "4.0"
+    },
+    "severity": "Medium",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.699Z",
+    "id": "CVE-2026-99282",
+    "published_at": "2026-11-07T14:08:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99282",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 8.4,
+     "version": "4.0"
+    },
+    "severity": "High",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.699Z",
+    "id": "CVE-2026-99281",
+    "published_at": "2026-11-07T14:17:03Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99281",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 4.8,
+     "version": "4.0"
+    },
+    "severity": "Medium",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.700Z",
+    "id": "CVE-2026-99274",
+    "published_at": "2026-11-07T14:08:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99274",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 7.1,
+     "version": "4.0"
+    },
+    "severity": "High",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.700Z",
+    "id": "CVE-2026-99272",
+    "published_at": "2026-11-07T14:08:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99272",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 7.1,
+     "version": "4.0"
+    },
+    "severity": "High",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.700Z",
+    "id": "CVE-2026-99271",
+    "published_at": "2026-11-07T14:08:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99271",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 5.7,
+     "version": "4.0"
+    },
+    "severity": "Medium",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.700Z",
+    "id": "CVE-2026-99270",
+    "published_at": "2026-11-03T13:17:24Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99270",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 7.3,
+     "version": "4.0"
+    },
+    "severity": "High",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.700Z",
+    "id": "CVE-2026-99261",
+    "published_at": "2026-11-03T11:25:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99261",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 5.7,
+     "version": "4.0"
+    },
+    "severity": "Medium",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.700Z",
+    "id": "CVE-2026-99260",
+    "published_at": "2026-11-03T11:25:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99260",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 7.3,
+     "version": "4.0"
+    },
+    "severity": "High",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.701Z",
+    "id": "CVE-2026-99257",
+    "published_at": "2026-11-03T11:25:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99257",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": -1.0,
+     "version": "-"
+    },
+    "severity": "-",
+    "under_evaluation": true
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.701Z",
+    "id": "CVE-2026-99255",
+    "published_at": "2026-11-03T11:20:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99255",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 5.7,
+     "version": "4.0"
+    },
+    "severity": "Medium",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.701Z",
+    "id": "CVE-2026-99247",
+    "published_at": "2026-11-05T00:00:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99247",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": -1.0,
+     "version": "-"
+    },
+    "severity": "-",
+    "under_evaluation": true
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.701Z",
+    "id": "CVE-2026-99246",
+    "published_at": "2026-11-03T12:17:31Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99246",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 5.7,
+     "version": "4.0"
+    },
+    "severity": "Medium",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.701Z",
+    "id": "CVE-2026-99245",
+    "published_at": "2026-11-03T11:15:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99245",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 2.0,
+     "version": "4.0"
+    },
+    "severity": "Low",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.701Z",
+    "id": "CVE-2026-99239",
+    "published_at": "2026-11-02T16:17:49Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99239",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 7.3,
+     "version": "4.0"
+    },
+    "severity": "High",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.702Z",
+    "id": "CVE-2026-99238",
+    "published_at": "2026-11-02T16:17:49Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99238",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 7.8,
+     "version": "3.1"
+    },
+    "severity": "High",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.702Z",
+    "id": "CVE-2026-99233",
+    "published_at": "2026-11-02T16:17:48Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99233",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 7.8,
+     "version": "3.1"
+    },
+    "severity": "High",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.702Z",
+    "id": "CVE-2026-99231",
+    "published_at": "2026-11-02T16:17:48Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99231",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 7.3,
+     "version": "4.0"
+    },
+    "severity": "High",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.702Z",
+    "id": "CVE-2026-99228",
+    "published_at": "2026-11-02T16:06:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99228",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 5.7,
+     "version": "4.0"
+    },
+    "severity": "Medium",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.702Z",
+    "id": "CVE-2026-99224",
+    "published_at": "2026-11-02T16:17:46Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99224",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 7.0,
+     "version": "3.1"
+    },
+    "severity": "High",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.702Z",
+    "id": "CVE-2026-99223",
+    "published_at": "2026-11-02T16:06:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99223",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 4.8,
+     "version": "4.0"
+    },
+    "severity": "Medium",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.702Z",
+    "id": "CVE-2026-99220",
+    "published_at": "2026-11-02T16:06:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99220",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 6.8,
+     "version": "4.0"
+    },
+    "severity": "Medium",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.702Z",
+    "id": "CVE-2026-99219",
+    "published_at": "2026-11-02T16:06:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99219",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": -1.0,
+     "version": "-"
+    },
+    "severity": "-",
+    "under_evaluation": true
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.702Z",
+    "id": "CVE-2026-99218",
+    "published_at": "2026-11-02T16:17:45Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99218",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 7.3,
+     "version": "4.0"
+    },
+    "severity": "High",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.702Z",
+    "id": "CVE-2026-99215",
+    "published_at": "2026-10-28T00:00:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99215",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 4.1,
+     "version": "4.0"
+    },
+    "severity": "Medium",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.702Z",
+    "id": "CVE-2026-99212",
+    "published_at": "2026-10-28T11:17:42Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99212",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 7.3,
+     "version": "4.0"
+    },
+    "severity": "High",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.702Z",
+    "id": "CVE-2026-99210",
+    "published_at": "2026-10-28T00:00:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99210",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": -1.0,
+     "version": "-"
+    },
+    "severity": "-",
+    "under_evaluation": true
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.703Z",
+    "id": "CVE-2026-99205",
+    "published_at": "2026-10-28T00:00:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99205",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": 5.6,
+     "version": "4.0"
+    },
+    "severity": "Medium",
+    "under_evaluation": false
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  },
+  {
+   "host": {
+    "os": {
+     "full": "Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+     "kernel": "7.0.0-44-generic",
+     "name": "Ubuntu",
+     "platform": "ubuntu",
+     "type": "linux",
+     "version": "26.04.1"
+    }
+   },
+   "package": {
+    "architecture": "amd64",
+    "description": "Signed kernel image generic",
+    "name": "linux-image-7.0.0-44-generic",
+    "path": null,
+    "size": 17379328,
+    "type": "deb",
+    "version": "7.0.0-44.44"
+   },
+   "state": {
+    "document_version": 1
+   },
+   "vulnerability": {
+    "category": "Packages",
+    "detected_at": "2026-11-24T11:07:54.703Z",
+    "id": "CVE-2026-99204",
+    "published_at": "2026-10-28T10:35:00Z",
+    "scanner": {
+     "condition": "All versions affected; no fixed version yet",
+     "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2026-99204",
+     "source": "Canonical Security Tracker",
+     "vendor": "Wazuh"
+    },
+    "score": {
+     "base": -1.0,
+     "version": "-"
+    },
+    "severity": "-",
+    "under_evaluation": true
+   },
+   "wazuh": {
+    "agent": {
+     "groups": [
+      "default"
+     ],
+     "host": {
+      "architecture": "x86_64",
+      "hostname": "host-01",
+      "os": {
+       "name": "Ubuntu",
+       "platform": "ubuntu",
+       "type": "linux",
+       "version": "26.04.1 LTS (Resolute Raccoon)"
+      }
+     },
+     "id": "001",
+     "name": "host-01",
+     "version": "v5.0.0"
+    },
+    "cluster": {
+     "name": "wazuh"
+    },
+    "schema": {
+     "version": "1.0.0"
+    }
+   }
+  }
+ ]
+}

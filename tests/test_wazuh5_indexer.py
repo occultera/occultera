@@ -29,7 +29,8 @@ def kw(*names):
     ({"range": {LEVEL: {"lt": 4}}}, kw("informational")),
     ({"term": {LEVEL: 12}}, kw("high")),
     ({"term": {LEVEL: {"value": 3}}}, kw("informational")),
-    ({"terms": {LEVEL: [3, 5, 13]}}, kw("informational", "low", "critical")),
+    ({"terms": {LEVEL: [3, 6, 15]}}, kw("informational", "low", "critical")),
+    ({"term": {LEVEL: 11}}, kw(X._NONE)),                        # high counts as 12: no finding has 11
     ({"range": {LEVEL: {"gte": 99}}}, kw(X._NONE)),             # matches nothing, like 4.x would
     ({"exists": {"field": LEVEL}}, {"exists": {"field": KW}}),
 ])

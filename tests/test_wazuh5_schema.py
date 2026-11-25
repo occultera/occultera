@@ -36,7 +36,9 @@ def test_v5_translates_the_4x_vocabulary():
     (0, None, ["informational", "low", "medium", "high", "critical"]),
     (None, 6, ["informational", "low"]),
     (7, 9, ["medium"]),
-    (4, 5, ["low"]),
+    (4, 5, []),                                     # low counts as 6
+    (None, 2, []),
+    (3, 3, ["informational"]),
 ])
 def test_v5_level_predicate_is_categorical(gte, lte, expected):
     assert severities_between(gte, lte) == expected

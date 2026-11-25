@@ -60,12 +60,9 @@ def _bounds(spec: dict) -> tuple[int | None, int | None]:
 
 
 def _names(levels) -> list[str]:
-    out: list[str] = []
-    for x in levels:
-        n = _sv().severity_of(int(x))
-        if n not in out:
-            out.append(n)
-    return out
+    """The severities whose level is one of ``levels`` (exact match, like a 4.x term query on the level)."""
+    want = {int(x) for x in levels}
+    return [name for name, n in _sv().levels().items() if n in want]
 
 
 def _terms(names: list[str]) -> dict:

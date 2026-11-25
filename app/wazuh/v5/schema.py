@@ -8,7 +8,7 @@ vulnerability alerts live in the state index only.
 
 The level is categorical on 5.x (``wazuh.rule.level`` = informational … critical). Occultera keeps numeric
 levels: ``RULE_LEVEL`` is ``occultera_level``, a query-time number the 5.x indexer wrapper provides
-(``v5/indexer.py``), and a threshold selects the severities whose band in ``LEVEL_BANDS`` overlaps it.
+(``v5/indexer.py``): a finding counts as the top of its severity's band, and level filters select by that number.
 """
 from __future__ import annotations
 
@@ -28,9 +28,11 @@ MAX_LEVEL = 15                                             # the level a finding
 
 
 def severities_between(gte: int | None = None, lte: int | None = None, bands: Bands = LEVEL_BANDS) -> list[str]:
-    """The 5.x severities whose level band overlaps [gte, lte]: ``gte=7`` → medium, high, critical."""
-    return [name for lo, hi, name in bands
-            if (gte is None or hi >= int(gte)) and (lte is None or lo <= int(lte))]
+    """The 5.x severities whose level (the top of the band, at most ``MAX_LEVEL``) is in [gte, lte]:
+    ``gte=7`` → medium, high, critical; ``lte=2`` → none. A filter therefore selects exactly the findings whose
+    numeric level — what aggregations, sorting and the tools show — satisfies it."""
+    return [name for _, hi, name in bands
+            if (gte is None or min(hi, MAX_LEVEL) >= int(gte)) and (lte is None or min(hi, MAX_LEVEL) <= int(lte))]
 
 
 def bands_from(cfg: dict | None) -> Bands:

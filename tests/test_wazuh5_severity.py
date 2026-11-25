@@ -43,6 +43,7 @@ def test_custom_bands_change_thresholds_and_levels():
     assert s.levels() == {"informational": 4, "low": 7, "medium": 10, "high": 13, "critical": 15}
     assert s.level_gte(7) == {"terms": {"wazuh.rule.level": ["low", "medium", "high", "critical"]}}
     assert s.severity_of(8) == "medium" and V5.severity_of(8) == "medium" and s.severity_of(5) == "low"
+    assert s.level_range(lte=6) == {"terms": {"wazuh.rule.level": ["informational"]}}      # low counts as 7 here
     assert s.can("alerts") and not s.can("logtest") and s.alerts_index == V5.alerts_index
 
 
