@@ -5,6 +5,44 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+Wazuh 5.x support (preview), built and tested against a Wazuh 5.0.0-rc2 lab: reading, the AI round, the MCP tools,
+rule drafts and one-click rule deployment work on 4.x and 5.x environments side by side. Wazuh 4.x behaves as
+before; every 4.x test and the golden report pass unchanged. Field names and behaviour are re-checked when Wazuh
+5.0 is generally available.
+
+### Added
+- **Wazuh 5.x adapter (preview).** `wazuh_version: auto | 4 | 5` per environment; `auto` detects each environment's
+  version at start-up and in the connection test (`GET /` of the server API, else the index patterns), so a 4.x
+  and a 5.x environment run in one installation. The 5.x schema reads `wazuh-findings-v5-*` and
+  `wazuh-states-vulnerabilities*`; the level is a number again for everything that compares it (a severity counts
+  as the top of its band), and every result the AI or an MCP client sees uses the 4.x field names.
+- **Configurable severity bands** for 5.x (`severity_bands`, default informational 0–3 … critical 13–16).
+- **5.x server API adapter:** daemon status and manager logs from `/cluster/{node}/status|logs` with 4.x daemon
+  names (so `required_daemons` keeps its meaning), agents without `node_name`.
+- **Rule drafts and deployment on 5.x.** The AI proposes Sigma-style YAML rules with test queries over real
+  events; Occultera stores the events it found. "Approve and deploy" goes draft → test → logtest (must and must
+  not match) → custom (live) → detector through the indexer Content Manager, verified against the indices after
+  every step and rolled back on failure. `rule_deploy.username` is an indexer user on 5.x
+  ([rule deployment](docs/rule-deployment.md)).
+- **Field policy for what the AI reads** (settings → personal data masking): per field allow, anonymize
+  (reversible pseudonym, also masked wherever the same value appears) or never send, over the fields Occultera
+  sends and the Wazuh 5.x vocabulary. Off by default.
+- **MCP guide:** a `help` tool and prompt (environments, tools per environment, examples, rules), a first-contact
+  hint in the server instructions, and the same guide on the About page.
+- **Queries on 5.x:** the AI may also filter on the 5.x investigation fields (`process.command_line`,
+  `event.action`, `user.effective.name` …), which compact events now carry; a word without a field is refused with
+  an explanation (5.x log text is not full-text indexed).
+- `docs/wazuh5-schema.md`: indices, field map, API routes and the Content Manager flow of 5.0.0-rc2, with its
+  pitfalls; v4/v5 test matrix and masked lab fixtures.
+
+### Changed
+- Capabilities follow the version: on 5.x there is no XML replay (what-if), no 4.x logtest/rule lookup tools, and
+  the noise map offers requests instead of XML skeletons.
+- `tests/test_layering.py` also keeps 5.x field paths inside `app/wazuh`.
+
+### Fixed
+- The `daily_review` MCP prompt no longer assumes XML rules.
+
 ## [0.18.0] — 2026-11-23
 
 An AI round without an API key, indexer health with advice, error reports, the rule migration preview and ISO 27001

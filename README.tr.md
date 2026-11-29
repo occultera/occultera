@@ -185,8 +185,9 @@ Bu README kısa sürümdür. El kitabı [wiki](https://github.com/occultera/occu
 - Wazuh **4.x**; 4.14'e karşı geliştirilip test edildi. Standart `wazuh-alerts-*` şablonuyla Wazuh Indexer
   (OpenSearch 2.x).
 - Wazuh sunucu API'si isteğe bağlıdır; yoksa ajan ve daemon sağlığı, kural bilgisi ve logtest kapalıdır.
-- **Wazuh 5.x** desteği 1.0 için planlandı; özel 4.x kuralları için bir geçiş aracıyla gelecek:
-  [Wazuh 5](https://github.com/occultera/occultera/wiki/Wazuh-5-TR).
+- **Wazuh 5.x** (önizleme, 5.0.0-rc2'ye karşı test edildi; Wazuh 5.0 GA'dan sonra 1.0 ile yayımlanacak): ortam
+  bazında `wazuh_version: auto`, 4.x ve 5.x yan yana, indexer Content Manager üzerinden dağıtılan Sigma tarzı
+  kural taslakları ve özel 4.x kuralları için bir geçiş aracı: [Wazuh 5](https://github.com/occultera/occultera/wiki/Wazuh-5-TR).
 - Python **3.11–3.15**.
 
 Neyin test edildiği, neyin beklendiği ve neyin desteklenmediği:

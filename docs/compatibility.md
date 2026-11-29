@@ -8,10 +8,11 @@ that every patch release of a third-party product was tried.
 | Component | Supported | Notes |
 |---|---|---|
 | Wazuh manager | **4.x**, developed and tested against **4.14** | 4.6+ is the practical floor (RBAC actions used by the optional deploy user, `logtest` API). Older 4.x works read-only but the deploy/ticket helpers may lack endpoints. |
-| Wazuh indexer | OpenSearch **2.x** with the standard `wazuh-alerts-*` template | Queries use `bool.filter`, `terms`, `date_histogram` and `query_string`; no OpenSearch plugins are required. |
-| Alerts index | `wazuh-alerts-*` (configurable) | `alerts_index` accepts a pattern or a concrete index. |
+| Wazuh manager 5.x | **preview**, developed and tested against **5.0.0-rc2** | `wazuh_version: auto` (or `5`) per environment; 4.x and 5.x environments run side by side. Re-checked at 5.0 GA. Details: [wazuh5-schema.md](wazuh5-schema.md). |
+| Wazuh indexer | OpenSearch **2.x** with the standard `wazuh-alerts-*` template; on 5.x the Wazuh indexer 5.0 (OpenSearch **3.6**) | Queries use `bool.filter`, `terms`, `date_histogram` and `query_string`; no OpenSearch plugins are required on 4.x. On 5.x rule deployment uses the Wazuh indexer's Content Manager and Security Analytics plugins. |
+| Alerts index | `wazuh-alerts-*` (configurable); on 5.x `wazuh-findings-v5-*` | `alerts_index` accepts a pattern or a concrete index; on 5.x the default follows the version. |
 | Vulnerabilities | `wazuh-states-vulnerabilities-*` | Optional; the vulnerability tools answer an empty result when the index is absent. |
-| Wazuh API | **optional** | Without it: no agent/daemon health, no rule definitions, no logtest, no deploy. Alert analysis is unaffected. |
+| Wazuh API | **optional** | Without it: no agent/daemon health, no rule definitions, no logtest, no deploy. Alert analysis is unaffected. On 5.x the API has no rule/logtest routes: logtest and deployment go through the indexer, and the version is detected from the indices when there is no API. |
 | Deployment shape | all-in-one, distributed cluster, `wazuh-docker`, `wazuh-kubernetes` | For clusters point `api.url` at the master; rules are written there and synchronised. |
 
 ## Runtime

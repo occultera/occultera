@@ -215,7 +215,7 @@ environments:
     inventory: [web01, db01]          # veya inventory_file
     watch_rules: []
     watch_groups: [authentication_failed, web_scan, sshd]
-    rule_deploy:
+    rule_deploy:   # Wazuh 5.x: Content Manager için bir indexer kullanıcısı (docs/rule-deployment.md)
       enabled: false
       username: ${PROD_DEPLOY_USER:-}
       password: ${PROD_DEPLOY_PASSWORD:-}
