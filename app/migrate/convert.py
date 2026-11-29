@@ -107,15 +107,16 @@ def convert_rule(r, by_id: dict[str, Any], depth: int = 0) -> dict:
                     review.append(f"parent rule {pid} is a stock rule — find the 5.x stock detector it maps to "
                                   "and add its conditions")
             continue
-        if tag == "if_group":
-            sel.setdefault("wazuh.rule.groups|contains", []).append(text)
-            notes.append("if_group kept as wazuh.rule.groups — the 5.x detector may group differently")
+        if tag == "if_group":    # 5.x detectors run on events, which carry no rule groups
+            review.append(f"if_group {text}: 5.x rules run on events, not on other rules' alerts — add the "
+                          "conditions that put events in this group (decoder, program, action)")
             continue
         if tag == "decoded_as":
             logsource["service"] = text
             continue
-        if tag == "if_level":
-            sel["wazuh.rule.level|gte"] = int(text or 0)
+        if tag == "if_level":    # no level exists before a 5.x rule has matched
+            review.append(f"if_level {text}: 5.x rules run on events, which have no level — express the "
+                          "conditions of the rules at that level instead")
             continue
         if tag == "field":
             src = attrs.get("name", "")
@@ -125,6 +126,11 @@ def convert_rule(r, by_id: dict[str, Any], depth: int = 0) -> dict:
             unknown.append(tag)
             continue
         wcs, known = to_wcs(src)
+        if src == "decoder.name":
+            notes.append(f"decoder {text!r} mapped to wazuh.integration.name — 5.x integrations are named "
+                         "differently (e.g. system-auth), check the value")
+        if src == "data.dstuser":
+            notes.append("data.dstuser mapped to user.target.name — for sudo the target is user.effective.name")
         if not known and tag == "field":
             notes.append(f"field {src} kept as {wcs} — map it to your 5.x decoder output")
         neg = attrs.get("negate") == "yes" or (tag in ("srcip", "dstip") and text.startswith("!"))

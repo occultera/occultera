@@ -77,7 +77,8 @@ Occultera içinden ya da uygulamanın geri kalanı olmadan tek başına kullanı
 | nöbet kurallarınız | 4.x alan adları Wazuh Common Schema'ya eşlenmiş aynı kurallar |
 
 Otomatik çevrilenler: alan eşleşmeleri, `match` / `regex`, gruplar, seviye → önem, MITRE ATT&CK.
-İncelemeye ayrılanlar: `if_sid` / `if_matched_sid` zincirleri, `frequency` / `timeframe`, CDB listeleri,
+İncelemeye ayrılanlar: `if_sid` / `if_matched_sid` zincirleri, `if_group` / `if_level` (5.x kuralları kural grubu ya da
+seviyesi taşımayan olaylar üzerinde çalışır), `frequency` / `timeframe`, CDB listeleri,
 `overwrite="yes"` kuralları, regex lehçe farkları. Özel decoder'lar ilk sürümde çevrilmez, raporlanır.
 
 ### Önizlemeyi deneyin (0.18)

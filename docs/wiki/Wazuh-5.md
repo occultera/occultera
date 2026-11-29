@@ -75,7 +75,8 @@ Usable inside Occultera or alone, without the rest of the application.
 | your watch rules | the same rules with 4.x field names mapped to the Wazuh Common Schema |
 
 Converted automatically: field matches, `match` / `regex`, groups, level → severity, MITRE ATT&CK.
-Listed for review: `if_sid` / `if_matched_sid` chains, `frequency` / `timeframe`, CDB lists, `overwrite="yes"`
+Listed for review: `if_sid` / `if_matched_sid` chains, `if_group` / `if_level` (5.x rules run on events, which
+carry no rule group or level), `frequency` / `timeframe`, CDB lists, `overwrite="yes"`
 rules, regex dialect differences. Custom decoders are reported, not converted, in the first version.
 
 ### Try the preview (0.18)

@@ -88,3 +88,29 @@ def test_cli(tmp_path):
     assert (out / "wazuh-100101.yml").exists() and not (out / "wazuh-100104.yml").exists()
     md = (out / "report.md").read_text(encoding="utf-8")
     assert "coverage 40 %" in md and "source.ip" in md
+
+
+def test_5x_fields_are_the_ones_events_carry():
+    """Checked against 5.0.0-rc2 events: detectors run on events, so a converted rule may only use event fields;
+    conditions on other rules (group, level) need a person instead of a selection that can never match."""
+    xml = """<group name="local,">
+  <rule id="100300" level="10">
+    <if_group>authentication_success</if_group>
+    <srcuser>alice</srcuser>
+    <dstuser>root</dstuser>
+    <location>journald</location>
+    <description>Login of a watched user</description>
+  </rule>
+  <rule id="100301" level="12">
+    <if_level>10</if_level>
+    <description>Only a level</description>
+  </rule>
+</group>"""
+    rows = {r["id"]: r for r in convert(xml)["rules"]}
+    sel = rows["100300"]["sigma"]["detection"]["selection"]
+    assert sel["user.name"] == "alice" and sel["user.target.name"] == "root"
+    assert sel["wazuh.protocol.location"] == "journald"
+    assert not any(k.startswith(("wazuh.rule.", "source.user.", "log.file.")) for k in sel)
+    assert rows["100300"]["status"] == "review" and any("if_group" in x for x in rows["100300"]["review"])
+    assert any("user.effective.name" in n for n in rows["100300"]["notes"])
+    assert rows["100301"]["status"] == "unsupported" and any("if_level" in x for x in rows["100301"]["review"])
