@@ -56,7 +56,7 @@ def _date(v) -> datetime:
 
 
 def _cmp_val(field, v):
-    if field == "timestamp" or field.endswith("_at") or field == "ts":
+    if field in ("timestamp", "@timestamp", "ts") or field.endswith("_at"):
         return _date(v)
     try:
         return float(v)

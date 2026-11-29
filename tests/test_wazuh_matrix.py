@@ -22,7 +22,18 @@ from app.wazuh.v5.schema import LEVEL, V5
 FIX = Path(__file__).parent / "fixtures" / "wazuh5"
 FINDINGS = json.loads((FIX / "findings.json").read_text())["docs"]
 VULNS = json.loads((FIX / "vulnerabilities.json").read_text())["docs"]
-V5_FROM, V5_TO = datetime(2026, 11, 24, 11, tzinfo=UTC), datetime(2026, 11, 25, 14, tzinfo=UTC)
+
+
+def _ts(s: str) -> datetime:
+    return datetime.fromisoformat(s[:19]).replace(tzinfo=UTC)
+
+
+# The lab findings are moved in time so the newest one is 10 minutes old whenever the tests run: code that asks
+# for "now-7d" or measures silence (liveness, weekly, audit) sees them as recent, every day.
+_NOW = datetime.now(UTC).replace(second=0, microsecond=0)
+_TIMES = [_ts(d["@timestamp"]) for d in FINDINGS]
+SHIFT = _NOW - timedelta(minutes=10) - max(_TIMES)
+V5_FROM, V5_TO = min(_TIMES) + SHIFT - timedelta(hours=1), _NOW
 
 
 class FakeV5Raw(FakeIndexer):
@@ -33,7 +44,8 @@ class FakeV5Raw(FakeIndexer):
         self.findings = []
         for d in copy.deepcopy(FINDINGS):
             d[LEVEL] = V5.level_of(d["wazuh"]["rule"]["level"])      # the derived field
-            d["@timestamp"] = d["@timestamp"][:23] + "Z"             # the demo engine reads milliseconds
+            shifted = _ts(d["@timestamp"]) + SHIFT
+            d["@timestamp"] = shifted.strftime("%Y-%m-%dT%H:%M:%S.") + d["@timestamp"][20:23] + "Z"  # milliseconds
             self.findings.append(d)
         self.vulns = copy.deepcopy(VULNS)
         self.bodies = []
@@ -178,3 +190,83 @@ async def test_5x_investigation_by_command_line():
     bad = await tb.call("search_alerts", _args(frm, to, query="shadow"))
     assert "not full-text indexed" in bad
     W.bind(type("E", (), {"wazuh_version": "4"})())
+
+
+# ------------------------------------------------------------------ watch, liveness, weekly, audit
+def _runtime(version):
+    """The demo runtime; on 5.x its environment reads the 5.x stand-in through the real adapter."""
+    import os
+
+    from app.config import load_settings
+    from app.runtime import Runtime
+    root = os.path.dirname(os.path.dirname(__file__))
+    rt = Runtime(load_settings(os.path.join(root, "config/demo.yaml")), demo=True)
+    er = rt.envs["demo"]
+    if version == "5":
+        er.env.wazuh_version = "5"
+        er.env.alerts_index, er.env.vuln_index = V5.alerts_index, V5.vuln_index
+        er.ix, er.api = V5Indexer(FakeV5Raw()), None
+    return rt, er
+
+
+async def test_watch_scan(world):
+    from app.settingsdoc import WatchSettings
+    from app.watch.scan import Scanner
+    env, ix, frm, to = world
+    events, _ = await Scanner(env, ix, None, WatchSettings(enabled=True), "en").scan(frm, to, None)
+    crit = [e for e in events if e.get("rule_ids") and e["level"] >= 12]
+    assert crit, "both datasets have alerts at the default critical level (12)"
+    for e in crit:
+        assert isinstance(e["level"], int) and e["title"] and e["agents"] and e["count"] >= 1
+        assert not any(str(x).startswith("<") for x in e["rule_ids"])
+    # the log line the announcement shows: every 5.x finding has one (nested in event.original, which the watch
+    # used to read as a flat key); the 4.x demo's level-12 alerts carry an empty full_log
+    if env.wazuh_version == "5":
+        assert all(e["sample"] for e in crit)
+
+
+async def test_liveness(world):
+    from app.collector.core import Collector
+    env, ix, _, _ = world
+    now = datetime.now(UTC)
+    ok = await Collector(env, ix, None, "en").liveness(now, silence_minutes=24 * 60)
+    assert "silence" not in ok and "alerts_query" not in ok, ok
+    late = await Collector(env, ix, None, "en").liveness(now + timedelta(days=2), silence_minutes=60)
+    assert "silence" in late                                         # measured from the newest alert
+
+
+@pytest.mark.parametrize("version", ["4", "5"], ids=["wazuh4", "wazuh5"])
+async def test_weekly_and_audit(version, monkeypatch):
+    import httpx
+
+    from app.i18n import t
+    from app.notify import NotifyCfg
+    rt, er = _runtime(version)
+    cfg = NotifyCfg(on_weekly=True, webhook={"url": "https://hook.example.test/weekly"})
+    monkeypatch.setattr(type(rt.settings), "notify_for", lambda self, env: cfg)   # a channel: the summary is built
+    sent = []
+    tr = httpx.MockTransport(lambda req: sent.append(json.loads(req.content)) or httpx.Response(200))
+    wk = await rt.weekly_summary("demo", transport=tr, force=True)
+    lines = wk["lines"]
+    assert sent and not any(x.startswith(t("en", "wk.no_counts", e="")[:20]) for x in lines), lines
+    assert "0 " not in lines[0][:3]                                # the week's alerts were counted
+    a = await rt.audit("demo")
+    text = json.dumps(a, default=str)
+    assert "wazuh.rule" not in text and "occultera_level" not in text   # 4.x names only, on both versions
+    W.bind(type("E", (), {"wazuh_version": "4"})())
+
+
+@pytest.mark.parametrize("version", ["4", "5"], ids=["wazuh4", "wazuh5"])
+async def test_watch_service(version):
+    """The full watch round (settings, cursor, de-duplication, events store) on both versions."""
+    rt, er = _runtime(version)
+    st = await rt.env_settings(er)
+    st.watch.enabled = True                                        # cached settings: watch_scan reads the same object
+    now = datetime.now(UTC)
+    await er.repo.put_state("watch", {"cursor": (now - timedelta(minutes=60)).isoformat()})   # the last hour
+    res = await rt.watch_scan("demo", now=now)
+    assert res.get("enabled") and "error" not in res, res
+    stored = await er.repo.list_events(50)
+    assert all(isinstance(e.get("level"), int) and e.get("title") for e in stored)
+    if version == "5":                     # the lab data has level-12 findings in the last hour (time-shifted)
+        assert stored and any(e.get("sample") for e in stored)
