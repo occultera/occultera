@@ -162,4 +162,4 @@ def test_runs_record_the_field_policy():
     info = profile_info(_env(), prof)
     assert info["fields_on"] is True and info["fields"] == {"rule.description": "never"}
     assert info["profile_version"] == 3
-    assert profile_info(_env(), MaskProfile())["fields_on"] is False
+    assert "fields_on" not in profile_info(_env(), MaskProfile())     # off: the record is as before

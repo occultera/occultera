@@ -398,12 +398,12 @@ def masker_for(env, profile=None) -> Masker | None:
 def profile_info(env, profile=None) -> dict:
     """What a run records about the masking in force (no patterns, no values)."""
     p = getattr(env, "privacy", None)
+    on = bool(getattr(profile, "fields_on", False))     # field policy (privacy_fields.py): recorded when it is on
     return {"mode": getattr(p, "mode", "off"), "ips": getattr(p, "ips", "keep"),
             "profile_version": int(getattr(profile, "version", 0) or 0),
             "custom": [d.name for d in getattr(profile, "custom", None) or []],
             "disabled": list(getattr(profile, "disabled", None) or []),
-            "fields_on": bool(getattr(profile, "fields_on", False)),          # field policy (privacy_fields.py)
-            "fields": dict(getattr(profile, "fields", None) or {})}           # its overrides (field -> action)
+            **({"fields_on": True, "fields": dict(getattr(profile, "fields", None) or {})} if on else {})}
 
 
 # ------------------------------------------------------------------ LLM wrapper
