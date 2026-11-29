@@ -62,8 +62,12 @@ EVENTS = {"total": 2, "events": [
     {"timestamp": "2026-11-29T18:13:45Z", "agent.name": "web-prod-01", "rule.description": "sudo to root",
      "data.srcuser": "alice", "data.srcip": "203.0.113.7",
      "full_log": "Nov 29 18:13:45 web-prod-01 sudo: alice : COMMAND=/usr/bin/cat /home/alice/notes"}]}
-COLLECTED = {"env": {"id": ENV}, "top_rules": [{"id": "5402", "agents": {"web-prod-01": 3}}],
-             "srcips": [{"ip": "198.51.100.9", "count": 4}], "high_level": [{"agents": [{"name": "db-02", "n": 1}]}]}
+COLLECTED = {"env": {"id": ENV}, "top_rules": [{"id": "5402", "agents": {"web-prod-01": 3},
+                                               "desc": "Successful user authentication - carol"}],
+             "high_level": [{"sample": {"full_log": "sudo: carol : root", "data": {"srcuser": "carol",
+                                                                                   "dstuser": "root"}},
+                             "agents": [{"name": "db-02", "n": 1}]}],
+             "srcips": [{"ip": "198.51.100.9", "count": 4}]}
 
 
 def _off_text():
@@ -97,6 +101,8 @@ def test_own_structures_and_aggregations_are_covered():
     m = masker_for(_env(), prof)
     text = m.mask(json.dumps(F.apply(ENV, COLLECTED)))
     assert "web-prod-01" not in text and "db-02" not in text and "198.51.100.9" not in text
+    assert "carol" not in text and text.count("<user:") >= 3                # nested sample field, desc, log line
+    assert "root" in text                                                   # a system account stays readable
     agg = {"field": "agent.name", "buckets": [{"key": "app-07", "count": 9}]}
     assert "app-07" not in m.mask(json.dumps(F.apply(ENV, agg)))
 

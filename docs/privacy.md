@@ -59,6 +59,8 @@ AI Assistant. The table lists the fields Occultera sends to the AI (4.x names, a
 field vocabulary; a 5.x name with a 4.x equivalent governs it. Defaults: host, user and IP identities are
 anonymized, everything else allowed — including `process.command_line`, which detections need (the value scan
 still masks secrets and personal data inside it).
+Built-in accounts (`root`, `nobody`, `daemon`, `SYSTEM` …) are not pseudonymised: they are not personal data, and
+"ran as root" is what an analysis needs to see.
 
 An anonymized value is replaced wherever it appears in the text sent to the model — in a log line, a file path or
 a count table — not only in its own field; tools map the pseudonyms back. Off by default: with the switch off

@@ -31,6 +31,9 @@ ACTIONS = ("allow", "anonymize", "never")
 KINDS = ("host", "ip", "user", "val")
 MIN_LEN = 3                  # shorter values are never scrubbed from text (too many false hits)
 MAX_KNOWN = 20000            # registered values per environment
+# built-in accounts are not personal data, and "ran as root" is what an analysis needs to see
+SYSTEM_ACCOUNTS = frozenset({"root", "nobody", "daemon", "system", "local service", "network service",
+                             "www-data", "sshd", "systemd-network", "systemd-resolve", "messagebus", "syslog"})
 
 _HOST = re.compile(r"(^|\.)(hostname|system_name|node)$|^(agent|wazuh\.agent)\.name$|^host\.name$|^manager\.name$")
 _IP = re.compile(r"(^|\.)(ip|srcip|dstip|gateway)$")
@@ -99,6 +102,8 @@ def register(env_id: str, kind: str, value: Any) -> None:
     v = str(value).strip()
     if len(v) < MIN_LEN or v.startswith("<") or env_id not in POLICIES:
         return
+    if kind == "user" and v.lower() in SYSTEM_ACCOUNTS:
+        return
     known = KNOWN.setdefault(env_id, {})
     if v in known or len(known) >= MAX_KNOWN:
         return
@@ -113,11 +118,16 @@ def apply(env_id: str, obj: Any) -> Any:
         return obj
 
     def rule(path: str) -> tuple[str, str] | None:
-        if path in pol:
-            return pol[path]
-        for k, v in pol.items():
-            if k.endswith(".*") and path.startswith(k[:-1]):
-                return v
+        """The policy of a field reached through ``path``: the whole path or its tail, so a field nested in
+        Occultera's own structures (``high_level.sample.data.srcuser``) is found as ``data.srcuser``."""
+        parts = path.split(".")
+        for i in range(len(parts)):
+            tail = ".".join(parts[i:])
+            if tail in pol:
+                return pol[tail]
+            for k, v in pol.items():
+                if k.endswith(".*") and tail.startswith(k[:-1]):
+                    return v
         return None
 
     def values(o: Any, kind: str) -> None:
