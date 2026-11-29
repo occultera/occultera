@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 from . import rules as rulemod
 from .collector import _parse, iso
 from .config import Environment
+from .ruledeploy5 import RuleDeploy5Mixin
 from .store import now_iso
 from .wazuh.api import WazuhAPI, WazuhAPIError
 from .wazuh.schema import S, schema_for
@@ -20,11 +21,13 @@ if TYPE_CHECKING:
 log = logging.getLogger("wdt")
 
 
-class RuleDeployMixin:
+class RuleDeployMixin(RuleDeploy5Mixin):
     def deploy_ready(self, env: Environment) -> bool:
-        """Deployment is on, the environment has an API, a separate deploy user is configured, and the Wazuh
-        version can take XML rule files (not 5.x)."""
+        """Deployment is on and a separate deploy user is configured: on 4.x an API user (and the environment has
+        an API), on 5.x an indexer user for the Content Manager (ruledeploy5.py)."""
         cfg = env.rule_deploy
+        if self.is_v5(env):
+            return bool(cfg.enabled and (self.demo or cfg.username))
         return bool(cfg.enabled and env.api and (self.demo or cfg.username) and schema_for(env).can("rule_deploy"))
 
     def _deploy_api(self, rt: EnvRuntime):
@@ -47,6 +50,8 @@ class RuleDeployMixin:
     async def rule_view(self, env_id: str, kid: str) -> dict:
         rt = self.envs[env_id]
         d = await self._rule_entry(rt, kid)
+        if self.is_v5(rt.env):
+            return await self.rule_view_v5(rt, d)
         xml = rulemod.extract_xml(d)
         an = await rulemod.analyse(xml, rt.env.rule_deploy, rt.api, rt.env.high_level)
         return {"analysis": an, "deploy_enabled": self.deploy_ready(rt.env),
@@ -71,6 +76,8 @@ class RuleDeployMixin:
         if rt.deploy_lock.locked():
             raise RuntimeError("another deployment is in progress")
         d = await self._rule_entry(rt, kid)
+        if self.is_v5(rt.env):
+            return self.prepare_v5(rt, d, remove)
         xml = rulemod.extract_xml(d)
         an = await rulemod.analyse(xml, rt.env.rule_deploy, rt.api, rt.env.high_level)
         ids = an["ids"]
@@ -96,6 +103,8 @@ class RuleDeployMixin:
         """
         rt = self.envs[env_id]
         prep = prepared or await self.rule_deploy_prepare(env_id, kid, confirm, remove)
+        if self.is_v5(rt.env):
+            return await self.deploy_v5(rt, kid, actor, remove, prep, on_step=on_step)
         api = self._deploy_api(rt)
         if api is None:
             raise PermissionError("rule deployment is off for this environment")
@@ -214,7 +223,10 @@ class RuleDeployMixin:
                 continue
             if not since or (not kid and (now - _parse(since)).days > 60):
                 continue  # verified long ago or too old to matter
-            ids = [r["id"] for r in rulemod.parse(rulemod.extract_xml(d))[0] if r.get("id")] or d.get("rule_ids") or []
+            if self.is_v5(rt.env):   # findings carry the Security Analytics id of the live (custom) rule
+                ids = [dep["sa_id"]] if dep.get("sa_id") else []
+            else:
+                ids = [r["id"] for r in rulemod.parse(rulemod.extract_xml(d))[0] if r.get("id")] or d.get("rule_ids") or []
             if not ids:
                 continue
             r = await rt.ix.search(rt.env.alerts_index, {
@@ -239,6 +251,8 @@ class RuleDeployMixin:
     async def promote_view(self, env_id: str, kid: str, actor: str = "") -> dict:
         from . import promote
         rt = self.get(env_id)
+        if self.is_v5(rt.env):
+            raise ValueError("promotion into a local rules file is for Wazuh 4.x; a 5.x rule is live once deployed")
         d = await self._rule_entry(rt, kid)
         xml = rulemod.extract_xml(d)
         an = await rulemod.analyse(xml, rt.env.rule_deploy.model_copy(update={"id_min": 0, "id_max": 10**7}),

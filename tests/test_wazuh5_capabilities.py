@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """5.x has no XML rules, logtest or /rules: the UI, the API and the AI tools do not offer them; 4.x keeps all."""
 import os
-from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -31,15 +30,19 @@ def test_ai_tools_follow_the_capabilities():
     assert four - five == XML_TOOLS | API_RULE_TOOLS
 
 
-def test_deploy_needs_the_capability():
+def test_deploy_ready_per_version():
+    """4.x deploys XML through a write-enabled API user; 5.x through the indexer Content Manager (no API needed)."""
     from app.config.core import Environment
     from app.ruledeploy import RuleDeployMixin
     rd = {"enabled": True, "username": "deploy", "password": "x"}
     api = {"url": "https://m:55000"}
-    mk = SimpleNamespace(demo=False)
+    mk = type("Rt", (RuleDeployMixin,), {"demo": False})()
     four = Environment(id="d4", name="d", indexer={"url": "https://i:9200"}, api=api, rule_deploy=rd)
-    five = Environment(id="d5", name="d", indexer={"url": "https://i:9200"}, api=api, rule_deploy=rd, wazuh_version="5")
-    assert RuleDeployMixin.deploy_ready(mk, four) and not RuleDeployMixin.deploy_ready(mk, five)
+    four_noapi = Environment(id="d4n", name="d", indexer={"url": "https://i:9200"}, rule_deploy=rd)
+    five = Environment(id="d5", name="d", indexer={"url": "https://i:9200"}, rule_deploy=rd, wazuh_version="5")
+    off = Environment(id="d5o", name="d", indexer={"url": "https://i:9200"}, wazuh_version="5")
+    assert mk.deploy_ready(four) and not mk.deploy_ready(four_noapi)
+    assert mk.deploy_ready(five) and not mk.deploy_ready(off)
 
 
 @pytest.fixture(scope="module")
@@ -58,7 +61,7 @@ def test_whatif_and_deploy_are_hidden_on_5x(c):
     env.wazuh_version = "5"
     try:
         page = c.get("/e/demo/k?kind=rule_draft").text
-        assert "data-whatif" not in page and "data-deploy" not in page
+        assert "data-whatif" not in page              # XML replay is 4.x only; deployment is offered on 5.x too
         assert c.get(f"/api/e/demo/k/{k['id']}/whatif").status_code == 409
         assert 'data-noise-mode="skeleton"' not in c.get("/e/demo/noise").text
         assert c.post("/api/e/demo/k/noise-draft", json={"rule_id": "31101", "mode": "skeleton"}).status_code == 409

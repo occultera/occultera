@@ -135,8 +135,14 @@ Pitfalls (5.0.0-rc2):
   `wazuh-events-v5-*` indices, `custom_rules: [{"id": <content document id>}]`, interval 2 minutes,
   `triggers: []`. Findings then go to `wazuh-findings-v5-*` like the standard ones. The Content Manager does
   not manage this detector: update or remove it when the rule changes.
-- **An integration cannot gain a detector later** (log type update refused): create it complete, or delete
-  and recreate it.
+- **An integration already in test/custom cannot be changed** (`Log Type … cannot be updated`): adding or
+  removing a rule of an existing integration fails the promote and leaves orphans. Occultera therefore gives
+  every rule an integration and a detector of its own (`occultera-custom-<draft id>`), added and removed
+  together with it. Updating the rule alone works.
+- **A removal is promoted in two rounds** (the rules, then the integration): repeat the promote until the
+  preview is empty.
+- **An update gives the rule a new Security Analytics id**: findings before and after an update carry
+  different `wazuh.rule.id` values.
 - **Three ids per rule.** The content document id (`document.id`) is what the API, logtest and the detector
   request take; each space has its own Security Analytics rule `_id`, and a finding's `wazuh.rule.id` is the
   custom-space one. Map them through `_plugins/_security_analytics/rules/_search?pre_packaged=false`
@@ -145,5 +151,11 @@ Pitfalls (5.0.0-rc2):
   (`SigmaRuleTag.fromStr`). The level and the integration title are added as tags by the system.
 - The manager engine reports the custom space `disabled_by_policy` (custom policy has no `root_decoder`); that
   concerns custom decoders, not detection rules.
-- Everything above was done as the indexer `admin`. Occultera needs a dedicated indexer user with the
-  content manager and Security Analytics detector permissions only.
+- Deployment user (`rule_deploy.username` on 5.x is an **indexer** user). The plugin runs part of its work with
+  the caller's permissions, so the role needs more than the REST actions:
+  cluster `cluster:admin/content_manager/*`, `cluster:monitor/content_manager/*`,
+  `cluster:admin/opensearch/securityanalytics/*`, `cluster_composite_ops`, `indices:data/read/scroll*`;
+  on `wazuh-threatintel-*` and `.opensearch-sap-*` read, crud, create_index, mapping put, refresh;
+  read on `wazuh-events-v5-*` (Security Analytics refuses a detector whose user cannot read its sources).
+  With crud on `wazuh-threatintel-*` this user could also write the standard ruleset directly — keep its
+  password as safe as the admin one.
