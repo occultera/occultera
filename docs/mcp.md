@@ -5,14 +5,15 @@ It exposes the same **read-only** tools the built-in AI uses, for every environm
 
 | Tool | What it does |
 |---|---|
-| `list_environments` | environments and which extra sources they have — call first |
+| `help` | what can be done here: the environments, their tools (grouped), example requests, the safety rules — also the `help` prompt |
+| `list_environments` | environments, extra sources, Wazuh version and rule-draft format — call first |
 | `search_alerts`, `aggregate_alerts`, `rule_timeline`, `ip_profile`, `correlate_around` | the alerts index |
 | `vulnerabilities`, `agent_info`, `rule_info`, `logtest` | vulnerability state, Wazuh API |
 | `prom_query`, `prom_range`, `loki_query`, `loki_labels`, `k8s_get`, `k8s_logs` | [other sources](sources.md), when configured |
 | `list_reports`, `get_report`, `inbox`, `knowledge`, `audit_report` | this application's runs, waiting recommendations, knowledge base, monthly report |
 | `validate_rule_xml`, `propose_knowledge` | check a rule draft; add a **proposal** (no effect until approved in the UI) |
 
-Nothing else can be written. `privacy.mode: mask` applies to MCP results as well: personal data comes back as
+Nothing else can be written. The server asks the client to tell a new user what is possible and to call `help` when they ask; the same guide is on the About page of the application. `privacy.mode: mask` applies to MCP results as well: personal data comes back as
 pseudonyms (`<email:3f9a1c2b7d4e9a10>`), which the server resolves again when they are passed as tool arguments.
 
 ## Enable

@@ -51,6 +51,21 @@
     }
   }
 }</pre>
+  {% if mcp_help %}
+  <details class="mcp-guide" open><summary><b>{{ _('mg.title') }}</b></summary>
+    <p class="small">{{ _('mg.intro') }}</p>
+    <p class="small"><b>{{ _('mg.envs') }}:</b>
+      {% for e in mcp_help.envs %}<code>{{ e.id }}</code> (Wazuh {{ e.version }}.x — {{ e.rules }}){% if not loop.last %} · {% endif %}{% endfor %}</p>
+    {% for g in mcp_help.groups %}
+    <h3 class="small">{{ g.title }}</h3>
+    <ul class="small">{% for tl in g.tools %}<li><code>{{ tl.name }}</code> — {{ tl.summary }}{% if mcp_help.envs|length > 1 and tl.envs|length < mcp_help.envs|length %} <span class="muted">({{ tl.envs|join(', ') }})</span>{% endif %}</li>{% endfor %}</ul>
+    {% endfor %}
+    <h3 class="small">{{ _('mg.examples') }}</h3>
+    <ul class="small">{% for x in mcp_help.examples %}<li>{{ x }}</li>{% endfor %}</ul>
+    <h3 class="small">{{ _('mg.safety') }}</h3>
+    <ul class="small">{% for x in mcp_help.safety %}<li>{{ x }}</li>{% endfor %}</ul>
+  </details>
+  {% endif %}
   {% else %}
   <p><span class="pill gray">{{ _('ab.off') }}</span> {{ _('ab.mcp_off') }}</p>
   {% endif %}

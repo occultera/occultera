@@ -245,8 +245,14 @@ async def about_page(request: Request):
     from ..telemetry import preview
     tel = preview(rt)
     tel_json = _json.dumps({"error": tel["error_example"], "usage": tel["usage"]}, indent=1, ensure_ascii=False)
+    mcp_help = None
+    if mcp_on:   # the same guide the MCP `help` tool returns (app/mcp_guide.py)
+        from ..mcp import EXTRA
+        from ..mcp_guide import guide
+        mcp_help = guide(rt, sorted(mcp_ids), EXTRA, lang)
     return tpl.TemplateResponse(request, "about.html", _ctx(request, rows=rows, mcp_on=mcp_on, mcp_url=f"{base}/mcp",
-                                                            links=links, tel_level=tel["level"], tel_json=tel_json))
+                                                            links=links, tel_level=tel["level"], tel_json=tel_json,
+                                                            mcp_help=mcp_help))
 
 
 @router.get("/e/{env_id}/noise", response_class=HTMLResponse)
