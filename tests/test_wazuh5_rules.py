@@ -220,3 +220,22 @@ async def test_no_tests_is_recorded_not_passed():
     cm = FakeCM()
     steps, _ = await apply(cm, "k1", resource(), None)
     assert next(s for s in steps if s["step"] == "logtest")["state"] == "not_run"
+
+
+async def test_security_analytics_id_is_the_copy_of_the_requested_space():
+    """Shape of 5.0.0-rc2's answer: one copy per space, the space at the top level, draft listed first. Taking
+    the first copy recorded the draft id, so findings of the live rule were never matched."""
+    from app.wazuh.v5.content import ContentManager
+
+    class Ix:
+        async def request(self, method, path, body=None, params=None):
+            assert path.endswith("/rules/_search") and params == {"pre_packaged": "false"}
+            mk = lambda _id, sp, doc: {"_id": _id, "_source": {"space": sp, "document": {"id": doc},  # noqa: E731
+                                                              "metadata": {"title": "t"}}}
+            return {"hits": {"hits": [mk("sa-draft", "draft", "r1"), mk("sa-test", "test", "r1"),
+                                      mk("other", "custom", "r2"), mk("sa-custom", "custom", "r1")]}}
+
+    cm = ContentManager(Ix(), "occultera-custom-k1")
+    assert await cm.sa_rule_id("r1", "custom") == "sa-custom"
+    assert await cm.sa_rule_id("r1", "test") == "sa-test"
+    assert await cm.sa_rule_id("r3", "custom") is None

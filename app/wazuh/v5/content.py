@@ -31,6 +31,7 @@ EVENT_INDICES = ["wazuh-events-v5-access-management", "wazuh-events-v5-applicati
                  "wazuh-events-v5-system-activity"]
 DETECTOR_INTERVAL = 2      # minutes, as the standard detectors
 PROMOTE_ROUNDS = 4
+SA_RULES_MAX = 1000         # custom rules listed per lookup (3 copies per Occultera rule)
 
 
 def integration_title(kid: str) -> str:
@@ -85,14 +86,18 @@ class ContentManager:
         return list((hits[0]["_source"].get("document") or {}).get("rules") or []) if hits else []
 
     async def sa_rule_id(self, rule_id: str, space: str) -> str | None:
-        """The Security Analytics ``_id`` of a content rule in a space (what findings carry as wazuh.rule.id)."""
-        r = await self.ix.request("POST", SA + "/rules/_search", {"size": 10, "query": {"match_all": {}}},
+        """The Security Analytics ``_id`` of a content rule in a space (what findings carry as wazuh.rule.id).
+
+        Each space has its own copy; the space is the top-level ``space`` of the Security Analytics document and
+        must match exactly (a copy of another space must never be taken for the live one). Query filters do not
+        work on this API, so the custom rules are listed (up to ``SA_RULES_MAX``, three copies per rule) and
+        matched here."""
+        r = await self.ix.request("POST", SA + "/rules/_search", {"size": SA_RULES_MAX, "query": {"match_all": {}}},
                                   params={"pre_packaged": "false"})
         for h in (r or {}).get("hits", {}).get("hits", []):
             s = h.get("_source") or {}
             doc: dict = s["document"] if isinstance(s.get("document"), dict) else {}
-            meta: dict = s["metadata"] if isinstance(s.get("metadata"), dict) else {}
-            if doc.get("id") == rule_id and (meta.get("space") or doc.get("space")) in (space, None):
+            if doc.get("id") == rule_id and s.get("space") == space:
                 return str(h["_id"])
         return None
 
