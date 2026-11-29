@@ -177,6 +177,7 @@ MESSAGES: dict[str, str] = {
     'rd.cmds': 'Komutlar',
     'rd.undeploy': "Wazuh'tan kaldır",
     'rd.xml': 'Kural XML',
+    'rd.yaml': 'Kural (YAML, Wazuh 5.x)',
     'rd.state.deployed': 'Yayında',
     'rd.state.failed': 'Uygulanamadı (geri alındı)',
     'rd.state.removed': 'Kaldırıldı',

@@ -24,7 +24,8 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response
 
 from . import __version__, auditlog, authz
-from .agent.tools import SPECS, ToolBox
+from .agent.specs import mixed_spec
+from .agent.tools import SPECS, ToolBox  # noqa: F401 - SPECS re-exported
 from .errors import public_error
 from .observability import REQUEST_ID
 from .web.common import Throttle, client_ip, proxy_hint
@@ -125,13 +126,16 @@ def _authorized(request: Request) -> bool:
 
 def _tool_list(rt) -> list[dict]:
     envs = sorted(authz.mcp_envs(rt.envs))
-    names: dict[str, dict] = {}
+    variants: dict[str, list[dict]] = {}
     for eid in envs:
         er = rt.envs[eid]
         tb = ToolBox(er.env, er.ix, er.api, er.repo, mode="mcp", sources=er.sources)
-        for n in tb._handlers:
-            if n not in EXCLUDE and n in SPECS:
-                names[n] = SPECS[n]
+        for spec in tb.specs():
+            seen = variants.setdefault(spec["name"], [])
+            if spec["name"] not in EXCLUDE and not any(s is spec for s in seen):
+                seen.append(spec)
+    # 4.x and 5.x environments side by side: a tool with two variants (propose_knowledge) takes both formats
+    names = {n: v[0] if len(v) == 1 else mixed_spec(v[0], v[1]) for n, v in variants.items() if v}
     out = []
     for spec in [*EXTRA.values(), *names.values()]:
         schema = json.loads(json.dumps(spec["parameters"]))

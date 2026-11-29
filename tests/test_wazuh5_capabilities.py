@@ -81,13 +81,63 @@ def test_prompt_rule_section_follows_the_version():
     five = system_prompt(_env("5"), "", [], "UTC")
     lo, hi = _env("4").rule_deploy.id_min, _env("4").rule_deploy.id_max
     assert METHOD.replace("{id_range}", f"{lo}-{hi}") in four                     # 4.x: the method as before
-    assert "## Rule drafts" not in five and "<if_sid>" not in five and "validate_rule_xml" not in five
-    assert "Wazuh 5.x" in five and 'kind="request"' in five
+    assert "## Rule drafts (Wazuh 5.x)" in five
+    assert "<if_sid>" not in five and "validate_rule_xml" not in five and "simulate_rule" not in five
+    assert "process.command_line" in five and 'kind="request"' in five             # 5.x fields; noise → request
     assert "## Work only a human can do" in five and "## Labels" in five
 
 
-async def test_rule_drafts_are_refused_on_5x():
+GOOD = """title: Sudo reading a credential file
+logsource: {category: authentication}
+detection:
+  selection: {event.action: sudo, process.command_line|contains: /etc/shadow}
+  condition: selection
+level: high
+tags: [attack.t1552.001]
+"""
+
+
+class EventsIx:
+    """Answers the test queries over wazuh-events-v5-*: one event for 'shadow', none otherwise."""
+
+    def __init__(self):
+        self.queries = []
+
+    async def search(self, index, body):
+        q = body["query"]["bool"]["filter"][1]["query_string"]["query"]
+        self.queries.append((index, q))
+        hit = [{"_source": {"event": {"action": "sudo"}, "process": {"command_line": "/usr/bin/cat /etc/shadow"}}}]
+        return {"hits": {"hits": hit if "shadow" in q else []}}
+
+
+async def test_5x_rule_drafts_store_the_rule_and_the_real_test_events():
     from app.agent.tools import ToolBox
-    tb = ToolBox(_env("5"), object(), None, None, mode="tools")
-    r = await tb.propose_knowledge({"kind": "rule_draft", "title": "x", "body": "y", "xml": "<group/>"})
-    assert "not available on Wazuh 5.x" in r["error"]
+    from app.store import MemoryStore, Repo
+    env = _env("5")
+    ix = EventsIx()
+    tb = ToolBox(env, ix, None, Repo(MemoryStore(), env.id), mode="tools")
+    bad = await tb.propose_knowledge({"kind": "rule_draft", "title": "x", "rule": GOOD.replace("level: high", "level: 9")})
+    assert "rule draft refused" in bad["error"] and "level" in bad["error"]
+    miss = await tb.propose_knowledge({"kind": "rule_draft", "title": "x", "rule": GOOD,
+                                       "tests": [{"query": 'process.command_line:"nothing"', "expect": "match"}]})
+    assert "no event" in miss["error"]
+    ok = await tb.propose_knowledge({"kind": "rule_draft", "title": "x", "rule": GOOD,
+                                     "tests": [{"query": 'process.command_line:"/usr/bin/cat /etc/shadow"',
+                                                "expect": "match"}]})
+    assert ok["ok"] and ix.queries[-1][0] == "wazuh-events-v5-*"
+    d = await tb.repo.s.get("knowledge", ok["id"])
+    assert d["rule"] == GOOD and d["tests"][0]["event"]["process"]["command_line"] == "/usr/bin/cat /etc/shadow"
+    assert "xml" not in d
+
+
+def test_tool_specs_and_mcp_follow_the_versions():
+    from app.agent.specs import PROPOSE_V5, SPECS, mixed_spec
+    from app.agent.tools import ToolBox
+    five = {s["name"]: s for s in ToolBox(_env("5"), object(), None, None, mode="tools").specs()}
+    four = {s["name"]: s for s in ToolBox(_env("4"), object(), None, None, mode="tools").specs()}
+    assert five["propose_knowledge"] is PROPOSE_V5 and four["propose_knowledge"] is SPECS["propose_knowledge"]
+    m = mixed_spec(SPECS["propose_knowledge"], PROPOSE_V5)
+    props = m["parameters"]["properties"]
+    assert {"xml", "rule"} <= set(props) and {"event", "query"} <= set(props["tests"]["items"]["properties"])
+    assert m["parameters"]["required"] == ["kind", "title"]
+    assert mixed_spec(PROPOSE_V5, PROPOSE_V5) is PROPOSE_V5

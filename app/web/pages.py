@@ -178,7 +178,8 @@ async def knowledge_page(request: Request, env_id: str, kind: str | None = None,
     rows.sort(key=lambda r: (order.get(r["status"], 9), r["kind"]))
     for r in rows:
         if r.get("kind") == "rule_draft":
-            r["_xml"] = extract_xml(r)
+            r["_xml"] = r.get("rule") or extract_xml(r)     # Wazuh 5.x drafts carry Sigma-style YAML
+            r["_fmt"] = "yaml" if r.get("rule") else "xml"
     ctx_md = er.env.context_text(_rt(request).settings.base_dir) if kind in (None, "context") and not status else ""
     return tpl.TemplateResponse(request, "knowledge.html", _ctx(request, er=er, env=er.env, rows=rows,
                                                                 kind=kind, status=status, ctx_md=ctx_md,

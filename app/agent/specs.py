@@ -182,3 +182,43 @@ SPECS: dict[str, dict] = {
                 }, ["event_id", "verdict"])},
         }, ["summary_md", "findings"])},
 }
+
+
+# Wazuh 5.x: rule drafts are Sigma-style YAML; tests name real events by a query (app/wazuh/v5/drafts.py)
+PROPOSE_V5 = {"name": "propose_knowledge", "description":
+    "Add a PROPOSAL to the knowledge base (baseline, decision, open item, lesson, request, rule draft). It has no "
+    "effect until the user approves it. Only for durable, reusable knowledge. For kind=rule_draft (Wazuh 5.x) put "
+    "a Sigma-style YAML rule in `rule` and, in `tests`, queries that select real events the rule must match and "
+    "must not match; the proposal is refused with the reason when the rule or a test query is not valid.",
+    "parameters": _obj({"kind": {"type": "string", "enum": [k for k in KNOWLEDGE_KINDS if k != "answer"]},
+                        "title": {"type": "string"}, "body": {"type": "string"},
+                        "rule_ids": {"type": "array", "items": {"type": "string"}},
+                        "rule": {"type": "string", "description": "rule_draft only: Sigma-style YAML (title, "
+                                 "description, logsource, detection with condition, level, tags) using Wazuh 5.x "
+                                 "field names"},
+                        "tests": {"type": "array", "description": "rule_draft only: real events to replay",
+                                  "items": _obj({
+                                      "query": {"type": "string", "description": "Lucene query over Wazuh 5.x event "
+                                                "fields selecting one real event of the last 30 days, e.g. "
+                                                "process.command_line:\"/usr/bin/cat /etc/shadow\""},
+                                      "expect": {"type": "string", "enum": ["match", "no_match"]}},
+                                      ["query", "expect"])}},
+                       ["kind", "title"])}
+
+
+def mixed_spec(a: dict, b: dict) -> dict:
+    """One tool spec for two variants of the same tool (4.x and 5.x ``propose_knowledge``): every parameter of
+    both, required only what both require; test items accept the fields of both."""
+    if a is b:
+        return a
+    pa, pb = a["parameters"], b["parameters"]
+    props = {**pa.get("properties", {}), **pb.get("properties", {})}
+    ta, tb = pa.get("properties", {}).get("tests"), pb.get("properties", {}).get("tests")
+    if ta and tb:
+        items = {**ta["items"].get("properties", {}), **tb["items"].get("properties", {})}
+        props["tests"] = {**ta, "description": "rule_draft only: 4.x logtest events (event) or 5.x queries (query)",
+                          "items": _obj(items, ["expect"])}
+    req = sorted(set(pa.get("required", [])) & set(pb.get("required", [])))
+    return {"name": a["name"], "description": a["description"] + " On Wazuh 5.x environments: " + b["description"],
+            "parameters": _obj(props, req)}
+

@@ -363,15 +363,16 @@ document.addEventListener("DOMContentLoaded", () => {
       const form = document.createElement("div");
       form.className = "kform";
       const xmlPre = card.querySelector("pre.code"), isDraft = !!card.querySelector(".rd-out");
+      const yaml = !!xmlPre && xmlPre.dataset.fmt === "yaml";
       form.innerHTML = `<input value="${escapeHtml(t.textContent)}"><textarea rows="5" data-body></textarea>`
-        + (isDraft ? `<label class="small muted">Rule XML</label><textarea rows="10" class="mono" data-xml></textarea>` : "")
+        + (isDraft ? `<label class="small muted">${yaml ? "Rule (YAML, Wazuh 5.x)" : "Rule XML"}</label><textarea rows="10" class="mono" data-xml></textarea>` : "")
         + `<div class="row"><button class="btn small primary">${escapeHtml(tr("save"))}</button></div>`;
       fetchBody(card, form.querySelector("[data-body]"));
       if (isDraft) form.querySelector("[data-xml]").value = xmlPre ? xmlPre.textContent.trim() : "";
       card.appendChild(form); ed.disabled = true;
       form.querySelector("button").addEventListener("click", async () => {
         const data = { title: form.querySelector("input").value, body: form.querySelector("[data-body]").value };
-        if (isDraft) data.xml = form.querySelector("[data-xml]").value;
+        if (isDraft) data[yaml ? "rule" : "xml"] = form.querySelector("[data-xml]").value;
         try { await api(url, "POST", data); location.reload(); } catch (e) { alertInline(form, e.message); }
       });
     });
@@ -477,7 +478,8 @@ function cardReport(card) {
   const out = card.querySelector(".rd-out");
   if (out && !out.hidden && out.innerText.trim()) lines.push("", out.innerText.trim());
   else if (steps.length) lines.push("", ...steps);
-  const xml = card.querySelector("pre.code"); if (xml) lines.push("", "```xml", xml.textContent.trim(), "```");
+  const xml = card.querySelector("pre.code");
+  if (xml) lines.push("", "```" + (xml.dataset.fmt === "yaml" ? "yaml" : "xml"), xml.textContent.trim(), "```");
   return lines.filter((x, i) => x || lines[i - 1]).join("\n");
 }
 

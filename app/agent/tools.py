@@ -39,6 +39,7 @@ from .specs import (  # noqa: F401 - re-exported for app.mcp, app.reporting, app
     FILTER_PROPS,
     FINDING,
     LABELS,
+    PROPOSE_V5,
     SEVERITIES,
     SPECS,
     TIME_PROPS,
@@ -101,7 +102,8 @@ class ToolBox(SourceTools):
 
     # ------------------------------------------------------------- schemas
     def specs(self) -> list[dict]:
-        return [SPECS[n] for n in self._handlers if n in SPECS]
+        v5 = schema_for(self.env).version == 5
+        return [PROPOSE_V5 if v5 and n == "propose_knowledge" else SPECS[n] for n in self._handlers if n in SPECS]
 
     async def call(self, name: str, args: dict) -> str:
         bind(self.env)
@@ -359,10 +361,12 @@ class ToolBox(SourceTools):
         if len(self.proposals) >= 10:
             return {"error": "at most 10 proposals per run"}
         extra = {}
-        if kind == "rule_draft" and not schema_for(self.env).can("rule_simulate"):
-            return {"error": "rule drafts (XML) are not available on Wazuh 5.x; describe the change and propose "
-                             "it with kind=request"}
-        if kind == "rule_draft":
+        if kind == "rule_draft" and schema_for(self.env).version == 5:   # Sigma-style YAML + real test events
+            from ..wazuh.v5.drafts import proposal
+            extra, err = await proposal(self.ix, a)
+            if err:
+                return err
+        elif kind == "rule_draft":
             if a.get("xml"):
                 extra["xml"] = str(a["xml"])[:20000]
                 try:

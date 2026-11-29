@@ -45,8 +45,20 @@ class RuleDeploy5Mixin:
         from .wazuh.v5 import sigma
         from .wazuh.v5.content import integration_title
         an = sigma.analyse(rule_text(d))
+        title = integration_title(d["id"])
+        commands = (f"# Wazuh 5.x — what one-click deployment does, through the indexer Content Manager\n"
+                    f"# (as an indexer user with the content manager role; docs/wazuh5-schema.md)\n"
+                    f"POST /_plugins/_content_manager/integrations   resource.metadata.title = {title}\n"
+                    f"POST /_plugins/_content_manager/rules          integration = <id above>, resource = the rule "
+                    f"below (logsource.product = {title})\n"
+                    f"GET  /_plugins/_content_manager/promote?space=draft   then POST /promote with that diff\n"
+                    f"POST /_plugins/_content_manager/logtest/detection   space = test, one call per test event\n"
+                    f"GET  /_plugins/_content_manager/promote?space=test    then POST /promote with that diff\n"
+                    f"POST /_plugins/_security_analytics/detectors   name = detector_type = {title}, "
+                    f"custom_rules = [<rule id>], indices = wazuh-events-v5-*, interval 2 min\n\n"
+                    + rule_text(d))
         return {"analysis": an, "deploy_enabled": self.deploy_ready(rt.env),  # type: ignore[attr-defined]
-                "file": "Content Manager · " + integration_title(d["id"]), "deploy": d.get("deploy"), "commands": None,
+                "file": "Content Manager · " + title, "deploy": d.get("deploy"), "commands": commands,
                 "format": "sigma"}
 
     def prepare_v5(self, rt: EnvRuntime, d: dict, remove: bool) -> dict:

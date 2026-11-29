@@ -158,11 +158,24 @@ def _knowledge_block(items: list[dict]) -> str:
     return "\n".join(lines)
 
 
-RULES_WITHOUT_XML = """## Rule changes (Wazuh 5.x)
-- Detection on this server runs on Wazuh 5.x rules managed in the indexer. Occultera cannot draft, test or
-  deploy them here: do not write XML rules and do not propose `rule_draft`.
-- For a `detection_gap` or a `false_positive`, describe the change in plain words (which events, what should
-  happen, the evidence) and propose it with `propose_knowledge(kind="request")`.
+RULES_V5 = """## Rule drafts (Wazuh 5.x)
+- Detection on this server runs on Wazuh 5.x rules (Sigma-style, in the indexer). The standard ruleset cannot be
+  changed from here: a draft ADDS a custom rule. To quiet a noisy standard rule, describe the change in plain words
+  and propose it with `propose_knowledge(kind="request")` instead.
+- For a `detection_gap`, propose `propose_knowledge(kind="rule_draft")` with the rule in `rule` as YAML:
+  `title`, `description`, `logsource: {category: …}`, `detection` (named selections and a `condition`), `level`
+  (informational | low | medium | high | critical) and `tags` (dotted only: `attack.credential-access`,
+  `attack.t1552.001`; never the level or a bare word). Optional: `falsepositives`, `references`, `status`.
+- Use Wazuh 5.x field names in the rule and in test queries — not the 4.x names the tools show you:
+  `source.ip`, `destination.ip`, `user.name`, `user.effective.name`, `process.name`, `process.command_line`,
+  `event.action`, `event.category`, `event.outcome`, `file.path`, `host.hostname`, `message`, `event.original`.
+  Modifiers: `field|contains`, `|startswith`, `|endswith`, `|re`; a list means any of the values.
+- Add `tests`: at least one query that selects a real event the rule MUST match and one it must NOT match
+  (e.g. `process.command_line:"/usr/bin/cat /etc/shadow"` and `process.command_line:"/usr/bin/docker ps -q"`).
+  Occultera stores the event each query finds; deployment replays them through logtest before the rule goes live.
+  A query that finds nothing in the last 30 days is refused.
+- Nothing is applied until the user approves it; the user deploys it with one click (draft → test → logtest →
+  live, rolled back on failure).
 
 """
 
@@ -172,7 +185,7 @@ def _method(env) -> str:
     if schema_for(env).can("rule_simulate"):
         return method
     head, _, rest = method.partition("## Rule drafts\n")
-    return head + RULES_WITHOUT_XML + rest[rest.index("## Work only a human can do"):]
+    return head + RULES_V5 + rest[rest.index("## Work only a human can do"):]
 
 
 def system_prompt(env, context_md: str, knowledge: list[dict], timezone: str, lang: str = "en") -> str:

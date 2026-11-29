@@ -177,6 +177,7 @@ MESSAGES: dict[str, str] = {
     'rd.cmds': 'Commandes',
     'rd.undeploy': 'Retirer de Wazuh',
     'rd.xml': 'XML de la règle',
+    'rd.yaml': 'Règle (YAML, Wazuh 5.x)',
     'rd.state.deployed': 'Déployée',
     'rd.state.failed': 'Échec du déploiement (annulé)',
     'rd.state.removed': 'Retirée',

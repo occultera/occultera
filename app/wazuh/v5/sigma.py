@@ -91,7 +91,7 @@ def analyse(text: str, author: str = "Occultera") -> dict:
         doc = parse(text)
     except ValueError as e:
         return {"ok": False, "errors": [str(e)], "warnings": [], "title": "", "level": "", "fields": [],
-                "resource": None, "ids": [], "risky": False}
+                "resource": None, "ids": [], "risky": []}
 
     title = str(doc.get("title") or "").strip()
     if not title:
@@ -149,7 +149,7 @@ def analyse(text: str, author: str = "Occultera") -> dict:
 
     if errors:
         return {"ok": False, "errors": errors, "warnings": warnings, "title": title, "level": level,
-                "fields": fields, "resource": None, "ids": [], "risky": False}
+                "fields": fields, "resource": None, "ids": [], "risky": []}
 
     refs = doc.get("references") or []
     resource: dict[str, Any] = {
@@ -170,4 +170,4 @@ def analyse(text: str, author: str = "Occultera") -> dict:
         resource["mitre"] = mitre
     # a 5.x custom rule only adds detection (the standard ruleset cannot be changed from here): never "risky"
     return {"ok": True, "errors": [], "warnings": warnings, "title": title, "level": level, "fields": fields,
-            "resource": resource, "ids": [], "risky": False}
+            "resource": resource, "ids": [], "risky": []}

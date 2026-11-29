@@ -254,7 +254,8 @@ class KReq(BaseModel):
     body: str | None = None
     status: str | None = None
     rule_ids: list[str] | None = None
-    xml: str | None = None          # rule drafts: edited rule XML
+    xml: str | None = None          # rule drafts: edited rule XML (4.x)
+    rule: str | None = None         # rule drafts: edited Sigma-style YAML (5.x)
 
 
 class NoiseDraftReq(BaseModel):
@@ -311,7 +312,8 @@ async def api_k_update(request: Request, env_id: str, kid: str, body: KReq):
                                            approved_at=now_iso() if body.status == "active" else None,
                                            kind=body.kind if body.kind in KNOWLEDGE_KINDS else None,
                                            rule_ids=body.rule_ids,
-                                           xml=body.xml.strip()[:20000] if body.xml is not None else None)
+                                           xml=body.xml.strip()[:20000] if body.xml is not None else None,
+                                           rule=body.rule.strip()[:20000] if body.rule is not None else None)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
     if not d:
