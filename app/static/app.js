@@ -569,7 +569,10 @@ function maskProfile(form) {
   const disabled = [];
   form.querySelectorAll("[data-detector]").forEach(i => { if (!i.checked && !i.disabled) disabled.push(i.dataset.detector); });
   const allow = form.querySelector("[data-allow]").value.split("\n").map(s => s.trim()).filter(Boolean);
-  return { custom, allow, disabled };
+  const fields = {};   // field policy: only what differs from the default (the server keeps only that, too)
+  form.querySelectorAll("select[data-field]").forEach(s => { if (s.value !== s.dataset.default) fields[s.dataset.field] = s.value; });
+  const on = form.querySelector("[data-fields-on]");
+  return { custom, allow, disabled, fields, fields_on: !!(on && on.checked) };
 }
 
 async function fileB64(file) {
@@ -590,6 +593,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }));
 
   document.querySelectorAll("form[data-mask]").forEach(form => {
+    const flt = form.querySelector("[data-field-filter]");
+    if (flt) flt.addEventListener("input", () => {
+      const q = flt.value.trim().toLowerCase();
+      form.querySelectorAll("[data-field-row]").forEach(tr => { tr.hidden = !!q && !tr.dataset.fieldRow.toLowerCase().includes(q); });
+    });
+    const rst = form.querySelector("[data-fields-reset]");
+    if (rst) rst.addEventListener("click", () => form.querySelectorAll("select[data-field]").forEach(s => { s.value = s.dataset.default; }));
     const save = async confirmOff => {
       try {
         await api(form.dataset.mask, "POST", { mask: maskProfile(form), confirm: confirmOff });

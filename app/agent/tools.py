@@ -26,6 +26,7 @@ from defusedxml.common import DefusedXmlException
 from ..collector import _b, _parse, iso
 from ..config import Environment
 from ..errors import public_error
+from ..privacy_fields import apply as apply_fields
 from ..query_guard import QueryError, check_interval, field, histogram_buckets, size, time_range
 from ..rules import ip_element_issues
 from ..sources import SourcePolicyError
@@ -122,7 +123,7 @@ class ToolBox(SourceTools):
             res, ref = public_error(e)
             log.warning("tool %s failed (env=%s, mode=%s, ref=%s): %s", name, self.env.id, self.mode, ref, e,
                         exc_info=True)
-        txt = json.dumps(res, ensure_ascii=False, default=str)
+        txt = json.dumps(apply_fields(self.env.id, res), ensure_ascii=False, default=str)   # field policy
         if len(txt) > MAX_RESULT_CHARS:
             txt = txt[:MAX_RESULT_CHARS] + f'… [truncated, {len(txt)} chars in total — narrow the filter]'
         return txt

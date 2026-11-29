@@ -229,6 +229,8 @@ export) before calling it a leak.
 
 def triage_user_message(collected: dict, previous: list[dict], answers: list[dict], requests: list[dict],
                         events: list[dict] | None = None) -> str:
+    from ..privacy_fields import apply as apply_fields
+    collected = apply_fields(str((collected.get("env") or {}).get("id") or ""), collected)   # field policy
     prev_lines = []
     for r in previous:
         f = r.get("findings") or []

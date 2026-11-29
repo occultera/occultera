@@ -33,6 +33,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from .names_tr import GIVEN_NAMES
+from .privacy_fields import scrub as _scrub_known
 
 # ------------------------------------------------------------------ validators
 
@@ -324,6 +325,7 @@ class Masker:
     def mask(self, text: str) -> str:
         if not self.enabled or not text:
             return text
+        text = _scrub_known(self.scope, text)          # field policy: registered identities (privacy_fields.py)
         for d in DETECTORS:
             if d.kind not in self.kinds:
                 continue

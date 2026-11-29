@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field, ValidationError
 from .. import auditlog
 from ..backup import MIN_PASSPHRASE, BackupError
 from ..privacy import DETECTORS, Masker
+from ..privacy_fields import catalogue
 from ..settingsdoc import CHANNELS, EGRESS_EXCLUDE, SPIKE_EXCLUDE, TRIGGERS, TUNABLE, EnvSettings, MaskProfile
 from .common import actor
 from .common import ctx as _ctx
@@ -58,7 +59,7 @@ async def settings_page(request: Request, env_id: str):
     sugg = [e for e in events if (e.get("suggestion") or {}).get("state") == "open"]
     return tpl.TemplateResponse(request, "settings.html", _ctx(
         request, er=er, env=er.env, st=st, storage=storage, channels=ncfg.channels, all_channels=CHANNELS,
-        triggers=TRIGGERS, detectors=_detectors(er.env), suggestions=sugg, tunable=TUNABLE,
+        triggers=TRIGGERS, detectors=_detectors(er.env), suggestions=sugg, tunable=TUNABLE, field_rows=catalogue(),
         s3_on=bcfg.s3.enabled, s3_bucket=bcfg.s3.bucket if bcfg.s3.enabled else "",
         auto_possible=bcfg.s3.enabled and len(bcfg.passphrase) >= MIN_PASSPHRASE, min_pass=MIN_PASSPHRASE,
         yaml_schedule=er.env.schedule, schedule=st.schedule(er.env.schedule),
