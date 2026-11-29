@@ -270,3 +270,25 @@ async def test_watch_baseline_mutes_a_noisy_standard_5x_rule():
     assert rid.count("-") == 4                                                   # a 5.x rule UUID
     again = [e for e in await round_([rid]) if e["rule_ids"] == [rid]]
     assert again and all(e["status"] == "muted" and e["why_silent"] == "baseline" for e in again)
+
+
+@pytest.mark.parametrize("version", ["4", "5"], ids=["wazuh4", "wazuh5"])
+async def test_liveness_survives_an_indexer_outage(version, monkeypatch):
+    """0.18.1 telemetry fix (IndexerError from liveness_state → store.get → index_exists), on both versions:
+    with the indexer down the probe reports the outage instead of raising."""
+    from app.wazuh.indexer import IndexerError
+    from app.wazuh.v5.adapt import raw_indexer
+    rt, er = _runtime(version)
+
+    async def down(*a, **kw):
+        raise IndexerError("cannot reach indexer (https://demo:9200): connection refused")
+    raw = raw_indexer(er.ix)
+    for name in ("search", "count", "cluster_health", "allocation", "node_stats", "index_exists"):
+        monkeypatch.setattr(raw, name, down)
+    monkeypatch.setattr(er.store, "get", down)
+    monkeypatch.setattr(er.store, "put", down)
+    rt.live_state.pop("demo", None)
+    assert await rt.liveness_state("demo") is None
+    res = await rt.liveness_check("demo")
+    assert res and res.get("problems"), res
+    W.bind(type("E", (), {"wazuh_version": "4"})())

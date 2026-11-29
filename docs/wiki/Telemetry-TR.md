@@ -18,6 +18,17 @@ Herkese açık demo (`WDT_PUBLIC_DEMO`) hiçbir şey göndermez. Dışarıya HTT
 olur, başka hiçbir şey etkilenmez. **Ayarlar → Hakkında → Hata bildirimi ve kullanım verisi** seviyeyi ve bir olayın
 tam olarak neye benzediğini gösterir.
 
+## Nasıl kapatılır ya da değiştirilir
+
+`TELEMETRY` arayüzde bir ayar **değildir**; kurulumda verilen bir ortam değişkenidir. Değer pod ya da container
+yeniden başlayınca geçerli olur. **Ayarlar → Hakkında** şu anki değeri gösterir.
+
+| Kurulum | Yapılacak |
+|---|---|
+| Docker Compose | `docker-compose.yml` yanındaki `.env` dosyasına `TELEMETRY=off` ekleyin, sonra `docker compose up -d` |
+| Kubernetes | Kustomize: overlay'deki env dosyasına (`configMapGenerator` ya da `secret.env`) `TELEMETRY=off` ekleyin, `kubectl apply -k .` |
+| Helm | `--set env.TELEMETRY=off` ya da values içinde `env: {TELEMETRY: "off"}`, `helm upgrade` |
+
 ## Çökme raporunda ne var
 
 | Alan | Örnek |
@@ -27,7 +38,7 @@ tam olarak neye benzediğini gösterir.
 | uygulama içindeki çerçeveler | `app.collector.core:collect`, `app.agent.tools:call` — yalnız modül ve fonksiyon |
 | parmak izi | sınıf ve son beş çerçevenin özeti; tekrarları gruplamak için |
 | sürümler | Occultera, Python, kurulum türü (`helm`, `kustomize`, `compose`) |
-| kurulum kimliği | gizli tuzunuzdan türetilen 16 karakter — geri çevrilemez; `TELEMETRY_ID` ile değişir |
+| kurulum kimliği | gizli tuzunuzdan (`PRIVACY_SALT` ya da `APP_SECRET`) türetilen 16 karakter — geri çevrilemez; tuz yoksa settings indeksinde saklanan rastgele bir kimlik, yeniden başlatmada değişmez; `TELEMETRY_ID` ile değişir |
 
 **Asla gönderilmez:** istisna mesajı, log satırları, alarm ya da rapor içeriği, IP adresleri, host, ajan ya da
 kullanıcı adları, dosya yolları, URL'ler, model adları, anahtar ya da token'lar. Olay gönderilmeden önce sabit bir

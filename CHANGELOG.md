@@ -53,6 +53,27 @@ before; every 4.x test and the golden report pass unchanged. Field names and beh
 ### Fixed
 - The `daily_review` MCP prompt no longer assumes XML rules.
 
+## [0.18.1] — 2026-11-29
+
+A patch release. Wazuh 4.x behaves as before; no configuration change is required. Helm chart 0.8.3.
+
+### Fixed
+- **Liveness check survives an indexer outage.** Reading the stored liveness state no longer raises
+  `IndexerError` when the indexer cannot be reached; the probe reports the outage and the state is read again once
+  the indexer is back. The indexer error now names the endpoint it could not reach.
+- **Stable telemetry installation id.** Without `PRIVACY_SALT` or `APP_SECRET` the id was derived from a salt that is
+  random per process, so every restart looked like a new installation. A random id is now kept in the settings
+  index of the first reachable environment; events queued before it is known are sent with it.
+- AI answers pasted into the "AI round in another assistant" page are parsed without a polynomial regular
+  expression (CodeQL ReDoS finding).
+
+### Changed
+- The review window now starts where the last report **with a successful AI analysis** ended. A run that
+  only saved the deterministic part (provider error, no balance) no longer moves the start forward, so the next
+  round — scheduled or through MCP — covers the unanalysed period too (still capped by `window_max_hours`).
+- About page: telemetry shows the current `TELEMETRY` value and explains that it is an environment variable,
+  not a UI setting, with the exact place to set it for Docker Compose, Kubernetes and Helm.
+
 ## [0.18.0] — 2026-11-23
 
 An AI round without an API key, indexer health with advice, error reports, the rule migration preview and ISO 27001

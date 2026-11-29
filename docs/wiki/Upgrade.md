@@ -70,6 +70,15 @@ you took before the upgrade.
 
 ## Version notes
 
+### 0.18.1
+
+- **No configuration change is required.** Replace the image (Kustomize `newTag` / `?ref=v0.18.1`, Helm chart 0.8.3).
+- **Telemetry installation id is now stable** when neither `PRIVACY_SALT` nor `APP_SECRET` is set: a random id is
+  kept in the settings index instead of being derived from a per-process salt. Each installation is counted once,
+  not once per restart. `TELEMETRY_ID` still overrides it.
+- **An indexer outage no longer raises an error in the liveness check;** the probe reports the outage and the state
+  is read again once the indexer is back.
+
 ### 0.18.0
 
 - **No configuration change is required.** Replace the image (Kustomize `newTag` / `?ref=v0.18.0`, Helm chart 0.8.2).

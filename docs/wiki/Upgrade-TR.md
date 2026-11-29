@@ -72,6 +72,15 @@ etkisizdir. Eski sürüm yeni veriyle düzgün çalışmazsa yükseltmeden önce
 
 ## Sürüm notları
 
+### 0.18.1
+
+- **Yapılandırma değişikliği gerekmez.** İmajı değiştirin (Kustomize `newTag` / `?ref=v0.18.1`, Helm chart 0.8.3).
+- **Telemetri kurulum kimliği artık kalıcı:** `PRIVACY_SALT` ve `APP_SECRET` tanımlı değilse kimlik süreç başına
+  üretilen salt'tan türetilmiyor; rastgele bir kimlik settings indeksinde saklanıyor. Her kurulum yeniden başlatma
+  başına değil, bir kez sayılır. `TELEMETRY_ID` hâlâ önceliklidir.
+- **Indexer kesintisi liveness kontrolünde artık hataya yol açmıyor;** kesintiyi probe raporlar, indexer dönünce
+  durum yeniden okunur.
+
 ### 0.18.0
 
 - **Yapılandırma değişikliği gerekmez.** İmajı değiştirin (Kustomize `newTag` / `?ref=v0.18.0`, Helm chart 0.8.2).

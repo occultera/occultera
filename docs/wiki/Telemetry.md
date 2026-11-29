@@ -18,6 +18,17 @@ The public demo (`WDT_PUBLIC_DEMO`) never sends anything. If outbound HTTPS is b
 nothing else is affected. **Settings → About → Error reports and usage data** shows the level and exactly what an
 event looks like.
 
+## How to switch it off or change it
+
+`TELEMETRY` is **not** a setting in the UI; it is an environment variable of the installation. The value applies
+after the pod or container restarts. **Settings → About** shows the current value.
+
+| Install | What to do |
+|---|---|
+| Docker Compose | add `TELEMETRY=off` to the `.env` file next to `docker-compose.yml`, then `docker compose up -d` |
+| Kubernetes | Kustomize: in the overlay's env file (`configMapGenerator` or `secret.env`) add `TELEMETRY=off`, `kubectl apply -k .` |
+| Helm | `--set env.TELEMETRY=off` or in values `env: {TELEMETRY: "off"}`, `helm upgrade` |
+
 ## What a crash report contains
 
 | Field | Example |
@@ -27,7 +38,7 @@ event looks like.
 | frames inside the application | `app.collector.core:collect`, `app.agent.tools:call` — module and function only |
 | fingerprint | hash of the class and the last five frames, used to group repeats |
 | versions | Occultera, Python, how it was installed (`helm`, `kustomize`, `compose`) |
-| installation id | 16 hex characters derived from your secret salt — not reversible; `TELEMETRY_ID` changes it |
+| installation id | 16 hex characters derived from your secret salt (`PRIVACY_SALT` or `APP_SECRET`) — not reversible; without a salt a random id kept in the settings index, so it survives restarts; `TELEMETRY_ID` changes it |
 
 **Never sent:** the exception message, log lines, alert or report content, IP addresses, host, agent or user names,
 file paths, URLs, model names, keys or tokens. The event is checked against a fixed list of keys before it is sent;
