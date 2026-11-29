@@ -82,8 +82,9 @@ LOGICAL = set(W.LOGICAL)
 
 
 def _only_4x_names(keys):
-    bad = [k for k in keys if k.startswith(("wazuh.", "@", "occultera"))
-           or "." in k and k not in LOGICAL and not any(k.startswith(n + ".") for n in LOGICAL)]
+    extra = set(getattr(W.current(), "event_extra", ()))       # 5.x fields with no 4.x name, shown as they are
+    bad = [k for k in keys if k not in extra and (k.startswith(("wazuh.", "@", "occultera"))
+           or "." in k and k not in LOGICAL and not any(k.startswith(n + ".") for n in LOGICAL))]
     assert not bad, bad
 
 
@@ -162,3 +163,18 @@ async def test_level_threshold_agrees_with_the_documents(world):
         hi = await ix.count(env.alerts_index, {"bool": {"filter": [rng, W.S.level_gte(n)]}})
         lo = await ix.count(env.alerts_index, {"bool": {"filter": [rng, W.S.level_range(lte=n - 1)]}})
         assert hi + lo == total, (n, hi, lo, total)
+
+
+async def test_5x_investigation_by_command_line():
+    """The AI can find the events behind a 5.x detection by their command line (no 4.x name exists for it)."""
+    from app.agent.tools import ToolBox
+    env, ix, frm, to = _setup("5")
+    W.bind(env)
+    tb = ToolBox(env, ix, None, None, mode="tools")
+    import re
+    want = next(c for d in FINDINGS if re.fullmatch(r"[\w/ .:-]+", c := (d.get("process") or {}).get("command_line") or ""))
+    r = await tb.search_alerts(_args(frm, to, size=5, query=f'process.command_line:"{want}"'))
+    assert r["total"] >= 1 and all(e["process.command_line"] == want for e in r["events"])
+    bad = await tb.call("search_alerts", _args(frm, to, query="shadow"))
+    assert "not full-text indexed" in bad
+    W.bind(type("E", (), {"wazuh_version": "4"})())

@@ -8,7 +8,7 @@ from typing import Any
 
 from ..collector import iso
 from ..query_guard import field, query_string, time_range
-from ..wazuh.schema import S, to_logical
+from ..wazuh.schema import S, current, to_logical
 
 
 def event_fields() -> list[str]:
@@ -17,7 +17,7 @@ def event_fields() -> list[str]:
             S.FULL_LOG, S.LOCATION, S.DECODER, S.SRCIP, S.SRCUSER, S.DSTUSER,
             S.URL, S.EVENT_ID, S.PROTOCOL, S.FIM_PATH, S.FIM_EVENT,
             S.VERB, S.USERNAME, S.K8S_OBJECT, S.K8S_STATUS,
-            S.ALERT_CVE, S.ALERT_VULN_SEV, S.ALERT_VULN_PKG]
+            S.ALERT_CVE, S.ALERT_VULN_SEV, S.ALERT_VULN_PKG, *getattr(current(), "event_extra", ())]
 
 
 def _filters(a: dict, limits=None) -> list[dict]:

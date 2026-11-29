@@ -158,6 +158,18 @@ def _knowledge_block(items: list[dict]) -> str:
     return "\n".join(lines)
 
 
+QUERIES_V5 = """## Queries (Wazuh 5.x)
+- Filters, aggregations and `query` text take the 4.x names the tools show (`agent.name`, `data.srcip`,
+  `rule.level` …) and also these 5.x fields, which have no 4.x name: `process.command_line`, `process.name`,
+  `event.action`, `event.category`, `event.outcome`, `user.name`, `user.effective.name`, `user.target.name`,
+  `file.path`, `destination.port`, `url.original`, `dns.question.name`, `wazuh.integration.name`.
+- The log text is not full-text indexed on 5.x: a word without a field matches nothing and is refused. Name the
+  field and use a prefix or the exact value: `process.command_line:"/usr/bin/cat /etc/shadow"`,
+  `rule.description:Sudo*`, `user.effective.name:root`. Leading wildcards (`*term`) are not allowed.
+
+"""
+
+
 RULES_V5 = """## Rule drafts (Wazuh 5.x)
 - Detection on this server runs on Wazuh 5.x rules (Sigma-style, in the indexer). The standard ruleset cannot be
   changed from here: a draft ADDS a custom rule. To quiet a noisy standard rule, describe the change in plain words
@@ -185,7 +197,7 @@ def _method(env) -> str:
     if schema_for(env).can("rule_simulate"):
         return method
     head, _, rest = method.partition("## Rule drafts\n")
-    return head + RULES_V5 + rest[rest.index("## Work only a human can do"):]
+    return head + QUERIES_V5 + RULES_V5 + rest[rest.index("## Work only a human can do"):]
 
 
 def system_prompt(env, context_md: str, knowledge: list[dict], timezone: str, lang: str = "en") -> str:

@@ -57,9 +57,27 @@ def bands_from(cfg: dict | None) -> Bands:
     return tuple(out)
 
 
+# Wazuh 5.x fields the AI may also filter and aggregate on (on top of the 4.x vocabulary it uses everywhere):
+# what an investigation needs that has no 4.x name (process, event, effective user, file, network …).
+QUERY_FIELDS = frozenset({
+    "process.name", "process.command_line", "process.executable", "process.pid", "process.working_directory",
+    "process.parent.name", "event.action", "event.category", "event.type", "event.outcome", "event.dataset",
+    "event.code", "event.module", "user.name", "user.id", "user.domain", "user.effective.name", "user.target.name",
+    "source.ip", "source.port", "source.address", "destination.ip", "destination.port", "destination.address",
+    "file.path", "file.name", "file.directory", "file.owner", "file.hash.sha256", "host.hostname", "url.original",
+    "url.domain", "http.request.method", "http.response.status_code", "network.protocol", "dns.question.name",
+    "service.name", "package.name", "wazuh.integration.name", "wazuh.integration.category",
+    "wazuh.protocol.location", "wazuh.rule.tags", "wazuh.rule.mitre.technique.id", "wazuh.rule.mitre.tactic.name",
+    "wazuh.rule.status"})
+# shown in the compact events the tools return, under their 5.x names (no 4.x equivalent to translate to)
+EVENT_EXTRA = ("process.command_line", "user.effective.name", "user.target.name", "event.category")
+
+
 @dataclass(frozen=True)
 class SchemaV5(Schema):
     bands: Bands = LEVEL_BANDS
+    query_fields: frozenset[str] = QUERY_FIELDS
+    event_extra: tuple[str, ...] = EVENT_EXTRA
 
     def severities_between(self, gte: int | None = None, lte: int | None = None) -> list[str]:
         return severities_between(gte, lte, self.bands)
