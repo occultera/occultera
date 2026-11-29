@@ -1,4 +1,4 @@
-**Occultera 0.18.0**
+**Occultera 0.18.1**
 *Find the signal in the dark.*
 
 [English](Home) · [Türkçe](Home-TR) · [Español](Home-ES) · [Français](Home-FR) · [Deutsch](Home-DE)

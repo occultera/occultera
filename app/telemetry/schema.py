@@ -7,6 +7,7 @@ import hashlib
 import hmac
 import os
 import platform
+import re
 import traceback
 from datetime import UTC, datetime
 from typing import Any
@@ -27,11 +28,25 @@ def level(env=os.environ) -> str:
     return v if v in LEVELS else "off"
 
 
+_stored_id: str | None = None   # kept in the indexer when no salt is configured (see send.load_install_id)
+
+
+def has_salt(env=os.environ) -> bool:
+    return bool(env.get("PRIVACY_SALT") or env.get("APP_SECRET") or env.get("TELEMETRY_ID"))
+
+
+def set_install_id(v: str | None) -> None:
+    global _stored_id
+    _stored_id = v if v and re.fullmatch(r"[0-9a-f]{16}", v) else None
+
+
 def install_id(env=os.environ) -> str:
     """Random-looking, stable, not reversible: an HMAC of a fixed label with the installation's secret salt.
     ``TELEMETRY_ID`` overrides it (set a new value to reset the identity)."""
     if env.get("TELEMETRY_ID"):
         return hashlib.sha256(env["TELEMETRY_ID"].encode()).hexdigest()[:16]
+    if _stored_id and not has_salt(env):
+        return _stored_id
     from ..privacy import _salt
     return hmac.new(_salt(), b"occultera-telemetry-v1", hashlib.sha256).hexdigest()[:16]
 
