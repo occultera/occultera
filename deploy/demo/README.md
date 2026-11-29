@@ -42,6 +42,22 @@ kubectl apply -k deploy/demo/kubernetes
 Expose the `occultera` Service in the `occultera-demo` namespace on `demo.occultera.dev` with your ingress (or a Cloudflare Tunnel in the
 cluster). The CronJob in the overlay restarts the `occultera` Deployment at 03:17 UTC to reset the data.
 
+## demo5.occultera.dev — Wazuh 4.x and 5.0 side by side
+
+The same container with `WDT_CONFIG=/app/config/demo5.yaml` (Occultera 1.0 line): two environments, "Demo Wazuh
+4.x" and "Demo Wazuh 5.0 (preview)", with the same synthetic story; the 5.x one is in the 5.0 shape (findings,
+events and state indices, rule UUIDs, severities) and is read through the real 5.x adapter. It adds two 5.x
+stories: a stock rule that fires every hour on the anacron cron line (known noise; a standard 5.x rule cannot be
+tuned on the server) and `sudo cat /etc/shadow` that no rule reports (the AI drafts a Sigma-style rule tested on
+the real events). Rule deployment is off in the 5.x demo environment (it needs the indexer Content Manager).
+
+- Docker: add a public hostname `demo5.occultera.dev` → `http://occultera-demo5:8080` to the same tunnel, then
+  `docker compose --profile demo5 up -d`.
+- Kubernetes: add `WDT_CONFIG=/app/config/demo5.yaml` to the `occultera-env` literals of a copy of the overlay
+  (namespace `occultera-demo5`).
+- Locally: `docker run --rm -p 8080:8080 -e WDT_DEMO=true -e WDT_CONFIG=/app/config/demo5.yaml -e APP_PASSWORD=demo
+  -e APP_SECRET=$(openssl rand -hex 32) ghcr.io/occultera/occultera:<1.0 release>`.
+
 ## In front of it (Cloudflare)
 
 - A rate-limiting rule for `demo.occultera.dev`, e.g. 120 requests per minute per IP.

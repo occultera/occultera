@@ -17,7 +17,12 @@ TXT = {
            "why": "The server looks internal.", "open": "Measure the effect of an IP allow-list on Jenkins /manage",
            "check_purpose": "how many invalid-user attempts sshd logged locally",
            "draft_title": "100960: invalid-user SSH attempts as root/admin (demo draft)",
-           "draft_body": "*(demo)* Child rule of 5710 that raises attempts with privileged user names to level 10."},
+           "draft_body": "*(demo)* Child rule of 5710 that raises attempts with privileged user names to level 10.",
+           "draft5_title": "Sudo reading /etc/shadow (demo draft)",
+           "draft5_body": "*(demo)* `deploy` read /etc/shadow on db01 through sudo and no rule reported it.",
+           "noise5_title": "Persistence-path rule on the anacron cron line is known noise",
+           "noise5_body": "*(demo)* The stock rule fires every hour on every Linux server for the Ubuntu anacron line. "
+                          "Routine: process CRON, that exact command. Abnormal: any other command under /etc/cron.d."},
     "tr": {"demo": "**[DEMO / sahte LLM]** Pencerede {total} alarm, seviye {lvl}+ {high}. Bu rapor gerçek bir model "
                    "tarafından yazılmadı; yalnızca akışı gösterir.",
            "health": "Deterministik bayraklara bakınız.", "flag": "Deterministik bayrak `{code}`.", "check": "Kontrol et.",
@@ -26,8 +31,27 @@ TXT = {
            "why": "Sunucu iç ağda görünüyor.", "open": "Jenkins /manage için IP kısıtının etkisini ölç",
            "check_purpose": "sshd'nin yerelde kaydettiği geçersiz kullanıcı denemesi sayısı",
            "draft_title": "100960: root/admin adıyla geçersiz kullanıcı SSH denemeleri (demo taslak)",
-           "draft_body": "*(demo)* 5710'un çocuk kuralı; ayrıcalıklı kullanıcı adlarıyla denemeleri seviye 10'a çıkarır."},
+           "draft_body": "*(demo)* 5710'un çocuk kuralı; ayrıcalıklı kullanıcı adlarıyla denemeleri seviye 10'a çıkarır.",
+           "draft5_title": "sudo ile /etc/shadow okunması (demo taslak)",
+           "draft5_body": "*(demo)* `deploy`, db01'de sudo ile /etc/shadow'u okudu ve hiçbir kural bildirmedi.",
+           "noise5_title": "anacron cron satırındaki kalıcılık yolu kuralı bilinen gürültü",
+           "noise5_body": "*(demo)* Standart kural Ubuntu anacron satırı için her Linux sunucuda saatte bir tetikleniyor. "
+                          "Rutin: CRON süreci, tam bu komut. Anormal: /etc/cron.d altında başka bir komut."},
 }
+
+RULE5 = """title: Sudo reading a credential file
+description: A user read /etc/shadow or /etc/gshadow through sudo.
+logsource: {product: linux, category: process_creation}
+detection:
+  selection:
+    event.action: sudo-command
+    process.command_line|contains: [/etc/shadow, /etc/gshadow]
+  condition: selection
+level: high
+tags: [attack.credential-access, attack.t1003.008]
+falsepositives: [password audits run by the security team]
+"""
+NOISE5 = "1e38e42c-a3bf-5aec-9bbe-000000000000"     # app/demo5.py PERSIST_ID
 
 
 class MockLLM:
@@ -40,8 +64,14 @@ class MockLLM:
         names = {t["name"] for t in tools}
         tool_msgs = [m for m in messages if m["role"] == "tool"]
         if "submit_report" in names:
-            return self._triage(L, messages, tool_msgs, names)
+            return self._triage(L, messages, tool_msgs, names, tools)
         return LLMResponse(text="OK")
+
+    @staticmethod
+    def _v5(tools) -> bool:
+        """Wazuh 5.x round: ``propose_knowledge`` takes a Sigma-style ``rule`` instead of 4.x XML."""
+        props = next((t["parameters"].get("properties", {}) for t in tools if t["name"] == "propose_knowledge"), {})
+        return "rule" in props and "xml" not in props
 
     @staticmethod
     def _collected(messages):
@@ -63,6 +93,9 @@ class MockLLM:
         if t == "active_response":
             return {"event_id": eid, "verdict": "expected",
                     "reason": "(demo) firewall-drop blocked a known scanner, as configured"}
+        if str(e.get("title", "")).startswith("Sudo command targeting a persistence path"):
+            return {"event_id": eid, "verdict": "noise",
+                    "reason": "(demo) the stock 5.x rule on the Ubuntu anacron cron line, every hour on every server"}
         if t == "level":
             return {"event_id": eid, "verdict": "investigate",
                     "reason": "(demo) brute force on Jenkins; no successful login seen yet",
@@ -77,7 +110,7 @@ class MockLLM:
                 return json.loads(re.search(r"```watch-events\n(.*?)\n```", m["content"], re.S).group(1))
         return []
 
-    def _triage(self, L, messages, tool_msgs, names):
+    def _triage(self, L, messages, tool_msgs, names, tools=()):
         c = self._collected(messages)
         hi = c.get("high_level") or []
         if not tool_msgs and hi and "rule_timeline" in names:
@@ -86,6 +119,17 @@ class MockLLM:
                                                     {"rule_ids": [top["id"]], "from": c["window"]["from"],
                                                      "to": c["window"]["to"], "interval": "10m"})],
                                input_tokens=1000, output_tokens=50)
+        v5 = self._v5(tools)
+        if v5 and len(tool_msgs) == 1:
+            return LLMResponse(tool_calls=[ToolCall("t3", "propose_knowledge", {
+                "kind": "rule_draft", "title": L["draft5_title"], "body": L["draft5_body"], "rule": RULE5,
+                "tests": [{"query": 'process.command_line:"/usr/bin/cat /etc/shadow"', "expect": "match"},
+                          {"query": 'process.command_line:"/usr/bin/docker ps -q"', "expect": "no_match"}]})],
+                input_tokens=1200, output_tokens=120)
+        if v5 and len(tool_msgs) == 2:
+            return LLMResponse(tool_calls=[ToolCall("t4", "propose_knowledge", {
+                "kind": "baseline", "title": L["noise5_title"], "body": L["noise5_body"], "rule_ids": [NOISE5]})],
+                input_tokens=1200, output_tokens=80)
         if len(tool_msgs) == 1 and "propose_knowledge" in names:
             xml = ('<group name="sshd,authentication_failed,">\n'
                    '  <rule id="100960" level="10">\n    <if_sid>5710</if_sid>\n'

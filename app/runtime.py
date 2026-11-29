@@ -86,7 +86,10 @@ class Runtime(KnowledgeIOMixin, RunMixin, ExternalMixin, ReviewMixin, RuleDeploy
             ix: Any
             api: Any
             store: Any
-            if demo:
+            if demo and str(e.wazuh_version) == "5":
+                from .demo5 import FakeV5API, FakeV5Indexer
+                ix, api, store = FakeV5Indexer(), FakeV5API(), MemoryStore()
+            elif demo:
                 from .demo import FakeAPI, FakeIndexer
                 ix, api, store = FakeIndexer(), FakeAPI(), MemoryStore()
             else:

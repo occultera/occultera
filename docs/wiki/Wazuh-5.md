@@ -34,7 +34,7 @@ Wazuh 4.x stays fully supported; 4.x and 5.x environments can run side by side i
 | Configurable severity bands | 🚧 preview | 1.0 branch |
 | Sigma-style rule drafts and one-click deployment on 5.x (draft → test → logtest → live) | 🚧 preview | 1.0 branch |
 | 4.x / 5.x test matrix with masked 5.0 lab data | ✅ on the 1.0 branch | 1.0 branch |
-| demo5.occultera.dev | ⬜ planned | |
+| demo5: 4.x and 5.0 demo environments side by side (`WDT_CONFIG=config/demo5.yaml`); demo5.occultera.dev | 🚧 on the 1.0 branch; site after the 1.0 preview image | 1.0 branch |
 | **Wazuh 5.x support** | ⬜ **Occultera 1.0**, after Wazuh 5.0 is generally available | |
 
 ## How it works

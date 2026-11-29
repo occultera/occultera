@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from app.demo import FakeIndexer
-from app.demo_engine import _agg, _match, _sort, _src
+from app.demo5 import FakeV5Indexer
 from app.wazuh import schema as W
 from app.wazuh.v5.indexer import V5Indexer
 from app.wazuh.v5.schema import LEVEL, V5
@@ -36,41 +36,17 @@ SHIFT = _NOW - timedelta(minutes=10) - max(_TIMES)
 V5_FROM, V5_TO = min(_TIMES) + SHIFT - timedelta(hours=1), _NOW
 
 
-class FakeV5Raw(FakeIndexer):
-    """OpenSearch stand-in for the 5.x indices (what V5Indexer talks to); indexer health comes from FakeIndexer."""
+class FakeV5Raw(FakeV5Indexer):
+    """OpenSearch stand-in for the 5.x indices, over the masked lab findings moved to the present."""
 
     def __init__(self):
-        super().__init__(alerts=[], vulns=[])
-        self.findings = []
+        findings = []
         for d in copy.deepcopy(FINDINGS):
             d[LEVEL] = V5.level_of(d["wazuh"]["rule"]["level"])      # the derived field
             shifted = _ts(d["@timestamp"]) + SHIFT
             d["@timestamp"] = shifted.strftime("%Y-%m-%dT%H:%M:%S.") + d["@timestamp"][20:23] + "Z"  # milliseconds
-            self.findings.append(d)
-        self.vulns = copy.deepcopy(VULNS)
-        self.bodies = []
-
-    def _pool(self, index):
-        if index.startswith("wazuh-findings-v5"):
-            return self.findings
-        return self.vulns if "vulnerab" in index else []
-
-    async def search(self, index, body):
-        self.bodies.append(body)
-        docs = [d for d in self._pool(index) if _match(d, body.get("query") or {})]
-        sort = [s for s in (body.get("sort") or []) if "_script" not in s]
-        res = {"hits": {"total": {"value": len(docs), "relation": "eq"},
-                        "hits": [{"_index": index, "_id": str(i), "_source": _src(d, body.get("_source"))}
-                                 for i, d in enumerate(_sort(docs, sort)[: body.get("size", 10)])]}}
-        if body.get("aggs"):
-            res["aggregations"] = {n: _agg(docs, s) for n, s in body["aggs"].items()}
-        return res
-
-    async def count(self, index, query):
-        return sum(1 for d in self._pool(index) if _match(d, query))
-
-    async def close(self):
-        pass
+            findings.append(d)
+        super().__init__(findings=findings, events=[], vulns=copy.deepcopy(VULNS))
 
 
 def _setup(version):
