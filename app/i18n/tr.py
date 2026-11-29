@@ -1064,6 +1064,7 @@ MESSAGES: dict[str, str] = {
     'wk.send_now': 'Haftalık özeti şimdi gönder',
     # ---- demo
     'demo.public': 'Herkese açık demo: sentetik veri, salt okunur, her yeniden başlatmada sıfırlanır. Arkasında gerçek bir Wazuh ya da yapay zekâ modeli yok.',
+    'demo.public_full': 'Herkese açık demo: sentetik veri, tüm özellikler açık ve tüm ziyaretçiler aynı veriyi görür, her yeniden başlatmada sıfırlanır. Arkasında gerçek bir Wazuh ya da yapay zekâ modeli yok.',
     # ---- setup
     'setup.title': 'Kurulumu tamamlayın',
     'setup.first_report': 'İlk kontrolü çalıştırın (Şimdi kontrol et)',

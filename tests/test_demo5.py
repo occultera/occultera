@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""The Wazuh 5.x demo (config/demo5.yaml, app/demo5.py): 5.0-shaped synthetic data next to the 4.x demo."""
+"""The demo's Wazuh 5.x source (config/demo.yaml, app/demo5.py, app/demo5_cm.py) next to the 4.x one."""
 import json
 import os
 import re
@@ -27,7 +27,7 @@ def test_documents_have_the_5x_shape():
         assert d["@timestamp"].endswith("Z") and d["wazuh"]["agent"]["name"]
     assert not any(LEVEL in e for e in events)                     # events carry no rule level
     assert {d["wazuh"]["rule"]["id"] for d in findings} >= {PERSIST_ID, rule_uuid("100213")}
-    assert rule_uuid("100213") == "bb7a306d-8d77-5b85-83a4-f93b754339b3"    # config/demo5.yaml watch_rules
+    assert rule_uuid("100213") == "bb7a306d-8d77-5b85-83a4-f93b754339b3"    # config/demo.yaml watch_rules
     shadow = [e for e in events if (e.get("process") or {}).get("command_line") == "/usr/bin/cat /etc/shadow"]
     assert shadow and "rule" not in shadow[0]["wazuh"]             # the detection gap: an event, no finding
     assert any(ANACRON in (d.get("process") or {}).get("command_line", "") for d in findings)
@@ -39,7 +39,7 @@ def test_documents_have_the_5x_shape():
 def c5():
     keep = {k: os.environ.get(k) for k in ("WDT_CONFIG", "WDT_DEMO_SEED")}
     os.environ.update(WDT_DEMO="true", APP_PASSWORD="pw", APP_SECRET="s", WDT_SCHEDULER="false",
-                      WDT_CONFIG=os.path.join(ROOT, "config/demo5.yaml"), WDT_DEMO_SEED="true")
+                      WDT_CONFIG=os.path.join(ROOT, "config/demo.yaml"), WDT_DEMO_SEED="true")
     from app.main import app
     try:
         with TestClient(app) as client:
@@ -103,3 +103,61 @@ async def test_watch_mutes_the_anacron_rule_once_the_baseline_is_approved(c5):
     assert "error" not in res, res
     fresh = [e for e in await er.repo.list_events(300) if e.get("rule_ids") == [PERSIST_ID] and e.get("why_silent")]
     assert fresh and all(e["why_silent"] == "baseline" for e in fresh)
+
+
+# ------------------------------------------------------------------ rule deployment on the 5.x demo
+def test_sigma_condition_evaluator():
+    from app.demo5_cm import detection_matches
+    ev = {"event": {"action": "sudo-command"}, "process": {"command_line": "/usr/bin/cat /etc/shadow"},
+          "user": {"name": "deploy"}}
+    sel = {"selection": {"event.action": "sudo-command", "process.command_line|contains": ["/etc/shadow", "/x"]},
+           "filter_ops": {"user.name": "auditor"}}
+    assert detection_matches({**sel, "condition": "selection"}, ev)
+    assert detection_matches({**sel, "condition": "selection and not filter_ops"}, ev)
+    assert not detection_matches({**sel, "condition": "selection and filter_ops"}, ev)
+    assert detection_matches({**sel, "condition": "(filter_ops or selection) and not filter_ops"}, ev)
+    assert detection_matches({**sel, "condition": "1 of sel*"}, ev)
+    assert not detection_matches({**sel, "condition": "all of them"}, ev)
+    assert not detection_matches({**sel, "condition": ""}, ev)
+
+
+async def test_approve_and_deploy_on_the_5x_demo_goes_live_and_finds_the_event(c5):
+    rt = c5.app.state.rt
+    er = rt.envs["demo5"]
+    assert rt.deploy_ready(er.env)
+    k = next(x for x in await er.repo.list_knowledge(kinds=["rule_draft"], size=50) if "shadow" in x["title"])
+    await er.repo.update_knowledge(k["id"], status="active")
+    rec = await rt.rule_deploy("demo5", k["id"], "ui")
+    assert rec["state"] == "deployed", rec
+    steps = [s["step"] for s in rec["steps"]]
+    assert "promote draft → test" in steps and "promote test → custom" in steps
+    assert next(s for s in rec["steps"] if s["step"] == "logtest")["state"] == "passed"
+    cm = er.ix.raw.content
+    assert rec["rule_id"] in cm.spaces["custom"]["rules"] and cm.detectors
+    found = [f for f in er.ix.raw.findings if f["wazuh"]["rule"]["id"] == rec["sa_id"]]
+    assert found and all("/etc/shadow" in f["process"]["command_line"] for f in found)   # only the shadow read
+    # the finding is in the findings index for everything that reads it (collector, watch, tools)
+    r = await er.ix.search(er.env.alerts_index, {"size": 5, "query": {"bool": {"filter": [
+        {"term": {"wazuh.rule.id": rec["sa_id"]}}, V5.level_gte(10)]}}})
+    assert r["hits"]["hits"] and r["hits"]["hits"][0]["_source"]["wazuh"]["space"]["name"] == "custom"
+    gone = await rt.rule_deploy("demo5", k["id"], "ui", remove=True)
+    assert gone["state"] == "removed", gone
+    assert not any(cm.spaces[s]["rules"] for s in ("draft", "test", "custom")) and not cm.detectors
+
+
+# ------------------------------------------------------------------ public demo with every feature on
+def test_public_demo_full_gives_every_visitor_admin(monkeypatch):
+    from app.web import common
+    assert common.public_demo_role({"WDT_PUBLIC_DEMO": "full", "WDT_DEMO": "true"}) == "admin"
+    assert common.public_demo_role({"WDT_PUBLIC_DEMO": "true", "WDT_DEMO": "true"}) == "viewer"
+    assert common.public_demo_role({"WDT_PUBLIC_DEMO": "full", "WDT_DEMO": "false"}) is None   # never on a real one
+    assert common.public_demo_role({"WDT_PUBLIC_DEMO": "full", "WDT_DEMO": "true", "AUTH_DISABLED": "true"}) is None
+    monkeypatch.setattr(common, "PUBLIC_DEMO", True)
+    monkeypatch.setattr(common, "PUBLIC_DEMO_ROLE", "admin")
+    from app.main import app
+    with TestClient(app) as cl:                                       # no login
+        r = cl.get("/")
+        assert r.status_code == 200 and "everything is open" in r.text
+        assert cl.get("/e/demo/settings").status_code == 200
+        assert cl.get("/e/demo5/settings").status_code == 200
+        assert cl.post("/api/e/demo/liveness").status_code not in (401, 403)

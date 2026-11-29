@@ -12,7 +12,7 @@ configMapGenerator:
   - name: occultera-env
     literals:
       - WDT_DEMO=true
-      - WDT_PUBLIC_DEMO=true
+      - WDT_PUBLIC_DEMO=full
       - LLM_PROVIDER=mock
       - APP_LANGUAGE=en
       - TZ=UTC

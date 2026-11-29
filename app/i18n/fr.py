@@ -1064,6 +1064,7 @@ MESSAGES: dict[str, str] = {
     'wk.send_now': 'Envoyer la synthèse hebdomadaire maintenant',
     # ---- demo
     'demo.public': 'Démo publique : données synthétiques, lecture seule, réinitialisée à chaque redémarrage. Aucun vrai Wazuh ni modèle d’IA derrière.',
+    'demo.public_full': 'Démo publique : données synthétiques, tout est ouvert et partagé par tous les visiteurs, réinitialisée à chaque redémarrage. Aucun vrai Wazuh ni modèle d’IA derrière.',
     # ---- setup
     'setup.title': 'Terminer la configuration',
     'setup.first_report': 'Lancer la première vérification (Lancer la vérification)',

@@ -1,4 +1,5 @@
-# Used with WDT_DEMO=true: synthetic data, no real connections.
+# Used with WDT_DEMO=true: synthetic data, no real connections. Two sources with the same story: a Wazuh 4.x
+# and a Wazuh 5.0 (preview) environment, side by side.
 app:
   timezone: ${TZ:-UTC}
   language: ${APP_LANGUAGE:-en}
@@ -23,3 +24,18 @@ environments:
     vuln_sla: {critical: 15, high: 30, medium: 90}
     inventory: [web01, db01, jenkins, k8s-cp1, k8s-w1, k8s-w2, laptop-ops, mail01, backup01]
     promote: {mode: host, rules_file: /var/ossec/etc/rules/local_rules.xml}
+  - id: demo5
+    name: Demo Wazuh 5.0 (preview)
+    description: The same synthetic story in the Wazuh 5.0 shape (findings, events, states; rule UUIDs)
+    indexer: {url: "https://demo5:9200"}
+    api: {url: "https://demo5:55000"}
+    wazuh_version: "5"
+    # rule UUIDs of the demo's custom Jenkins rules (app/demo5.py rule_uuid("100212"), rule_uuid("100213"))
+    watch_rules: ["bd5243de-f2a6-526d-ac9b-e6a22a659657", "bb7a306d-8d77-5b85-83a4-f93b754339b3"]
+    watch_groups: [authentication_failed, web_scan, sshd]
+    context_file: context/demo5.md
+    seed_file: seed/demo5.yaml
+    schedule: {enabled: false}
+    rule_deploy: {enabled: true}   # demo: deploys into the in-memory Content Manager (app/demo5_cm.py)
+    vuln_sla: {critical: 15, high: 30, medium: 90}
+    inventory: [web01, db01, jenkins, k8s-cp1, k8s-w1, k8s-w2, laptop-ops, mail01, backup01]

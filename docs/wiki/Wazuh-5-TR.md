@@ -35,7 +35,7 @@ yana çalışabilir.
 | Ayarlanabilir önem bantları | 🚧 önizleme | 1.0 dalı |
 | 5.x'te Sigma tarzı kural taslakları ve tek tıkla dağıtım (draft → test → logtest → canlı) | 🚧 önizleme | 1.0 dalı |
 | Maskelenmiş 5.0 lab verisiyle 4.x / 5.x test matrisi | ✅ 1.0 dalında | 1.0 dalı |
-| demo5: 4.x ve 5.0 demo ortamları yan yana (`WDT_CONFIG=config/demo5.yaml`); demo5.occultera.dev | 🚧 1.0 dalında; site 1.0 önizleme imajından sonra | 1.0 dalı |
+| 4.x ve 5.0 kaynağı yan yana olan demo, tek tıkla kural dağıtımı dahil (`WDT_DEMO=true`) | 🚧 1.0 dalında; demo.occultera.dev 1.0 önizleme imajından sonra | 1.0 dalı |
 | **Wazuh 5.x desteği** | ⬜ **Occultera 1.0**, Wazuh 5.0 genel kullanıma çıktıktan sonra | |
 
 ## Nasıl çalışır

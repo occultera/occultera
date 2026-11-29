@@ -1,14 +1,22 @@
 # Public demo (demo.occultera.dev)
 
-A read-only Occultera with synthetic data that anyone can open without a password. It needs 0.16.0 or later
-(`WDT_PUBLIC_DEMO`); use the first release that contains it.
+An Occultera with synthetic data that anyone can open without a password, with two sources: "Demo Wazuh"
+(4.x) and "Demo Wazuh 5.0 (preview)" — the same story in the 5.0 shape (findings, events and state indices, rule
+UUIDs, severities), read through the real 5.x adapter. The 5.x source adds a stock rule that fires every hour on
+the anacron cron line (known noise) and `sudo cat /etc/shadow` that no rule reports: the AI drafts a Sigma-style
+rule for it, and "Approve and deploy" takes it through an in-memory Content Manager (draft → test → logtest →
+live); the live rule finds the event. Two sources and `WDT_PUBLIC_DEMO=full` need the 1.0 line; read-only
+(`WDT_PUBLIC_DEMO=true`) works from 0.16.0.
 
 What makes it safe to publish:
 
 - `WDT_DEMO=true`: synthetic alerts and vulnerabilities in memory, no Wazuh, no indexer, `LLM_PROVIDER=mock` (no model,
   no API key). Nothing is stored; a restart resets everything.
-- `WDT_PUBLIC_DEMO=true`: every visitor is a **viewer** — reads everything, changes nothing (no runs, no decisions,
-  no settings). The switch is ignored unless `WDT_DEMO=true`, so it cannot open a real installation.
+- `WDT_PUBLIC_DEMO=full`: every visitor is an **admin** — AI rounds (mock model), decisions, settings, rule
+  deployment into the in-memory stand-ins. Nothing reaches outside: notification channels, LLM keys, backup
+  targets and integrations are only ever read from the environment, and they stay empty. Visitors share one state;
+  the nightly restart resets it. `WDT_PUBLIC_DEMO=true` makes every visitor a read-only **viewer** instead. The
+  switch is ignored unless `WDT_DEMO=true`, so it cannot open a real installation.
 - `APP_PASSWORD` is a long random value nobody needs; `MCP_TOKEN` and every notification channel stay empty.
 - The container runs non-root, with a read-only root filesystem and no capabilities.
 
@@ -41,22 +49,6 @@ kubectl apply -k deploy/demo/kubernetes
 
 Expose the `occultera` Service in the `occultera-demo` namespace on `demo.occultera.dev` with your ingress (or a Cloudflare Tunnel in the
 cluster). The CronJob in the overlay restarts the `occultera` Deployment at 03:17 UTC to reset the data.
-
-## demo5.occultera.dev — Wazuh 4.x and 5.0 side by side
-
-The same container with `WDT_CONFIG=/app/config/demo5.yaml` (Occultera 1.0 line): two environments, "Demo Wazuh
-4.x" and "Demo Wazuh 5.0 (preview)", with the same synthetic story; the 5.x one is in the 5.0 shape (findings,
-events and state indices, rule UUIDs, severities) and is read through the real 5.x adapter. It adds two 5.x
-stories: a stock rule that fires every hour on the anacron cron line (known noise; a standard 5.x rule cannot be
-tuned on the server) and `sudo cat /etc/shadow` that no rule reports (the AI drafts a Sigma-style rule tested on
-the real events). Rule deployment is off in the 5.x demo environment (it needs the indexer Content Manager).
-
-- Docker: add a public hostname `demo5.occultera.dev` → `http://occultera-demo5:8080` to the same tunnel, then
-  `docker compose --profile demo5 up -d`.
-- Kubernetes: add `WDT_CONFIG=/app/config/demo5.yaml` to the `occultera-env` literals of a copy of the overlay
-  (namespace `occultera-demo5`).
-- Locally: `docker run --rm -p 8080:8080 -e WDT_DEMO=true -e WDT_CONFIG=/app/config/demo5.yaml -e APP_PASSWORD=demo
-  -e APP_SECRET=$(openssl rand -hex 32) ghcr.io/occultera/occultera:<1.0 release>`.
 
 ## In front of it (Cloudflare)
 

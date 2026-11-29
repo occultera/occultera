@@ -201,6 +201,8 @@ class FakeV5Indexer(FakeIndexer):
         self.findings, self.events = findings, events or []
         self.vulns = vulns if vulns is not None else vulns_v5()
         self.bodies: list[dict] = []
+        from .demo5_cm import FakeContentManager
+        self.content = FakeContentManager(self)               # "Approve and deploy" on the 5.x demo
 
     @property
     def alerts(self) -> list[dict]:          # the demo seed adds to "the alerts"; on 5.x those are the findings

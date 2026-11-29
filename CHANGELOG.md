@@ -27,10 +27,13 @@ before; every 4.x test and the golden report pass unchanged. Field names and beh
 - **Noisy standard rules on 5.x** are handled as known noise: the AI and the noise map propose a `baseline` entry
   keyed on the rule UUID plus a request for the change in Wazuh (5.0 has no per-rule override; an event filter
   would drop the events). Approved, reports and the watch treat the rule as known noise.
-- **demo5:** `WDT_DEMO=true` with `WDT_CONFIG=config/demo5.yaml` runs a Wazuh 4.x and a Wazuh 5.0 demo environment
-  side by side; the 5.x one has the same synthetic story in the 5.0 shape, read through the real 5.x adapter, plus
-  two 5.x stories (a stock rule's hourly noise on the anacron cron line; `sudo cat /etc/shadow` that no rule
-  reports, drafted as a Sigma-style rule tested on the real events). `deploy/demo` has a `demo5` profile.
+- **The demo has two sources:** `WDT_DEMO=true` opens "Demo Wazuh" (4.x) and "Demo Wazuh 5.0 (preview)" side by
+  side. The 5.x one has the same synthetic story in the 5.0 shape, read through the real 5.x adapter, plus two 5.x
+  stories (a stock rule's hourly noise on the anacron cron line; `sudo cat /etc/shadow` that no rule reports). The
+  mock model drafts a Sigma-style rule for it and "Approve and deploy" goes through an in-memory Content Manager
+  (draft → test → logtest → live); the live rule turns the event into a finding.
+- **`WDT_PUBLIC_DEMO=full`:** a public demo where every visitor is an admin (`true` stays read-only); only with
+  `WDT_DEMO=true`. `deploy/demo` uses it.
 - **Field policy for what the AI reads** (settings → personal data masking): per field allow, anonymize
   (reversible pseudonym, also masked wherever the same value appears) or never send, over the fields Occultera
   sends and the Wazuh 5.x vocabulary. Off by default.

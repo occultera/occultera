@@ -36,6 +36,9 @@ class RuleDeploy5Mixin:
         """Content Manager client as the deployment user, for the integration of draft ``kid``."""
         from .wazuh.indexer import Indexer
         from .wazuh.v5.content import ContentManager, integration_title
+        if getattr(self, "demo", False):                   # demo: the in-memory Content Manager (app/demo5_cm.py)
+            from .wazuh.v5.adapt import raw_indexer
+            return ContentManager(raw_indexer(rt.ix).content, integration_title(kid))
         cfg = rt.env.rule_deploy
         ep = rt.env.indexer.model_copy(update={"username": cfg.username, "password": cfg.password,
                                                "timeout": max(rt.env.indexer.timeout, 60)})

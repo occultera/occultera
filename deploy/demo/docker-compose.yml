@@ -1,12 +1,12 @@
 # Public read-only demo (see README.md). Needs .env with TUNNEL_TOKEN, APP_PASSWORD, APP_SECRET.
 services:
   occultera-demo:
-    image: ghcr.io/occultera/occultera:latest     # a release that contains WDT_PUBLIC_DEMO
+    image: ghcr.io/occultera/occultera:latest     # a release with WDT_PUBLIC_DEMO=full and the 5.x demo (1.0 line)
     container_name: occultera-demo
     restart: unless-stopped
     environment:
       WDT_DEMO: "true"
-      WDT_PUBLIC_DEMO: "true"
+      WDT_PUBLIC_DEMO: "full"        # every visitor is an admin; "true": read-only viewers
       LLM_PROVIDER: mock
       APP_LANGUAGE: en
       TZ: UTC
@@ -21,34 +21,7 @@ services:
     cap_drop: [ALL]
     deploy:
       resources:
-        limits: {cpus: "1", memory: 512m}
-
-  # demo5.occultera.dev: the same story on Wazuh 4.x and Wazuh 5.0 (preview) side by side.
-  # Needs an image with config/demo5.yaml (the 1.0 line); start it with `docker compose --profile demo5 up -d`.
-  occultera-demo5:
-    profiles: [demo5]
-    image: ghcr.io/occultera/occultera:latest     # a release that contains config/demo5.yaml
-    container_name: occultera-demo5
-    restart: unless-stopped
-    environment:
-      WDT_DEMO: "true"
-      WDT_PUBLIC_DEMO: "true"
-      WDT_CONFIG: /app/config/demo5.yaml
-      LLM_PROVIDER: mock
-      APP_LANGUAGE: en
-      TZ: UTC
-      ENVIRONMENT: development
-      COOKIE_SECURE: "true"
-      FORWARDED_ALLOW_IPS: "*"
-      APP_PASSWORD: ${APP_PASSWORD:?set APP_PASSWORD in .env}
-      APP_SECRET: ${APP_SECRET:?set APP_SECRET in .env}
-    read_only: true
-    tmpfs: [/tmp, /app/logs]
-    security_opt: ["no-new-privileges:true"]
-    cap_drop: [ALL]
-    deploy:
-      resources:
-        limits: {cpus: "1", memory: 768m}   # two environments of synthetic data in memory
+        limits: {cpus: "1", memory: 768m}   # a Wazuh 4.x and a 5.0 demo environment in memory
 
   cloudflared:
     image: cloudflare/cloudflared:2026.11.0
