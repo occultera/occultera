@@ -29,8 +29,9 @@ def _first_line(text: str) -> str:
     s = " ".join(str(text or "").split())
     for end in (". ", "; "):
         if end in s:
-            return s[: s.index(end) + 1]
-    return s
+            s = s[: s.index(end) + 1]
+            break
+    return s[:-1] + "." if s.endswith(";") else s
 
 
 def guide(rt: Any, env_ids: list[str], extra: dict[str, dict], lang: str) -> dict:
