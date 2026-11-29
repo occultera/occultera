@@ -172,8 +172,12 @@ QUERIES_V5 = """## Queries (Wazuh 5.x)
 
 RULES_V5 = """## Rule drafts (Wazuh 5.x)
 - Detection on this server runs on Wazuh 5.x rules (Sigma-style, in the indexer). The standard ruleset cannot be
-  changed from here: a draft ADDS a custom rule. To quiet a noisy standard rule, describe the change in plain words
-  and propose it with `propose_knowledge(kind="request")` instead.
+  changed from here: a draft ADDS a custom rule. To quiet a noisy standard rule, propose
+  `propose_knowledge(kind="baseline")` with its rule ID: what is routine (agents, paths, users, commands) and what
+  would be abnormal. Reports and the watch then treat it as known noise once a person approves it. The change the
+  standard rule itself needs goes to Wazuh: describe it with `propose_knowledge(kind="request")`.
+- Never propose disabling a standard integration or its detector, or an event filter, to quiet one rule: they
+  silence dozens of rules or drop the events themselves.
 - For a `detection_gap`, propose `propose_knowledge(kind="rule_draft")` with the rule in `rule` as YAML:
   `title`, `description`, `logsource: {category: …}`, `detection` (named selections and a `condition`), `level`
   (informational | low | medium | high | critical) and `tags` (dotted only: `attack.credential-access`,

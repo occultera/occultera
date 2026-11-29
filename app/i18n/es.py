@@ -117,6 +117,8 @@ MESSAGES: dict[str, str] = {
     'nm.draft_body': 'Esqueleto desde el mapa de ruido. Acota las condiciones y usa “¿Qué haría?” antes de implementarlo.',
     'nm.req_title': 'Proponer una regla hija que baje el nivel de {id}',
     'nm.req_body': 'Encuentra la parte rutinaria, escribe una regla hija de nivel 3–5 solo para ella, ejecuta simulate_rule 14 días y pon los números en el borrador.',
+    'nm.req_title5': 'Clasificar el ruido de {id}',
+    'nm.req_body5': 'Wazuh 5.x: la regla estándar no se puede cambiar aquí. Encuentra la parte rutinaria (agentes, rutas, usuarios, comandos), propone una entrada de ruido conocido (baseline) para esta regla (qué es rutinario, qué sería anormal) y una solicitud que describa cómo acotar la regla en Wazuh. Sin filtro de eventos: elimina los eventos.',
     # ---- pend
     'pend.title': '{env}: {n} recomendación(es) esperan una decisión desde hace más de {d} días',
     'pend.age': '{d} días, vista en {n} ejecución(es)',

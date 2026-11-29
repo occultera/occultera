@@ -84,6 +84,7 @@ def test_prompt_rule_section_follows_the_version():
     assert "## Rule drafts (Wazuh 5.x)" in five
     assert "<if_sid>" not in five and "validate_rule_xml" not in five and "simulate_rule" not in five
     assert "process.command_line" in five and 'kind="request"' in five             # 5.x fields; noise → request
+    assert 'kind="baseline"' in five and "event filter" in five     # standard-rule noise: known noise, no filter
     assert "## Work only a human can do" in five and "## Labels" in five
 
 
@@ -141,3 +142,27 @@ def test_tool_specs_and_mcp_follow_the_versions():
     assert {"xml", "rule"} <= set(props) and {"event", "query"} <= set(props["tests"]["items"]["properties"])
     assert m["parameters"]["required"] == ["kind", "title"]
     assert mixed_spec(PROPOSE_V5, PROPOSE_V5) is PROPOSE_V5
+
+
+def test_noise_request_on_5x_asks_for_baseline_not_a_child_rule(c, monkeypatch):
+    """5.x: a standard rule cannot be changed from Occultera, so the noise map asks for known noise + a request."""
+    import app.noise as noise
+    uid = "1e38e42c-0000-4000-8000-000000000001"
+    row = {"id": uid, "desc": "Sudo command targeting a persistence path", "level": 12, "per_day": 24.0,
+           "share": 0.4, "high_share": 0.9, "top_agent": "host-a", "top_agent_share": 1.0,
+           "top_location": "journald", "top_location_share": 1.0}
+
+    async def fake_map(env, ix, days=7):
+        return {"high_level": 7, "rules": [row]}
+    monkeypatch.setattr(noise, "noise_map", fake_map)
+    env = app.state.rt.envs["demo"].env
+    before = env.wazuh_version
+    env.wazuh_version = "5"
+    try:
+        q = c.post("/api/e/demo/k/noise-draft", json={"rule_id": uid, "mode": "request"}).json()
+    finally:
+        env.wazuh_version = before
+    assert q["kind"] == "request" and q["rule_ids"] == [uid]
+    assert "baseline" in q["body"] and "simulate_rule" not in q["body"] and "child rule" not in q["title"]
+    q4 = c.post("/api/e/demo/k/noise-draft", json={"rule_id": uid, "mode": "request"}).json()
+    assert "simulate_rule" in q4["body"]                                          # 4.x: unchanged

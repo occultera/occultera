@@ -117,6 +117,8 @@ MESSAGES: dict[str, str] = {
     'nm.draft_body': 'Gerüst aus der Rauschkarte. Bedingungen eingrenzen, vor dem Bereitstellen „Was würde sie tun?“ ausführen.',
     'nm.req_title': 'Kindregel zur Level-Senkung für {id} vorschlagen',
     'nm.req_body': 'Den Routineanteil finden, nur dafür eine Kindregel mit Level 3–5 schreiben, simulate_rule über 14 Tage ausführen und die Zahlen in den Entwurf schreiben.',
+    'nm.req_title5': 'Rauschen von {id} einordnen',
+    'nm.req_body5': 'Wazuh 5.x: Die Standardregel lässt sich hier nicht ändern. Den Routineanteil finden (Agenten, Pfade, Benutzer, Befehle), einen Eintrag als bekanntes Rauschen (baseline) für diese Regel vorschlagen (was Routine ist, was auffällig wäre) und eine Anfrage, wie die Regel in Wazuh eingegrenzt werden sollte. Kein Ereignisfilter: er verwirft die Ereignisse.',
     # ---- pend
     'pend.title': '{env}: {n} Empfehlung(en) warten seit über {d} Tagen auf eine Entscheidung',
     'pend.age': '{d} Tage, in {n} Lauf/Läufen gesehen',

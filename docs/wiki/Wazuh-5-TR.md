@@ -60,8 +60,9 @@ yana çalışabilir.
 4. **5.x'te kural taslakları.** AI, gerçek olayları seçen test sorgularıyla Sigma tarzı YAML kurallar önerir.
    "Onayla ve dağıt", kuralı Content Manager'ın draft alanında oluşturur, test alanına alır, olayları logtest ile
    oynatır (eşleşmeli / eşleşmemeli), custom (canlı) alanına alır ve dedektörünü başlatır; her adımdan sonra
-   indekslerde doğrulanır, hata olursa geri alınır. Standart Wazuh kuralları buradan değiştirilemez: standart bir
-   kuralı susturmak için AI bir istek önerir. Bkz. [Kural dağıtımı](https://github.com/occultera/occultera/blob/main/docs/rule-deployment.md).
+   indekslerde doğrulanır, hata olursa geri alınır. Standart Wazuh kuralları buradan değiştirilemez (5.0'da kural başına ayar yok):
+   gürültülü bir standart kural için AI bilinen gürültü (onaylanınca raporların ve nöbetin dikkate aldığı bir
+   baseline kaydı) ve Wazuh'ta yapılması gereken değişiklik için bir istek önerir. Bkz. [Kural dağıtımı](https://github.com/occultera/occultera/blob/main/docs/rule-deployment.md).
 5. **5.x'te olmayanlar:** XML kuralların what-if oynatması ve 4.x logtest / kural sorgulama araçları (sunucu API'si
    bunları artık sunmuyor).
 

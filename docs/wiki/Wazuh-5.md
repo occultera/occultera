@@ -59,7 +59,8 @@ Wazuh 4.x stays fully supported; 4.x and 5.x environments can run side by side i
    and deploy" creates the rule in the Content Manager's draft space, promotes it to test, replays the events
    through logtest (must match / must not match), promotes it to custom (live) and starts its detector — verified
    in the indices after every step, rolled back on failure. The standard Wazuh ruleset cannot be changed from
-   here: to quiet a standard rule the AI proposes a request. See [Rule deployment](https://github.com/occultera/occultera/blob/main/docs/rule-deployment.md).
+   here (5.0 has no per-rule override): for a noisy standard rule the AI proposes known noise (a baseline entry
+   that reports and the watch respect once approved) and a request for the change in Wazuh. See [Rule deployment](https://github.com/occultera/occultera/blob/main/docs/rule-deployment.md).
 5. **Not on 5.x:** the what-if replay of XML rules and the 4.x logtest/rule lookup tools (the server API no
    longer has them).
 

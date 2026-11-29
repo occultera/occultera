@@ -270,3 +270,27 @@ async def test_watch_service(version):
     assert all(isinstance(e.get("level"), int) and e.get("title") for e in stored)
     if version == "5":                     # the lab data has level-12 findings in the last hour (time-shifted)
         assert stored and any(e.get("sample") for e in stored)
+
+
+
+async def test_watch_baseline_mutes_a_noisy_standard_5x_rule():
+    """A standard 5.x rule cannot be changed from Occultera; known noise (knowledge base baseline, keyed on the
+    rule UUID) keeps it out of the announcements. Lab case: the 'sudo … persistence path' rule on anacron."""
+    async def round_(baseline):
+        rt, er = _runtime("5")
+        st = await rt.env_settings(er)
+        st.watch.enabled = True
+        now = datetime.now(UTC)
+        await er.repo.put_state("watch", {"cursor": (now - timedelta(minutes=60)).isoformat()})
+        if baseline:
+            await er.repo.add_knowledge("baseline", "anacron via cron.d", "routine", status="active",
+                                        rule_ids=baseline)
+        assert "error" not in await rt.watch_scan("demo", now=now)
+        return [e for e in await er.repo.list_events(50) if e.get("rule_ids")]
+
+    loud = [e for e in await round_(None) if e.get("severity") != "critical"]
+    assert loud and all(e["status"] != "muted" for e in loud)
+    rid = loud[0]["rule_ids"][0]
+    assert rid.count("-") == 4                                                   # a 5.x rule UUID
+    again = [e for e in await round_([rid]) if e["rule_ids"] == [rid]]
+    assert again and all(e["status"] == "muted" and e["why_silent"] == "baseline" for e in again)

@@ -287,8 +287,9 @@ async def api_noise_draft(request: Request, env_id: str, body: NoiseDraftReq):
         return await er.repo.add_knowledge("rule_draft", t(lang, "nm.draft_title", id=row["id"], n=row["per_day"]),
                                            facts + "\n\n" + t(lang, "nm.draft_body"), status="proposed",
                                            created_by=actor(request), rule_ids=[row["id"], str(rid)], extra={"xml": xml})
-    return await er.repo.add_knowledge("request", t(lang, "nm.req_title", id=row["id"]),
-                                       facts + " " + t(lang, "nm.req_body"), created_by=actor(request),
+    v5 = "" if schema_for(er.env).can("rule_simulate") else "5"    # 5.x: standard rules cannot be changed here
+    return await er.repo.add_knowledge("request", t(lang, "nm.req_title" + v5, id=row["id"]),
+                                       facts + " " + t(lang, "nm.req_body" + v5), created_by=actor(request),
                                        rule_ids=[row["id"]])
 
 

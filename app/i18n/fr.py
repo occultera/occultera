@@ -117,6 +117,8 @@ MESSAGES: dict[str, str] = {
     'nm.draft_body': 'Squelette issu de la carte du bruit. Affinez les conditions, puis lancez « Que ferait-elle ? » avant de déployer.',
     'nm.req_title': 'Proposer une règle enfant de baisse de niveau pour {id}',
     'nm.req_body': 'Trouvez la partie routinière (agents, chemins, utilisateurs, sources), écrivez une règle enfant de niveau 3–5 pour elle seule, lancez simulate_rule sur 14 jours et mettez les chiffres dans le brouillon.',
+    'nm.req_title5': 'Qualifier le bruit de {id}',
+    'nm.req_body5': "Wazuh 5.x : la règle standard ne peut pas être modifiée ici. Trouvez la partie routinière (agents, chemins, utilisateurs, commandes), proposez une entrée de bruit connu (baseline) pour cette règle (ce qui est routinier, ce qui serait anormal) et une demande décrivant comment restreindre la règle dans Wazuh. Pas de filtre d'événements : il supprime les événements.",
     # ---- pend
     'pend.title': '{env} : {n} recommandation(s) en attente de décision depuis plus de {d} jours',
     'pend.age': '{d} jours, vue dans {n} exécution(s)',

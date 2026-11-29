@@ -24,6 +24,9 @@ before; every 4.x test and the golden report pass unchanged. Field names and beh
   not match) → custom (live) → detector through the indexer Content Manager, verified against the indices after
   every step and rolled back on failure. `rule_deploy.username` is an indexer user on 5.x
   ([rule deployment](docs/rule-deployment.md)).
+- **Noisy standard rules on 5.x** are handled as known noise: the AI and the noise map propose a `baseline` entry
+  keyed on the rule UUID plus a request for the change in Wazuh (5.0 has no per-rule override; an event filter
+  would drop the events). Approved, reports and the watch treat the rule as known noise.
 - **Field policy for what the AI reads** (settings → personal data masking): per field allow, anonymize
   (reversible pseudonym, also masked wherever the same value appears) or never send, over the fields Occultera
   sends and the Wazuh 5.x vocabulary. Off by default.

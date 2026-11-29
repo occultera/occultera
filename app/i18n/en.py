@@ -117,6 +117,8 @@ MESSAGES: dict[str, str] = {
     'nm.draft_body': 'Skeleton from the noise map. Narrow the conditions, then run “What would it do?” before deploying.',
     'nm.req_title': 'Propose a level-reduction child rule for {id}',
     'nm.req_body': 'Find the routine part (agents, paths, users, sources), write a child rule at level 3–5 for it only, run simulate_rule for 14 days and put the numbers in the draft.',
+    'nm.req_title5': 'Classify the noise of {id}',
+    'nm.req_body5': 'Wazuh 5.x: the standard rule cannot be changed here. Find the routine part (agents, paths, users, commands), propose a baseline entry for this rule (what is routine, what would be abnormal) and a request describing the narrowing the rule needs in Wazuh. No event filter: it drops the events.',
     # ---- pend
     'pend.title': '{env}: {n} recommendation(s) waiting for a decision for more than {d} days',
     'pend.age': '{d} days, seen in {n} run(s)',

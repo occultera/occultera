@@ -117,6 +117,8 @@ MESSAGES: dict[str, str] = {
     'nm.draft_body': 'Gürültü haritasından iskelet. Koşulları daraltın, dağıtmadan önce “Ne olurdu?” ile deneyin.',
     'nm.req_title': '{id} için seviye düşüren bir çocuk kural öner',
     'nm.req_body': 'Rutin kısmı bul (ajanlar, yollar, kullanıcılar, kaynaklar), yalnız onun için 3–5 seviyeli bir çocuk kural yaz, simulate_rule ile 14 gün dene ve sayıları taslağa yaz.',
+    'nm.req_title5': '{id} gürültüsünü sınıflandır',
+    'nm.req_body5': "Wazuh 5.x: standart kural buradan değiştirilemez. Rutin kısmı bul (ajanlar, yollar, kullanıcılar, komutlar), bu kural için bir bilinen gürültü (baseline) kaydı öner (neyin rutin, neyin anormal olduğu) ve kuralın Wazuh'ta nasıl daraltılması gerektiğini anlatan bir istek yaz. Olay filtresi önerme: olayları siler.",
     # ---- pend
     'pend.title': '{env}: {n} öneri {d} günden uzun süredir karar bekliyor',
     'pend.age': '{d} gün, {n} koşuda görüldü',
