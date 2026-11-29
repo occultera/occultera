@@ -104,3 +104,46 @@ nothing, and a filter agrees with the levels that aggregations and the tools sho
 - Capabilities: 5.x has no `logtest`, `rule_deploy` or `rule_simulate`. Rule deployment is off
   (`deploy_ready`), the what-if button and endpoint are hidden or refused (409), and the AI does not get
   the `logtest`, `rule_info`, `validate_rule_xml` and `simulate_rule` tools.
+
+## Custom rules and logtest (indexer Content Manager)
+
+Rule deployment and logtest did not disappear in 5.x: they moved from the server API to the indexer plugin
+`wazuh-indexer-content-manager` (`/_plugins/_content_manager/…`). Tried end to end in the lab on 29 Nov 2026:
+a custom rule went through draft → test → custom and produced a high finding in `wazuh-findings-v5-*`.
+
+Rules are Sigma-style documents (`metadata`, `logsource`, `detection`, `level` as a severity name, `mitre`,
+`status`) in `wazuh-threatintel-rules-a`, each tied to an integration (`logsource.product` = integration
+title). Content lives in spaces: `standard` (Wazuh's ruleset), `draft`, `test`, `custom`.
+
+| Step | Call | Notes |
+|---|---|---|
+| integration | `POST …/integrations` `{"resource": {metadata, category, enabled}}` | lands in draft; a `detector` block is not stored |
+| rule | `POST …/rules` `{"integration": id, "resource": {…}}` | lands in draft; title must be unique |
+| update / delete | `PUT` / `DELETE …/rules/{id}`, `…/integrations/{id}` | draft only |
+| preview | `GET …/promote?space=draft` → `{"changes": {…}}` | |
+| promote | `POST …/promote` `{"space": "draft", "changes": …}` | draft → test, then `space: test` → custom (live) |
+| logtest | `POST …/logtest/detection` `{"space": "test", "integration": id, "input": <event>}` | not in draft; returns matched rules and conditions |
+
+Pitfalls (5.0.0-rc2):
+
+- **Promote hides failures.** It answers "Promotion completed successfully" while the Security Analytics sync
+  failed (only a WARN `Failed to sync integrations … Log Type … cannot be updated` in the indexer log).
+  Check the result after every step.
+- **No detector for custom integrations.** Content in the custom space is indexed into Security Analytics but
+  no detector is created (standard integrations get one each). Create it with
+  `POST _plugins/_security_analytics/detectors`: `detector_type` = integration title, the seven
+  `wazuh-events-v5-*` indices, `custom_rules: [{"id": <content document id>}]`, interval 2 minutes,
+  `triggers: []`. Findings then go to `wazuh-findings-v5-*` like the standard ones. The Content Manager does
+  not manage this detector: update or remove it when the rule changes.
+- **An integration cannot gain a detector later** (log type update refused): create it complete, or delete
+  and recreate it.
+- **Three ids per rule.** The content document id (`document.id`) is what the API, logtest and the detector
+  request take; each space has its own Security Analytics rule `_id`, and a finding's `wazuh.rule.id` is the
+  custom-space one. Map them through `_plugins/_security_analytics/rules/_search?pre_packaged=false`
+  (`document.id`, `metadata.space`).
+- **Tags must be dotted** (`attack.t1552.001`); a tag without a dot crashes rule indexing
+  (`SigmaRuleTag.fromStr`). The level and the integration title are added as tags by the system.
+- The manager engine reports the custom space `disabled_by_policy` (custom policy has no `root_decoder`); that
+  concerns custom decoders, not detection rules.
+- Everything above was done as the indexer `admin`. Occultera needs a dedicated indexer user with the
+  content manager and Security Analytics detector permissions only.
