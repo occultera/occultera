@@ -401,7 +401,9 @@ def profile_info(env, profile=None) -> dict:
     return {"mode": getattr(p, "mode", "off"), "ips": getattr(p, "ips", "keep"),
             "profile_version": int(getattr(profile, "version", 0) or 0),
             "custom": [d.name for d in getattr(profile, "custom", None) or []],
-            "disabled": list(getattr(profile, "disabled", None) or [])}
+            "disabled": list(getattr(profile, "disabled", None) or []),
+            "fields_on": bool(getattr(profile, "fields_on", False)),          # field policy (privacy_fields.py)
+            "fields": dict(getattr(profile, "fields", None) or {})}           # its overrides (field -> action)
 
 
 # ------------------------------------------------------------------ LLM wrapper

@@ -154,3 +154,12 @@ def test_settings_page_save_and_mcp_output(monkeypatch):
         finally:
             assert c.post("/api/e/demo/settings", json={"mask": {**cur, "fields_on": False, "fields": {}}}).status_code == 200
         assert {e["agent.name"] for e in search(c)["events"] if e.get("agent.name")} == names
+
+
+def test_runs_record_the_field_policy():
+    from app.privacy import profile_info
+    prof = MaskProfile(fields_on=True, fields={"rule.description": "never"}, version=3)
+    info = profile_info(_env(), prof)
+    assert info["fields_on"] is True and info["fields"] == {"rule.description": "never"}
+    assert info["profile_version"] == 3
+    assert profile_info(_env(), MaskProfile())["fields_on"] is False
