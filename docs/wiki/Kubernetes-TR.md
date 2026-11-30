@@ -28,7 +28,7 @@ helm repo add occultera https://occultera.github.io/occultera
 helm repo update
 helm install occultera occultera/occultera \
   --namespace occultera --create-namespace \
-  --version 0.8.3 -f my-values.yaml
+  --version 0.9.0 -f my-values.yaml
 ```
 
 Chart 0.9.0, uygulamanın 0.19.0 sürümünü kurar. Üretimde önemli değerler:

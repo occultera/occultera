@@ -21,20 +21,17 @@ Güncel sürüm: **0.19.0** · Güncellendi 2026-11-30
 | **Önerili indexer sağlığı** | Heap, circuit breaker (“Data too large”), GB heap başına shard, atanmamış shard — ne yapılacağıyla birlikte. |
 | **Wazuh sürüm algılama** | Bağlantı testi Wazuh sürümünü gösterir; 5.x sunucu tanınır ve açıklanır. |
 | **Hata bildirimi ve anonim kullanım verisi** | Varsayılan açık, Ayarlar'dan kapatılır; yalnız yapısal veri, alarm ya da log içeriği asla; toplayıcı açık kaynak. |
+| **4.x ve 5.x kaynaklı herkese açık demo** | demo.occultera.dev: aynı sentetik senaryo Wazuh 4.x ve Wazuh 5.0 (önizleme) olarak yan yana — kurulum yok, hiçbir şey saklanmaz. |
+| **Test modunda Wazuh 5.x (önizleme, 0.19)** | 4.x ve 5.x ortamlar yan yana; findings, events ve states 5.x adaptörüyle okunur; Sigma taslakları Content Manager üzerinden geri almalı dağıtılır. 5.0.0-rc2 ile test edildi. |
+| **Kişisel MCP token'ları** | Her kullanıcı arayüzden kendi token'ını oluşturur, Claude Code, Cursor, VS Code veya Claude Desktop için hazır yapılandırmayı kopyalar; görüntüleyiciler için salt okunur, iptal edilebilir, denetim kaydında. |
 | **Kural geçiş aracı: özel 4.x XML → Sigma** | Basit kuralları çevirir, kişi gerektirenleri listeler, alanları eşler, örnek olaylarda eşleşmeyi kontrol eder. Tek başına da çalışır. |
 | **Denetim raporunda ISO 27001 Annex A eşlemesi** | Aylık raporun her bölümü kanıtladığı kontrollere bağlanır. |
-
-## ⬜ Sırada (0.19)
-
-| Madde | Size ne kazandırır |
-|---|---|
-| **Wazuh 4.x ve 5.x için herkese açık demolar** | 4.x verisiyle demo.occultera.dev, 5.x önizlemesi olarak demo5.occultera.dev. |
 
 ## ⬜ 1.0'a doğru
 
 | Madde | Size ne kazandırır |
 |---|---|
-| **Wazuh 5.x tam desteği — Occultera 1.0** | 0.19 test modunun (sürüm adaptörüyle findings, events ve states, önem eşlemesi, 5.x'te Sigma taslakları ve dağıtım) Wazuh 5.0 GA'ya karşı yeniden doğrulanması. |
+| **Wazuh 5.x tam desteği — Occultera 1.0** | 0.19 test modunun Wazuh 5.0 GA'ya karşı yeniden doğrulanması: alan adları, önem seviyeleri ve Content Manager davranışı. |
 | **Decoder taslakları; PagerDuty ve Opsgenie** | Kural taslaklarının yanında yeni log kaynakları; gerçek olayların nöbet eskalasyonu. |
 
 Eksik bir şey mi var? Bir issue açın ya da yazın: hello@occultera.dev · https://github.com/occultera/occultera/issues · https://occultera.dev/tr/yol-haritasi/

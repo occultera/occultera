@@ -2,6 +2,8 @@
 
 [English](Home) · **Türkçe** · [Español](Home-ES) · [Français](Home-FR) · [Deutsch](Home-DE)
 
+> **Canlı demo:** <https://demo.occultera.dev/e/demo> — Occultera'yı kurulum ve Wazuh olmadan, sentetik veriyle tarayıcıda deneyin.
+
 Uygulama arayüzü Almancayı da destekler; wiki Almancaya bütünüyle çevrilmemiştir.
 
 **Wazuh 4.x için açık kaynak MCP sunucusu ve AI alarm triage** (Wazuh 5.x desteği geliştiriliyor); kişisel veriler yapay zekâdan önce maskelenir (KVKK / GDPR). Bir nöbet programı: Alarmlarınızı gece gündüz izler, acil bir şey olduğunda dakikalar içinde

@@ -18,6 +18,8 @@ ve hesaplarınız devreye girmeden önce sağlıklı bir kurulumun nasıl görü
 
 ## Adım 1 — Demoyu başlatın
 
+Önce sadece göz atmak mı istiyorsunuz? [Canlı demo](https://demo.occultera.dev/e/demo) aynı sentetik veriyle tarayıcıda çalışır — kurulum gerekmez.
+
 ```sh
 git clone https://github.com/occultera/occultera.git
 cd occultera
