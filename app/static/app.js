@@ -750,3 +750,54 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
+// Layout: the mobile menu drawer, the remembered environment, the public-demo note, "More" menus and the
+// section links of long pages.
+document.addEventListener("DOMContentLoaded", () => {
+  const body = document.body;
+  const toggle = document.querySelector(".navtoggle");
+  document.querySelectorAll("[data-nav-toggle]").forEach(b => b.addEventListener("click", () => {
+    const open = body.classList.toggle("nav-open");
+    if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }));
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    body.classList.remove("nav-open");
+    document.querySelectorAll("details.menu[open], details.envsw[open]").forEach(d => d.removeAttribute("open"));
+  });
+
+  // pages outside an environment (About, MCP access) keep showing the last one in the menu
+  if (body.dataset.env) document.cookie = "occ_env=" + encodeURIComponent(body.dataset.env) + "; path=/; max-age=31536000; samesite=lax";
+
+  const strip = document.querySelector("[data-demo-strip]");
+  const KEY = "occ_demo_note";
+  const store = { get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
+                  set(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* private mode */ } } };
+  if (strip && store.get() === "hidden") strip.hidden = true;
+  document.querySelector("[data-demo-close]")?.addEventListener("click", () => { strip.hidden = true; store.set("hidden"); });
+  document.querySelector("[data-demo-note]")?.addEventListener("click", () => {
+    if (!strip) return;
+    strip.hidden = !strip.hidden; store.set(strip.hidden ? "hidden" : "shown");
+  });
+
+  // a click outside an open "More" menu or a click on one of its actions closes it
+  document.addEventListener("click", e => {
+    document.querySelectorAll("details.menu[open]").forEach(d => {
+      if (!d.contains(e.target) || e.target.closest(".menu-pop .btn")) d.removeAttribute("open");
+    });
+  });
+
+  const sub = document.querySelector("[data-subnav]");
+  if (sub && "IntersectionObserver" in window) {
+    const links = new Map([...sub.querySelectorAll("a[href^='#']")].map(a => [a.getAttribute("href").slice(1), a]));
+    const seen = new Map();
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => seen.set(en.target.id, en.isIntersecting ? en.boundingClientRect.top : null));
+      const vis = [...seen.entries()].filter(([, top]) => top !== null).sort((a, b) => a[1] - b[1]);
+      if (!vis.length) return;
+      links.forEach(a => a.classList.remove("on"));
+      links.get(vis[0][0])?.classList.add("on");
+    }, { rootMargin: "-110px 0px -55% 0px" });
+    links.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  }
+});

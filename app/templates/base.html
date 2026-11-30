@@ -31,38 +31,75 @@
 } | tojson }}</script>
 <script src="/static/app.js?v={{ version }}" defer></script>
 </head>
-<body>
+<body{% if (env is defined and env) or (sel is defined and sel) %} data-env="{{ (env if (env is defined and env) else sel).id }}"{% endif %}>
 {% set cur = env if (env is defined and env) else (sel if (sel is defined and sel) else none) %}
+{% if not cur and envs %}{% set lid = request.cookies.get('occ_env') if request is defined else none %}{% set cur = (envs|selectattr('id', 'equalto', lid)|first) or envs[0] %}{% endif %}
+{% set base_ = ('/e/' ~ cur.id) if cur else none %}
+{% set rest = path[base_|length:] if (base_ and (path == base_ or path.startswith(base_ ~ '/'))) else none %}
+{% set PAGES = {'/inbox': 'nav.inbox', '/watch': 'nav.watch', '/attack': 'nav.attack', '/pulse': 'nav.pulse',
+                '/noise': 'nav.noise', '/k': 'nav.knowledge', '/audit': 'nav.audit', '/settings': 'set.title'} %}
+{% set ICON = {
+  'overview': 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',
+  '/inbox': 'M4 4h16v10h-5l-2 3h-2l-2-3H4zM4 16h4l2 3h4l2-3h4v4H4z',
+  '': 'M6 2h9l5 5v15H6zM14 3v5h5M9 12h8M9 16h8',
+  '/attack': 'M3 3h5v5H3zM10 3h4v5h-4zM16 3h5v5h-5zM3 10h5v4H3zM10 10h4v4h-4zM16 10h5v4h-5zM3 16h5v5H3zM10 16h4v5h-4zM16 16h5v5h-5z',
+  '/pulse': 'M2 12h4l3-8 4 16 3-8h6',
+  '/noise': 'M4 20V10M9 20V4M14 20v-7M19 20v-11',
+  '/watch': 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  '/k': 'M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2zM5 17a2 2 0 0 1 2-2h12',
+  '/audit': 'M9 3h6v3H9zM6 5h12v16H6zM9 11l2 2 4-4M9 17h6',
+  '/settings': 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+  'mcp': 'M15 7a4 4 0 1 1-3.5 6L5 19.5 3.5 18l1.5-1.5L3.5 15 5 13.5l1.5 1.5 4-4A4 4 0 0 1 15 7zM16 10.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2',
+  'about': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5'} %}
+{% set GROUPS = [
+  ('nav.g_daily', [('/inbox', 'nav.inbox'), ('/watch', 'nav.watch'), ('', 'nav.reports')]),
+  ('nav.g_analysis', [('/attack', 'nav.attack')] + ([('/pulse', 'nav.pulse')] if cur and cur.id in pulse_ids else []) + [('/noise', 'nav.noise')]),
+  ('nav.g_manage', [('/k', 'nav.knowledge'), ('/audit', 'nav.audit')] + ([('/settings', 'set.title')] if can.admin else []))] %}
+{% if path == '/' %}{% set page = 'nav.overview' %}
+{% elif rest == '' %}{% set page = 'nav.reports' %}
+{% elif rest is not none and rest.startswith('/r/') %}{% set page = 'nav.report' %}
+{% elif rest is not none and rest in PAGES %}{% set page = PAGES[rest] %}
+{% elif path == '/mcp-access' %}{% set page = 'mca.nav' %}
+{% elif path == '/about' %}{% set page = 'nav.about' %}
+{% else %}{% set page = none %}{% endif %}
+{% macro icon(k) %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ ICON[k] }}"/></svg>{% endmacro %}
 <div class="shell">
-<aside class="side" aria-label="{{ _('nav.main') }}">
-  <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="26" height="26"><span>{{ app_title }}</span></a>
-  <div class="badges">
-    {% if demo %}<span class="pill amber">DEMO</span>{% endif %}
-    {% if viewer %}<span class="role-badge viewer">{{ _('role.viewer') }}</span>{% endif %}
+<aside class="side" id="side" aria-label="{{ _('nav.main') }}">
+  <div class="brandrow">
+    <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="26" height="26"><span>{{ app_title }}</span></a>
+    <button class="navclose" type="button" data-nav-toggle aria-label="{{ _('nav.close') }}">&times;</button>
   </div>
-  <nav class="snav">
-    <a href="/{{ ('?env=' ~ cur.id) if cur else '' }}" class="{{ 'on' if path == '/' }}"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg><span>{{ _('nav.overview') }}</span></a>
+  {% if cur %}
+  <div class="envbox">
+    <div class="envlabel">{{ _('nav.env') }}</div>
     {% if envs|length > 1 %}
-    <div class="sgroup">{{ _('dash.envs') }}</div>
-    {% for e in envs %}<a href="/?env={{ e.id }}" class="envlink {{ 'cur' if cur and cur.id == e.id }}"><span class="dot"></span><span>{{ e.name }}</span></a>{% endfor %}
+    <details class="envsw">
+      <summary title="{{ _('nav.env_switch') }}"><span class="dot"></span><span class="ename">{{ cur.name }}</span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>
+      <div class="envmenu" role="list">
+        {% for e in envs %}{% set sub = rest if (rest is not none and (rest == '' or rest in PAGES)) else ('' if (rest is not none) else none) %}
+        <a role="listitem" class="{{ 'cur' if e.id == cur.id }}" href="{{ ('/e/' ~ e.id ~ sub) if sub is not none else ('/?env=' ~ e.id) }}">
+          <span class="dot"></span><span>{{ e.name }}</span>{% if e.id in v5_envs %}<span class="tag">5.x</span>{% endif %}</a>
+        {% endfor %}
+      </div>
+    </details>
+    {% else %}
+    <div class="envsw single"><span class="dot"></span><span class="ename">{{ cur.name }}</span></div>
     {% endif %}
-    {% if cur %}
-    <div class="sgroup">{{ cur.name }}</div>
-    <a href="/e/{{ cur.id }}/inbox" class="{{ 'on' if path.endswith('/inbox') }}"><svg viewBox="0 0 24 24"><path d="M4 4h16v10h-5l-2 3h-2l-2-3H4zM4 16h4l2 3h4l2-3h4v4H4z"/></svg><span>{{ _('nav.inbox') }}</span></a>
-    <a href="/e/{{ cur.id }}" class="{{ 'on' if path == '/e/' ~ cur.id or '/r/' in path }}"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 3v5h5M9 12h8M9 16h8"/></svg><span>{{ _('nav.reports') }}</span></a>
-    <a href="/e/{{ cur.id }}/attack" class="{{ 'on' if path.endswith('/attack') }}"><svg viewBox="0 0 24 24"><path d="M3 3h5v5H3zM10 3h4v5h-4zM16 3h5v5h-5zM3 10h5v4H3zM10 10h4v4h-4zM16 10h5v4h-5zM3 16h5v5H3zM10 16h4v5h-4zM16 16h5v5h-5z"/></svg><span>{{ _('nav.attack') }}</span></a>
-    {% if cur.id in pulse_ids %}<a href="/e/{{ cur.id }}/pulse" class="{{ 'on' if path.endswith('/pulse') }}"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg><span>{{ _('nav.pulse') }}</span></a>{% endif %}
-    <a href="/e/{{ cur.id }}/noise" class="{{ 'on' if path.endswith('/noise') }}"><svg viewBox="0 0 24 24"><path d="M4 20V10M9 20V4M14 20v-7M19 20v-11"/></svg><span>{{ _('nav.noise') }}</span></a>
-    <a href="/e/{{ cur.id }}/watch" class="{{ 'on' if path.endswith('/watch') }}"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span>{{ _('nav.watch') }}</span></a>
-    <a href="/e/{{ cur.id }}/k" class="{{ 'on' if path.endswith('/k') }}"><svg viewBox="0 0 24 24"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2zM5 17a2 2 0 0 1 2-2h12"/></svg><span>{{ _('nav.knowledge') }}</span></a>
-    <a href="/e/{{ cur.id }}/audit" class="{{ 'on' if path.endswith('/audit') }}"><svg viewBox="0 0 24 24"><path d="M9 3h6v3H9zM6 5h12v16H6zM9 11l2 2 4-4M9 17h6"/></svg><span>{{ _('nav.audit') }}</span></a>
-    {% if can.admin %}<a href="/e/{{ cur.id }}/settings" class="{{ 'on' if path.endswith('/settings') }}"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>{{ _('set.title') }}</span></a>{% endif %}
-    {% endif %}
+  </div>
+  {% endif %}
+  <nav class="snav">
+    <a href="/{{ ('?env=' ~ cur.id) if cur else '' }}" class="{{ 'on' if path == '/' }}">{{ icon('overview') }}<span>{{ _('nav.overview') }}</span></a>
+    {% if cur %}{% for gkey, items in GROUPS %}
+    <div class="sgroup">{{ _(gkey) }}</div>
+    {% for sub, key in items %}{% set on = (rest == sub) or (sub == '' and rest is not none and rest.startswith('/r/')) %}
+    <a href="/e/{{ cur.id }}{{ sub }}" class="{{ 'on' if on }}"{% if on %} aria-current="page"{% endif %}>{{ icon(sub) }}<span>{{ _(key) }}</span></a>
+    {% endfor %}{% endfor %}{% endif %}
   </nav>
   <div class="sfoot">
-    {% if not public_demo %}<a href="/mcp-access" class="{{ 'on' if path == '/mcp-access' }}"><svg viewBox="0 0 24 24"><path d="M15 7a4 4 0 1 1-3.5 6L5 19.5 3.5 18l1.5-1.5L3.5 15 5 13.5l1.5 1.5 4-4A4 4 0 0 1 15 7zM16 10.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/></svg><span>{{ _('mca.nav') }}</span></a>{% endif %}
-    <a href="/about" class="{{ 'on' if path == '/about' }}"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5"/></svg><span>{{ _('nav.about') }}</span></a>
-    {% if who or auth %}<div class="who" title="{{ _('nav.signed_in', who=who or _('role.' ~ (role or 'admin'))) }}">
+    {% if not public_demo %}<a href="/mcp-access" class="{{ 'on' if path == '/mcp-access' }}">{{ icon('mcp') }}<span>{{ _('mca.nav') }}</span></a>{% endif %}
+    <a href="/about" class="{{ 'on' if path == '/about' }}">{{ icon('about') }}<span>{{ _('nav.about') }}</span></a>
+    {% if who or auth %}<div class="who">
       <span class="avatar">{{ ((who or role or 'a')[:1])|upper }}</span>
       <span class="wname">{{ who or _('role.' ~ (role or 'admin')) }}<small>{{ _('role.' ~ (role or 'admin')) }}</small></span>
       {% if auth %}<form method="post" action="/logout" class="inline"><button class="linkbtn" title="{{ _('nav.logout') }}">{{ _('nav.logout') }}</button></form>{% endif %}
@@ -72,7 +109,27 @@
     </form>
   </div>
 </aside>
+<div class="scrim" data-nav-toggle></div>
 <div class="content">
+  <header class="topbar">
+    <button class="navtoggle" type="button" data-nav-toggle aria-controls="side" aria-expanded="false" aria-label="{{ _('nav.menu') }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="crumbs" aria-label="breadcrumb">
+      {% if cur and (rest is not none or path == '/') %}<a href="/?env={{ cur.id }}">{{ cur.name }}</a><span class="sep">/</span>{% endif %}
+      {% if page == 'nav.report' %}<a href="/e/{{ cur.id }}">{{ _('nav.reports') }}</a><span class="sep">/</span>{% endif %}
+      {% if page %}<b>{{ _(page) }}</b>{% endif %}
+    </nav>
+    <span class="spacer"></span>
+    <div class="tbadges">
+      {% if cur and cur.id in v5_envs and (rest is not none or path == '/') %}<a class="pill amber" href="https://github.com/occultera/occultera/wiki/Wazuh-5" rel="noopener" title="{{ _('v5.test_mode') }}">{{ _('v5.short') }}</a>{% endif %}
+      {% if public_demo %}<button type="button" class="pill amber" data-demo-note title="{{ _('demo.public_full' if public_demo_full else 'demo.public') }}">{{ _('demo.short') }}</button>
+      {% elif demo %}<span class="pill amber">DEMO</span>{% endif %}
+      {% if viewer %}<span class="role-badge viewer">{{ _('role.viewer') }}</span>{% endif %}
+    </div>
+  </header>
+  {% if public_demo %}<div class="demo-strip small" role="note" data-demo-strip>
+    <span>{{ _('demo.public_full' if public_demo_full else 'demo.public') }} <a href="https://occultera.dev/">occultera.dev</a> · <a href="https://github.com/occultera/occultera">GitHub</a></span>
+    <button type="button" class="linkbtn" data-demo-close aria-label="{{ _('nav.close') }}">&times;</button></div>{% endif %}
   {% if storage_errors %}
   <div class="banner banner-warn" role="alert" aria-live="polite">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM11 9h2v6h-2zm0 8h2v2h-2z"/></svg>
@@ -90,8 +147,7 @@
       {% if can.admin %}<a href="/e/{{ x.env }}/settings#lost">{{ _('stor.lost_open') }}</a>{% endif %}</div>{% endfor %}</div>
   </div>
   {% endif %}
-  <main>{% if public_demo %}<div class="banner public-demo small" role="note">{{ _('demo.public_full' if public_demo_full else 'demo.public') }}
-    <a href="https://occultera.dev/">occultera.dev</a> · <a href="https://github.com/occultera/occultera">GitHub</a></div>{% endif %}{% if env is defined and env and env.id in v5_envs %}<div class="banner v5-preview small" role="note">{{ _('v5.test_mode') }} <a href="https://github.com/occultera/occultera/wiki/Wazuh-5" rel="noopener">Wazuh 5</a></div>{% endif %}{% block body %}{% endblock %}</main>
+  <main>{% block body %}{% endblock %}</main>
   <footer>Occultera {{ version }} · {{ _('footer.deploy') if deploy_any else _('footer') }} · <a href="/about">{{ _('nav.about') }}</a> · <a href="{{ SOURCE_URL }}" rel="noopener">{{ _('nav.source') }}</a> (AGPL-3.0)</footer>
 </div>
 </div>

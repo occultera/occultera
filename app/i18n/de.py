@@ -258,7 +258,7 @@ MESSAGES: dict[str, str] = {
     'storage.more': '{n} weitere Speicherfehler in dieser Anfrage.',
     'storage.request': 'Anfrage-ID: {id}',
     # ---- dash
-    'dash.title': 'Wachübersicht',
+    'dash.title': 'Übersicht',
     'dash.alerts': 'Alarme',
     'dash.level_plus': 'Stufe {n}+',
     'dash.real': 'echte Vorfälle',
@@ -848,6 +848,19 @@ MESSAGES: dict[str, str] = {
     'flag.backup_overdue': 'Seit {d} Tag(en) keine Sicherung — exportieren Sie eine unter Einstellungen → Sicherung',
     # ---- nav
     'nav.overview': 'Übersicht',
+    'nav.g_daily': 'Tagesarbeit',
+    'nav.g_analysis': 'Analyse',
+    'nav.g_manage': 'Verwaltung',
+    'nav.env': 'Umgebung',
+    'nav.env_switch': 'Umgebung wechseln',
+    'nav.menu': 'Menü',
+    'nav.report': 'Bericht',
+    'nav.sections': 'Auf dieser Seite',
+    'nav.more': 'Mehr',
+    'nav.close': 'Schließen',
+    'demo.short': 'Öffentliche Demo',
+    'v5.short': '5.x Testmodus',
+    'inbox.queue': 'Warteschlange',
     'nav.attack': 'ATT&CK',
     'nav.signed_in': 'Angemeldet als {who}',
     # ---- role
@@ -1056,7 +1069,7 @@ MESSAGES: dict[str, str] = {
     'wk.rules': 'Regeländerungen diese Woche: {n}',
     'wk.rules_none': 'Keine Regeländerungen diese Woche.',
     'wk.rule_line': '{title}: Alarme ab Stufe {l} der Regelfamilie {before}/Tag → {after}/Tag ({pct}, {d} T vorher/nachher)',
-    'wk.open': 'Wachboard öffnen',
+    'wk.open': 'Übersicht öffnen',
     # ---- eff
     'eff.title': 'Gemessene Wirkung',
     'eff.line': '{d} Tag(e) vorher vs. nachher: Elternregel-Alarme {pb}/Tag → {pa}/Tag · diese Regel {ca}/Tag · Stufe {l}+ in der Familie {hb}/Tag → {ha}/Tag ({pct})',

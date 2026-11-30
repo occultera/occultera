@@ -56,6 +56,14 @@ golden report pass unchanged; no configuration change is required. Helm chart 0.
   pitfalls; v4/v5 test matrix and masked lab fixtures.
 
 ### Changed
+- **Clearer navigation.** The environment is picked from a switcher at the top of the sidebar (it keeps the current
+  page), and the pages are grouped into *Daily work* (Recommendations, Watch, Reports), *Analysis* (ATT&CK, Cluster
+  pulse, Noise map) and *Administration* (Knowledge base, Audit report, Settings). A slim top bar shows where you are
+  (environment / page) and the environment's badges (5.x test mode, public demo, viewer) instead of full-width
+  banners; the public-demo note can be closed. Reports keep *Check now* in front and move the connection test,
+  notification test and external AI round into a *More* menu; Settings gets section links that follow the scroll;
+  the Recommendations queue moves to the left of the item. The dashboard is called *Overview* like its menu entry.
+  On a phone the sidebar opens as a drawer from the menu button.
 - Capabilities follow the version: on 5.x there is no XML replay (what-if), no 4.x logtest/rule lookup tools, and
   the noise map offers requests instead of XML skeletons.
 - `tests/test_layering.py` also keeps 5.x field paths inside `app/wazuh`.

@@ -75,9 +75,9 @@ def test_language_switch(c):
     c.post("/login", data={"password": "pw"})
     r = c.post("/lang", data={"lang": "tr"}, follow_redirects=False)
     assert r.status_code == 303
-    assert "Nöbet panosu" in c.get("/").text
+    assert "<h1>Genel bakış</h1>" in c.get("/").text
     c.post("/lang", data={"lang": "en"})
-    assert "Watch board" in c.get("/").text
+    assert "<h1>Overview</h1>" in c.get("/").text
 
 
 def test_xss_in_markdown():
