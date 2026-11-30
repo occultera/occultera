@@ -1,0 +1,185 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Rüstem Duru
+"""Personal MCP tokens: every signed-in user creates their own on the "MCP access" page, no server change needed.
+
+* A token is shown once; only its SHA-256 is stored (``settings`` index of the first reachable environment, one
+  document for the installation, like the telemetry id). Tokens are 256-bit random values, so a fast hash is
+  enough; lookups compare digests in constant time.
+* Scope follows the creator: a viewer gets ``read`` (read-only tools); an admin chooses ``read`` or ``write``
+  (also ``start_review``, ``submit_review``, ``propose_knowledge``). The environments are the creator's
+  (``VIEWER_ENVS`` for a viewer) within ``MCP_ENVS``.
+* Expiry 30 / 90 / 365 days or none; revoke from the page (own tokens; an admin also anyone's). Last use is kept.
+* The operator tokens of ``MCP_TOKEN`` / ``MCP_TOKENS`` keep working unchanged. ``MCP_USER_TOKENS=false`` turns
+  personal tokens off; the public demo never offers them.
+
+Several replicas share the document; each re-reads it at most every ``CACHE_SECONDS`` (a revoke reaches every
+replica within that time) and on every change it makes itself.
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import logging
+import os
+import re
+import secrets
+import time
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+log = logging.getLogger("wdt")
+
+DOC = "_mcp_tokens"
+PREFIX = "occ_"
+EXPIRY_DAYS = (30, 90, 365, 0)          # 0 = never
+MAX_PER_OWNER = 10
+MAX_TOTAL = 200
+CACHE_SECONDS = 30
+LAST_USED_EVERY = 300                   # seconds between last-use writes per token
+_NAME = re.compile(r"^[\w .@-]{1,40}$")
+
+_cache: dict[str, Any] = {"at": 0.0, "tokens": None}
+_used: dict[str, float] = {}
+
+
+def enabled(env=os.environ) -> bool:
+    from .web.common import public_demo_enabled
+    if public_demo_enabled(env):
+        return False
+    return env.get("MCP_USER_TOKENS", "true").strip().lower() not in ("0", "false", "no", "off")
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _iso(dt: datetime | None) -> str | None:
+    return dt.strftime("%Y-%m-%dT%H:%M:%SZ") if dt else None
+
+
+def digest(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _store(rt: Any):
+    for er in getattr(rt, "envs", {}).values():
+        if getattr(er, "store", None) is not None:
+            return er.store
+    raise RuntimeError("no environment store to keep MCP tokens in")
+
+
+async def _load(rt: Any, fresh: bool = False) -> list[dict]:
+    if not fresh and _cache["tokens"] is not None and time.monotonic() - _cache["at"] < CACHE_SECONDS:
+        return list(_cache["tokens"])
+    d = await _store(rt).get("settings", DOC)
+    toks = list((d or {}).get("tokens") or [])
+    _cache.update(at=time.monotonic(), tokens=toks)
+    return list(toks)
+
+
+async def _save(rt: Any, toks: list[dict]) -> None:
+    await _store(rt).put("settings", DOC, {"id": DOC, "env": "__meta__", "kind": "mcp_tokens", "status": "closed",
+                                           "title": "mcp tokens", "tokens": toks})
+    _cache.update(at=time.monotonic(), tokens=list(toks))
+
+
+def _expired(t: dict, now: datetime) -> bool:
+    exp = t.get("expires_at")
+    return bool(exp) and datetime.fromisoformat(str(exp).replace("Z", "+00:00")) <= now
+
+
+def public(t: dict) -> dict:
+    """What the page shows: never the digest."""
+    return {k: t.get(k) for k in ("id", "name", "owner", "role", "scope", "envs", "created_at", "expires_at",
+                                  "last_used_at", "hint")} | {"expired": _expired(t, _now())}
+
+
+def owner_key(actor: str, role: str | None) -> str:
+    """Password mode has one shared login per role, so the owner is the login and its role (``ui · admin``);
+    with SSO it is the user."""
+    return f"{actor} · {role or '?'}"
+
+
+async def list_for(rt: Any, owner: str, admin: bool) -> list[dict]:
+    toks = await _load(rt, fresh=True)
+    return [public(t) for t in toks if admin or t.get("owner") == owner]
+
+
+async def create(rt: Any, *, name: str, owner: str, role: str, scope: str, days: int,
+                 envs: list[str]) -> tuple[str, dict]:
+    """Returns ``(token, public record)``; the token itself is never stored."""
+    name = (name or "").strip()
+    if not _NAME.match(name):
+        raise ValueError("name: 1-40 letters, digits, space, . @ _ -")
+    if days not in EXPIRY_DAYS:
+        raise ValueError(f"expiry must be one of {EXPIRY_DAYS} days (0 = never)")
+    if scope not in ("read", "write"):
+        raise ValueError("scope must be read or write")
+    if scope == "write" and role != "admin":
+        raise PermissionError("only an admin can create a token that writes")
+    if not envs:
+        raise PermissionError("no environment is open to MCP for this user (MCP_ENVS / VIEWER_ENVS)")
+    toks = await _load(rt, fresh=True)
+    now = _now()
+    toks = [t for t in toks if not _expired(t, now - timedelta(days=30))]     # forget long-expired ones
+    if sum(1 for t in toks if t.get("owner") == owner and not _expired(t, now)) >= MAX_PER_OWNER:
+        raise ValueError(f"at most {MAX_PER_OWNER} active tokens per user: revoke one first")
+    if len(toks) >= MAX_TOTAL:
+        raise ValueError(f"at most {MAX_TOTAL} tokens in this installation")
+    token = PREFIX + secrets.token_urlsafe(32)
+    rec = {"id": secrets.token_hex(4), "name": name, "owner": owner, "role": role, "scope": scope,
+           "envs": sorted(envs), "created_at": _iso(now), "expires_at": _iso(now + timedelta(days=days)) if days else None,
+           "last_used_at": None, "hint": token[:8] + "…" + token[-4:], "sha256": digest(token)}
+    await _save(rt, [*toks, rec])
+    return token, public(rec)
+
+
+async def revoke(rt: Any, tid: str, owner: str, admin: bool) -> dict:
+    toks = await _load(rt, fresh=True)
+    hit = next((t for t in toks if t.get("id") == tid), None)
+    if hit is None:
+        raise KeyError(tid)
+    if not admin and hit.get("owner") != owner:
+        raise PermissionError("not your token")
+    await _save(rt, [t for t in toks if t.get("id") != tid])
+    return public(hit)
+
+
+async def lookup(rt: Any, given: str) -> dict | None:
+    """The active token record for a bearer value, else None (also when personal tokens are off)."""
+    if not given.startswith(PREFIX) or not enabled():
+        return None
+    try:
+        toks = await _load(rt)
+    except Exception:  # noqa: BLE001 - indexer down: personal tokens cannot be checked, operator tokens still work
+        log.warning("mcp: personal tokens cannot be read (indexer unreachable)")
+        return None
+    want, found = digest(given).encode(), None
+    for t in toks:
+        if hmac.compare_digest(want, str(t.get("sha256", "")).encode()):
+            found = t
+    if found is None or _expired(found, _now()):
+        return None
+    await _touch(rt, found)
+    return found
+
+
+async def _touch(rt: Any, t: dict) -> None:
+    """Record the last use, at most every LAST_USED_EVERY seconds per token (best effort)."""
+    tid = str(t.get("id"))
+    if time.monotonic() - _used.get(tid, 0.0) < LAST_USED_EVERY:
+        return
+    _used[tid] = time.monotonic()
+    try:
+        toks = await _load(rt, fresh=True)
+        for x in toks:
+            if x.get("id") == tid:
+                x["last_used_at"] = _iso(_now())
+        await _save(rt, toks)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def reset_cache() -> None:
+    _cache.update(at=0.0, tokens=None)
+    _used.clear()

@@ -35,6 +35,13 @@ golden report pass unchanged; no configuration change is required. Helm chart 0.
   stories (a stock rule's hourly noise on the anacron cron line; `sudo cat /etc/shadow` that no rule reports). The
   mock model drafts a Sigma-style rule for it and "Approve and deploy" goes through an in-memory Content Manager
   (draft → test → logtest → live); the live rule turns the event into a finding.
+- **Personal MCP tokens from the UI.** Every signed-in user creates their own token on the new **MCP access**
+  page and copies a ready configuration for Claude Code, Cursor / Windsurf, VS Code or Claude Desktop (the stdio
+  bridge downloads from the same page) — no server change, no restart. A viewer's token is read-only (the write
+  tools are not listed); an admin chooses read or write. Environments follow the user (`MCP_ENVS`,
+  `VIEWER_ENVS`); expiry 30 / 90 / 365 days or none; revoke on the same page; last use shown; MCP calls are
+  audited as `mcp:<owner>/<token>`. Only a SHA-256 is stored. `MCP_USER_TOKENS=false` turns it off;
+  `MCP_TOKEN` / `MCP_TOKENS` work as before.
 - **`WDT_PUBLIC_DEMO=full`:** a public demo where every visitor is an admin (`true` stays read-only); only with
   `WDT_DEMO=true`. `deploy/demo` uses it.
 - **Field policy for what the AI reads** (settings → personal data masking): per field allow, anonymize

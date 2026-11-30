@@ -95,8 +95,10 @@ from .web.reports_api import router as reports_router  # noqa: E402
 app.include_router(reports_router)
 
 from .mcp import router as mcp_router  # noqa: E402
+from .web.mcp_access import router as mcp_access_router  # noqa: E402
 
 app.include_router(mcp_router)
+app.include_router(mcp_access_router)
 
 
 @app.get("/healthz")

@@ -9,7 +9,9 @@ can investigate with live data. Every tool takes an `env` argument. The writes a
 which creates a *proposal* that has no effect until a human approves it in the UI, and `start_review` /
 `submit_review`, which run the daily AI round through the client when there is no API key (app/external.py).
 
-Off unless MCP_TOKEN is set; clients send `Authorization: Bearer <MCP_TOKEN>`.
+Clients send `Authorization: Bearer <token>`: an operator token (``MCP_TOKEN`` / ``MCP_TOKENS``, full access) or
+a personal token a user created on the "MCP access" page (app/mcp_tokens.py), limited to that user's
+environments and, unless an admin chose ``write``, to the read-only tools.
 """
 from __future__ import annotations
 
@@ -78,6 +80,13 @@ REVIEW_PROMPT = (
 
 
 MCP_CLIENT: contextvars.ContextVar[str] = contextvars.ContextVar("wdt_mcp_client", default="mcp-client")
+# what the caller's token may do: envs None = every MCP environment (operator tokens); write = the WRITES tools
+MCP_SCOPE: contextvars.ContextVar[dict | None] = contextvars.ContextVar("wdt_mcp_scope", default=None)
+FULL_SCOPE = {"envs": None, "write": True}
+
+
+def _scope() -> dict:
+    return MCP_SCOPE.get() or FULL_SCOPE
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$")
 
 
@@ -110,9 +119,22 @@ def tokens() -> dict[str, str]:
 
 
 def token() -> str:
-    """Non-empty when MCP is enabled (kept for callers that only need on/off)."""
+    """Non-empty when an operator token is configured (kept for callers that only need that)."""
     t = tokens()
     return next(iter(t.values()), "")
+
+
+def enabled() -> bool:
+    """The endpoint answers: an operator token is configured or users may create personal tokens."""
+    from .mcp_tokens import enabled as user_tokens
+    return bool(token()) or user_tokens()
+
+
+def _allowed(rt) -> list[str]:
+    """Environments this request may use: MCP_ENVS, narrowed to the personal token's environments."""
+    envs = set(authz.mcp_envs(rt.envs))
+    mine = _scope().get("envs")
+    return sorted(envs if mine is None else envs & set(mine))
 
 
 def _client(request: Request) -> str | None:
@@ -131,8 +153,25 @@ def _authorized(request: Request) -> bool:
     return _client(request) is not None
 
 
+async def _identify(request: Request, rt) -> tuple[str, dict] | None:
+    """``(client label, scope)`` for the request's bearer token, else None."""
+    name = _client(request)
+    if name is not None:
+        return ("mcp-client" if name == "default" else f"mcp:{name}"), {"envs": None, "write": True}
+    h = request.headers.get("authorization", "")
+    if not h.lower().startswith("bearer "):
+        return None
+    from .mcp_tokens import lookup
+    rec = await lookup(rt, h[7:].strip())
+    if rec is None:
+        return None
+    return (f"mcp:{rec['owner']}/{rec['name']}"[:120],
+            {"envs": list(rec.get("envs") or []), "write": rec.get("scope") == "write", "token": rec["id"]})
+
+
 def _tool_list(rt) -> list[dict]:
-    envs = sorted(authz.mcp_envs(rt.envs))
+    envs = _allowed(rt)
+    write = _scope().get("write", True)
     variants: dict[str, list[dict]] = {}
     for eid in envs:
         er = rt.envs[eid]
@@ -145,6 +184,8 @@ def _tool_list(rt) -> list[dict]:
     names = {n: v[0] if len(v) == 1 else mixed_spec(v[0], v[1]) for n, v in variants.items() if v}
     out = []
     for spec in [*EXTRA.values(), *names.values()]:
+        if spec["name"] in WRITES and not write:
+            continue                       # a read-only token does not see the writes
         schema = json.loads(json.dumps(spec["parameters"]))
         if spec["name"] not in ("list_environments", "help"):
             schema.setdefault("properties", {})["env"] = {"type": "string", "enum": envs,
@@ -159,7 +200,7 @@ def _tool_list(rt) -> list[dict]:
 
 
 async def _call(rt, name: str, args: dict) -> str:
-    allowed = sorted(authz.mcp_envs(rt.envs))
+    allowed = _allowed(rt)
     if name == "help":
         from .mcp_guide import guide, markdown
         lang = rt.lang(rt.envs[allowed[0]].env) if allowed else "en"
@@ -246,6 +287,9 @@ async def _handle(rt, msg: dict) -> dict | None:
         return _ok(mid, {"tools": _tool_list(rt)})
     if method == "tools/call":
         name = p.get("name", "")
+        if name in WRITES and not _scope().get("write", True):
+            return _ok(mid, {"content": [{"type": "text", "text": json.dumps(
+                {"error": "this token is read-only; ask an admin for a token with write access"})}], "isError": True})
         if name in WRITES and not auditlog.available():     # the writes: no trace, no write
             return _ok(mid, {"content": [{"type": "text", "text": json.dumps(
                 {"error": "audit trail is not writable; proposals are refused"})}], "isError": True})
@@ -266,6 +310,10 @@ async def _handle(rt, msg: dict) -> dict | None:
         log.info("mcp %s %s %s", MCP_CLIENT.get(), name, "error" if err else "ok")
         return _ok(mid, {"content": [{"type": "text", "text": text}], "isError": err})
     if method == "prompts/list":
+        if not _scope().get("write", True):     # the daily review writes (start_review / submit_review)
+            return _ok(mid, {"prompts": [{"name": "help", "title": "Occultera: what can I do here?",
+                                          "description": "A short guide to this server's tools, with examples",
+                                          "arguments": []}]})
         return _ok(mid, {"prompts": [{"name": "daily_review", "title": "Occultera daily review",
                                       "description": "Run the daily AI round through this client (no API key needed)",
                                       "arguments": [{"name": "env", "description": "environment id", "required": False}]},
@@ -300,28 +348,30 @@ MCP_AUTH_FAILS = Throttle(limit=10, window=300)
 
 @router.post("/mcp")
 async def mcp_post(request: Request):
-    if not token():
-        return JSONResponse({"error": "MCP is disabled (set MCP_TOKEN)"}, status_code=404)
+    if not enabled():
+        return JSONResponse({"error": "MCP is disabled (set MCP_TOKEN, or allow personal tokens)"}, status_code=404)
     ip = client_ip(request)
     proxy_hint(request)           # logs once when the proxy is not in TRUSTED_PROXIES
     if MCP_AUTH_FAILS.blocked(ip):
         return JSONResponse({"error": "too many failed attempts"}, status_code=429, headers={"Retry-After": "300"})
-    client = _client(request)
-    if client is None:
+    rt = request.app.state.rt
+    who = await _identify(request, rt)
+    if who is None:
         MCP_AUTH_FAILS.add(ip)
         return JSONResponse({"error": "unauthorized"}, status_code=401,
                             headers={"WWW-Authenticate": 'Bearer realm="occultera"'})
-    key = ip if client == "default" else f"client:{client}"     # named clients get their own limit
+    client, scope = who
+    key = ip if client == "mcp-client" else f"client:{client}"     # named clients get their own limit
     if MCP_REQUESTS.blocked(key):
         return JSONResponse({"error": "rate limit exceeded; retry in a minute"}, status_code=429,
                             headers={"Retry-After": "60"})
     MCP_REQUESTS.add(key)
-    MCP_CLIENT.set("mcp-client" if client == "default" else f"mcp:{client}")
+    MCP_CLIENT.set(client)
+    MCP_SCOPE.set(scope)
     try:
         body = await request.json()
     except ValueError:
         return JSONResponse(_err(None, -32700, "parse error"), status_code=400)
-    rt = request.app.state.rt
     if isinstance(body, list):
         res = [r for r in [await _handle(rt, m) for m in body] if r]
         return JSONResponse(res) if res else Response(status_code=202)

@@ -158,6 +158,31 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // MCP access: personal tokens (app/web/mcp_access.py)
+  const mf = document.querySelector("[data-mcp-new]");
+  if (mf) mf.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const f = new FormData(mf);
+    try {
+      const r = await api("/api/mcp/tokens", "POST",
+        { name: f.get("name"), scope: f.get("scope"), days: parseInt(f.get("days"), 10) });
+      const box = document.querySelector("[data-mcp-result]");
+      box.querySelector('[data-snip="token"]').textContent = r.token;
+      Object.entries(r.snippets || {}).forEach(([k, v]) => {
+        const el = box.querySelector(`[data-snip="${k}"]`);
+        if (el) el.textContent = v;
+      });
+      box.hidden = false;
+      mf.reset();
+      box.scrollIntoView({ behavior: "smooth" });
+    } catch (e) { alertInline(mf, e.message); }
+  });
+  document.querySelectorAll("[data-mcp-revoke]").forEach(b => b.addEventListener("click", async () => {
+    if (!confirm(b.dataset.confirm || tr("sure"))) return;
+    try { await api(`/api/mcp/tokens/${b.dataset.mcpRevoke}/revoke`, "POST"); location.reload(); }
+    catch (e) { alertInline(b.parentElement, e.message); }
+  }));
+
   // copy code
   document.querySelectorAll("[data-copy-prev]").forEach(b => b.addEventListener("click", () => {
     copyText(b.previousElementSibling.textContent, b);

@@ -212,10 +212,10 @@ def wiki_url(lang: str, page: str = "Home") -> str:
 async def about_page(request: Request):
     """Version, documentation links and what is switched on in each environment (no secrets)."""
     from .. import authz
-    from ..mcp import token as mcp_token
+    from ..mcp import enabled as mcp_enabled
     rt = _rt(request)
     lang = ui_lang(request)
-    mcp_on = bool(mcp_token())
+    mcp_on = mcp_enabled()
     mcp_ids = authz.mcp_envs(list(rt.envs))
     rows = []
     for er in _visible(request):

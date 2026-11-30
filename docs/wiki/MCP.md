@@ -26,6 +26,29 @@ The endpoint is **off by default**. Without `MCP_TOKEN` it answers `404`.
 
 ## Enable it
 
+### The easy way: a personal token from the UI (0.19)
+
+Every signed-in user opens **MCP access** in the sidebar, names a token, picks how long it is valid (30 / 90 /
+365 days or no expiry) and presses **Create token**. The page shows the token **once**, with ready configuration
+for Claude Code (`claude mcp add …`), Cursor / Windsurf (JSON), VS Code (`.vscode/mcp.json`), Claude Desktop
+(the bridge script can be downloaded from the same page) and a `curl` test. Nothing changes on the server and no
+restart is needed.
+
+- **Access follows the role.** A viewer's token is read-only: the write tools (`start_review`,
+  `submit_review`, `propose_knowledge`) are not even listed. An admin chooses read-only or read and write.
+- **Environments follow the user:** `MCP_ENVS`, and `VIEWER_ENVS` for a viewer.
+- **Revoke** from the same page: users their own tokens, admins anyone's. A revoked token stops at once (other
+  replicas within 30 seconds). The page shows when each token was last used; MCP calls appear in the audit trail
+  as `mcp:<owner>/<token name>`.
+- Only a SHA-256 of each token is stored (settings index of the first environment); at most 10 active tokens per
+  user.
+- `MCP_USER_TOKENS=false` turns personal tokens off; the public demo never offers them. Without personal tokens
+  and without `MCP_TOKEN`, `/mcp` answers 404 as before.
+
+### Operator token (server configuration)
+
+For automation, or when personal tokens are off:
+
 1. Generate a long random token:
 
    ```sh

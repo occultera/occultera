@@ -81,6 +81,9 @@ etkisizdir. Eski sürüm yeni veriyle düzgün çalışmazsa yükseltmeden önce
   yeniden doğrulanır. 5.x'te kural dağıtımı Content Manager rolü olan bir **indexer** kullanıcısı ister
   ([kural dağıtımı](https://github.com/occultera/occultera/blob/main/docs/rule-deployment.md)).
 - **Alan politikası** (ayarlar → kişisel veri maskeleme) yeni ve varsayılan olarak **kapalı**.
+- **Kişisel MCP token'ları varsayılan olarak açık:** `MCP_TOKEN` yokken `/mcp` artık `404` yerine `401` döner ve
+  giriş yapan her kullanıcı **MCP erişimi** sayfasından token oluşturabilir. MCP'yi eskisi gibi kapalı tutmak için
+  `MCP_USER_TOKENS=false` yapın. Arayüzü bir SSO proxy koruyorsa `POST /mcp`'yi ondan geçirin (bkz. [MCP](MCP-TR)).
 - **Demo:** `WDT_DEMO=true` artık iki kaynakla açılır (Wazuh 4.x ve 5.0); `WDT_PUBLIC_DEMO=full` herkese açık
   demonun her ziyaretçisini admin yapar (`true` salt okunur kalır).
 

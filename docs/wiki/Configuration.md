@@ -71,7 +71,8 @@ otherwise                → single-environment mode from WAZUH_* variables
 | `MCP_RATE_PER_MINUTE` | `120` | MCP requests per minute and client address (`0` = unlimited). |
 | `BACKUP_S3_*`, `BACKUP_PASSPHRASE` | *(empty)* | S3 target and the passphrase for automatic backups — see [Backup](Backup). |
 | `METRICS_TOKEN` | *(empty)* | Bearer token for `/metrics`; when empty an admin session is required. |
-| `MCP_TOKEN` | *(empty)* | Enables `POST /mcp`; without it the endpoint answers `404`. See [MCP](MCP). |
+| `MCP_TOKEN` | *(empty)* | Operator token for `POST /mcp` (full access). See [MCP](MCP). |
+| `MCP_USER_TOKENS` | `true` | Signed-in users create their own MCP tokens on **MCP access**. `false`: off; with no `MCP_TOKEN` either, `/mcp` answers `404`. |
 | `MCP_TOKENS` / `MCP_TOKENS_FILE` | *(empty)* | Named MCP clients, `name=token` pairs (comma or new line); each is audited and rate-limited by name and revoked by removing its line. *(unreleased)* |
 
 ### Model (LLM)

@@ -20,6 +20,7 @@ RUN pip install --require-hashes --no-deps -r requirements.lock && \
 
 COPY LICENSE NOTICE ./
 COPY app ./app
+COPY tools/mcp_bridge.py ./tools/
 COPY config/demo.yaml config/environments.example.yaml ./config/
 COPY config/context/demo.md config/context/demo5.md config/context/example.md ./config/context/
 COPY config/seed/example.yaml config/seed/demo5.yaml ./config/seed/

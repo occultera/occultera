@@ -71,7 +71,8 @@ aksi halde                    → WAZUH_* değişkenleriyle tek ortam modu
 | `MCP_RATE_PER_MINUTE` | `120` | İstemci adresi başına dakikalık MCP isteği (`0` = sınırsız). |
 | `BACKUP_S3_*`, `BACKUP_PASSPHRASE` | *(boş)* | S3 hedefi ve otomatik yedek parolası — bkz. [Yedekleme](Backup-TR). |
 | `METRICS_TOKEN` | *(boş)* | `/metrics` için Bearer token; boşsa admin oturumu gerekir. |
-| `MCP_TOKEN` | *(boş)* | `POST /mcp`'yi açar; yoksa uç nokta `404` döner. [MCP](MCP-TR). |
+| `MCP_TOKEN` | *(boş)* | `POST /mcp` için yönetici token'ı (tam erişim). [MCP](MCP-TR). |
+| `MCP_USER_TOKENS` | `true` | Giriş yapan kullanıcılar **MCP erişimi** sayfasında kendi MCP token'larını oluşturur. `false`: kapalı; `MCP_TOKEN` da yoksa `/mcp` `404` döner. |
 | `MCP_TOKENS` / `MCP_TOKENS_FILE` | *(boş)* | İsimli MCP istemcileri, `ad=token` çiftleri (virgül ya da yeni satır); her biri adıyla kaydedilir, ada göre sınırlanır ve satırı silinerek iptal edilir. *(yayımlanmadı)* |
 
 ### Model (LLM)

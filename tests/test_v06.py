@@ -164,8 +164,11 @@ def test_mcp_endpoint(monkeypatch):
                       WDT_CONFIG=os.path.join(ROOT, "config/demo.yaml"))
     from app.main import app
     monkeypatch.delenv("MCP_TOKEN", raising=False)
+    monkeypatch.setenv("MCP_USER_TOKENS", "false")
     with TestClient(app) as c:
-        assert c.post("/mcp", json={}).status_code == 404            # off without a token
+        assert c.post("/mcp", json={}).status_code == 404            # off: no operator token, no personal tokens
+        monkeypatch.delenv("MCP_USER_TOKENS")
+        assert c.post("/mcp", json={}).status_code == 401            # personal tokens on (default): a token is needed
         monkeypatch.setenv("MCP_TOKEN", "s3cret-token")
         assert c.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "ping"}).status_code == 401
         h = {"Authorization": "Bearer s3cret-token"}

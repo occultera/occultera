@@ -42,6 +42,7 @@
   <p>{{ _('ab.mcp_desc') }}</p>
   {% if mcp_on %}
   <p><span class="pill green">{{ _('ab.on') }}</span> {{ _('ab.mcp_on') }} <code>{{ mcp_url }}</code></p>
+  {% if not public_demo %}<p><a class="btn primary" href="/mcp-access">{{ _('mca.title') }} →</a> <span class="small muted">{{ _('mca.intro') }}</span></p>{% endif %}
   <p class="small muted">{{ _('ab.mcp_cfg') }}</p>
   <pre class="code">{
   "mcpServers": {
