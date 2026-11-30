@@ -2,6 +2,8 @@
 
 [English](Home) · [Türkçe](Home-TR) · [Español](Home-ES) · [Français](Home-FR) · **Deutsch**
 
+> **Live-Demo:** <https://demo.occultera.dev/e/demo> — Occultera im Browser mit synthetischen Daten ausprobieren, ohne Installation und ohne Wazuh.
+
 **Open-Source-MCP-Server und KI-Alarmtriage für Wazuh 4.x** (Unterstützung für Wazuh 5.x in Entwicklung), mit
 personenbezogenen Daten, die vor der KI maskiert werden (DSGVO). Ein Bereitschaftsbegleiter: Er beobachtet Ihre
 Alarme rund um die Uhr und meldet sich binnen Minuten, wenn etwas dringend ist — ohne eine KI zu fragen. Ein- oder

@@ -1,7 +1,5 @@
 # Roadmap
 
-> Also on the website: https://occultera.dev/roadmap/ (5 languages) and in the wiki. Source of truth: `src/roadmap_data.py` in the occultera.dev repository.
-
 What Occultera does today, what is being built and what comes next. Wazuh 4.x stays fully supported; Wazuh 5.x is in test mode (preview) since 0.19 and gets full support with 1.0, after Wazuh 5.0 is generally available.
 
 Current release: **0.19.0** · Updated 2026-11-30
@@ -23,30 +21,17 @@ Current release: **0.19.0** · Updated 2026-11-30
 | **Indexer health with advice** | Heap, circuit breaker (“Data too large”), shards per GB of heap, unassigned shards — with what to do. |
 | **Wazuh version detection** | The connection test shows the Wazuh version; a 5.x server is recognised and explained. |
 | **Error reports and anonymous usage data** | On by default, switch off in Settings; structured data only, never alert or log content; open-source collector. |
+| **Public demo with a 4.x and a 5.x source** | demo.occultera.dev: the same synthetic story as Wazuh 4.x and as Wazuh 5.0 (preview), side by side — no install, nothing stored. |
+| **Wazuh 5.x in test mode (preview, 0.19)** | 4.x and 5.x environments side by side; findings, events and states read through the 5.x adapter; Sigma drafts deployed through the Content Manager with rollback. Tested on 5.0.0-rc2. |
+| **Personal MCP tokens** | Each user creates a token in the UI and copies a ready config for Claude Code, Cursor, VS Code or Claude Desktop; read-only for viewers, revocable, audited. |
 | **Rule migration tool (preview): custom 4.x XML → Sigma** | Converts simple rules, lists what needs a person, maps fields, checks matches on sample events. Usable on its own. |
 | **ISO 27001 Annex A mapping in the audit report** | Each section of the monthly report linked to the controls it evidences. |
-
-## ⬜ Next (0.19)
-
-| Item | What it gives you |
-|---|---|
-| **Public demos for Wazuh 4.x and 5.x** | demo.occultera.dev on 4.x data and demo5.occultera.dev as a 5.x preview. |
 
 ## ⬜ Towards 1.0
 
 | Item | What it gives you |
 |---|---|
-| **Wazuh 5.x full support — Occultera 1.0** | The 0.19 test mode (findings, events and states through the version adapter, severity mapping, Sigma drafts and deployment on 5.x) re-checked against Wazuh 5.0 GA. |
+| **Wazuh 5.x full support — Occultera 1.0** | The 0.19 test mode re-checked against Wazuh 5.0 GA: field names, severities and Content Manager behaviour. |
 | **Decoder drafts; PagerDuty and Opsgenie** | New log sources next to rule drafts; on-call escalation of real incidents. |
 
 Missing something? Open an issue or write to hello@occultera.dev · https://github.com/occultera/occultera/issues · https://occultera.dev/roadmap/
-
-## Earlier releases
-
-- v0.10.0 — the watch (rule-based alerts without the AI), AI-round verdicts, settings page, masking profile,
-  encrypted backup/restore with S3, storage safety checks, per-environment pseudonyms, proxy verification.
-- v0.5.0 — mail saturation, coverage, vuln SLA, live verification, promotion package, monthly audit report.
-- v0.6.0 — MCP server, Prometheus/Loki/Kubernetes tools, anomalies, incident drafts, evaluation.
-- v0.6.1 — CodeQL fixes, defusedxml, bounded regexes, safe language cookie.
-- v0.6.3 — Slack/Discord/webhook/ntfy notifications, Spanish & German UI, Helm chart + chart publishing, Jira,
-  PDF export, read-only viewer role, dependency audit + SBOM.

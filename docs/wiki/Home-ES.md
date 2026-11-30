@@ -2,6 +2,8 @@
 
 [English](Home) · [Türkçe](Home-TR) · **Español** · [Français](Home-FR) · [Deutsch](Home-DE)
 
+> **Demo en vivo:** <https://demo.occultera.dev/e/demo> — pruebe Occultera en el navegador con datos sintéticos, sin instalar nada y sin Wazuh.
+
 La interfaz de la aplicación también está disponible en alemán; el wiki no está traducido completamente al alemán.
 
 **Servidor MCP y triaje de alertas con IA para Wazuh 4.x, de código abierto** (soporte de Wazuh 5.x en desarrollo), con los datos personales enmascarados antes de la IA (RGPD). Un compañero de guardia: Vigila sus alertas día y noche y le avisa en minutos cuando ocurre algo

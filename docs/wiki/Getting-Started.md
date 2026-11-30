@@ -18,6 +18,8 @@ like before your own Wazuh, certificates and accounts are involved.
 
 ## Step 1 — Start the demo
 
+Just want a look first? The [live demo](https://demo.occultera.dev/e/demo) runs in the browser with the same synthetic data — nothing to install.
+
 ```sh
 git clone https://github.com/occultera/occultera.git
 cd occultera

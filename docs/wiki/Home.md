@@ -2,6 +2,8 @@
 
 **English** · [Türkçe](Home-TR) · [Español](Home-ES) · [Français](Home-FR) · [Deutsch](Home-DE)
 
+> **Live demo:** <https://demo.occultera.dev/e/demo> — try Occultera in the browser with synthetic data, no install and no Wazuh needed.
+
 The application interface also supports German; the wiki is not fully translated into German.
 
 **Open-source MCP server and AI alert triage for Wazuh 4.x** (Wazuh 5.x support in development), with personal data masked before the AI (GDPR / KVKK). An on-call companion: It watches your alerts around the clock and tells you within minutes when
