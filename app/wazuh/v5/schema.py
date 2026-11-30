@@ -54,6 +54,9 @@ def bands_from(cfg: dict | None) -> Bands:
         nxt = hi + 1
     if nxt != 17:
         raise ValueError("severity_bands must end at level 16")
+    if out[-1][0] > MAX_LEVEL:
+        raise ValueError(f"severity_bands.critical must start at level {MAX_LEVEL} or lower: a finding counts as the "
+                         f"top of its band, at most {MAX_LEVEL}, so high and critical would count as the same level")
     return tuple(out)
 
 

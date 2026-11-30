@@ -21,6 +21,7 @@ async def _main(args) -> int:
     rt = Runtime(load_settings(cfg), demo=demo_enabled())
     failed = 0
     try:
+        await rt.resolve_wazuh_versions()      # wazuh_version: auto (as the web app does at start-up)
         ids = args.env or list(rt.envs)
         for env_id in ids:
             print(f"\n== {env_id} ({rt.get(env_id).env.name})")

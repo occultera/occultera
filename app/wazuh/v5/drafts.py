@@ -20,11 +20,17 @@ MAX_QUERY = 500
 LOOKBACK_DAYS = 30
 
 
-async def find_event(ix: Any, query: str, days: int = LOOKBACK_DAYS) -> dict | None:
-    """The newest event of the last ``days`` days matching a Lucene ``query`` over Wazuh 5.x field names."""
+async def find_event(ix: Any, query: str, days: int = LOOKBACK_DAYS,
+                     extra_fields: list[str] | None = None) -> dict | None:
+    """The newest event of the last ``days`` days matching a Lucene ``query`` over Wazuh 5.x field names.
+
+    The query comes from the model, so it passes the same guard as every tool query (``query_guard``): fields
+    on the allow-list only, no ``_exists_`` probing of other fields, bounded regular expressions and wildcards."""
+    from ...query_guard import query_string
     q = str(query or "").strip()
     if not q or len(q) > MAX_QUERY:
         raise ValueError(f"a test query is required (at most {MAX_QUERY} characters)")
+    q = query_string(q, extra_fields) or q
     since = (datetime.now(UTC) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
     r = await ix.search(EVENTS, {
         "size": 1, "sort": [{"@timestamp": "desc"}],
@@ -36,7 +42,7 @@ async def find_event(ix: Any, query: str, days: int = LOOKBACK_DAYS) -> dict | N
     return hits[0]["_source"] if hits else None
 
 
-async def proposal(ix: Any, a: dict) -> tuple[dict, dict | None]:
+async def proposal(ix: Any, a: dict, extra_fields: list[str] | None = None) -> tuple[dict, dict | None]:
     """``(extra, error)``: the fields to store with the draft, or an error answer for the model."""
     text = str(a.get("rule") or "")
     an = analyse(text)
@@ -50,7 +56,7 @@ async def proposal(ix: Any, a: dict) -> tuple[dict, dict | None]:
             continue
         expect = "no_match" if t.get("expect") == "no_match" else "match"
         try:
-            ev = await find_event(ix, t.get("query") or "")
+            ev = await find_event(ix, t.get("query") or "", extra_fields=extra_fields)
         except ValueError as e:
             return {}, {"error": f"test refused: {e}"}
         if ev is None:

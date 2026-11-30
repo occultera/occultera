@@ -95,6 +95,11 @@ class RuleDeploy5Mixin:
                          "by": actor, "file": "Content Manager · " + integration_title(kid), "ids": [], "risky": False}
             if previous and previous.get("rule_id"):
                 rec["rule_id"] = previous["rule_id"]
+            if previous and previous.get("resource"):
+                # what is live now: a failed update rolls back to it, so the record keeps it — otherwise the next
+                # failed update would find a rule id without a resource and roll back by removing the live rule
+                rec["resource"], rec["sa_id"] = previous["resource"], previous.get("sa_id")
+                rec["ids"] = list(previous.get("ids") or [])
             await self._save_deploy(rt, kid, rec, previous=True)  # type: ignore[attr-defined]
             cm = self._content_manager(rt, kid)
             try:

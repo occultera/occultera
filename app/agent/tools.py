@@ -364,7 +364,8 @@ class ToolBox(SourceTools):
         extra = {}
         if kind == "rule_draft" and schema_for(self.env).version == 5:   # Sigma-style YAML + real test events
             from ..wazuh.v5.drafts import proposal
-            extra, err = await proposal(self.ix, a)
+            bind(self.env)              # the test queries are guarded with this environment's (5.x) field names
+            extra, err = await proposal(self.ix, a, getattr(self.limits, "extra_fields", None))
             if err:
                 return err
         elif kind == "rule_draft":

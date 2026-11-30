@@ -37,6 +37,7 @@ async def build_runtime() -> Runtime:
     auditlog.configure()
     rt = Runtime(settings, demo=demo)
     await rt.load_all_settings()
+    await rt.resolve_wazuh_versions()      # wazuh_version: auto → 4.x or 5.x per environment, as in the web app
     if demo:
         from . import demo_seed
         if demo_seed.enabled():

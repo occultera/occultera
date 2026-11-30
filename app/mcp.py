@@ -30,6 +30,7 @@ from .agent.specs import mixed_spec
 from .agent.tools import SPECS, ToolBox  # noqa: F401 - SPECS re-exported
 from .errors import public_error
 from .observability import REQUEST_ID
+from .privacy_fields import apply as apply_fields
 from .wazuh.schema import schema_for
 from .web.common import Throttle, client_ip, proxy_hint
 
@@ -227,7 +228,7 @@ async def _call(rt, name: str, args: dict) -> str:
                         "first_seen": g.get("first_seen"), "last_seen": g.get("run_started"),
                         **{k: f.get(k) for k in ("title", "label", "severity", "detail", "evidence", "rule_ids",
                                                  "agents", "recommendation", "manual_checks")}})
-        return _red(er, json.dumps(out, ensure_ascii=False, default=str))
+        return _red(er, json.dumps(apply_fields(env_id, out), ensure_ascii=False, default=str))
     if name == "start_review":
         r = await rt.external_start(env_id, "mcp", actor=MCP_CLIENT.get(), hours=args.get("hours"))
         return json.dumps({"run_id": r["run_id"], "expires": r["expires"], "brief": r["brief"]}, ensure_ascii=False)
@@ -240,7 +241,7 @@ async def _call(rt, name: str, args: dict) -> str:
                                     "ai_error": run.get("ai_error")}, ensure_ascii=False))
     if name == "audit_report":
         d = await rt.audit(env_id, args.get("month"))
-        return _red(er, json.dumps(d, ensure_ascii=False, default=str)[:60000])
+        return _red(er, json.dumps(apply_fields(env_id, d), ensure_ascii=False, default=str)[:60000])
     tb = ToolBox(er.env, er.ix, er.api, er.repo, mode="mcp", sources=er.sources)
     if name in EXCLUDE or name not in tb._handlers:
         return json.dumps({"error": f"tool {name} is not available for {env_id}"})

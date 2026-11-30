@@ -13,10 +13,13 @@
   personal tokens off; the public demo never offers them.
 
 Several replicas share the document; each re-reads it at most every ``CACHE_SECONDS`` (a revoke reaches every
-replica within that time) and on every change it makes itself.
+replica within that time) and on every change it makes itself. Only ``create`` and ``revoke`` write the token
+list, under a lock and right after a fresh read; the last use goes to a separate document, so recording a use can
+never write back a list that a revoke has just changed.
 """
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import hmac
 import logging
@@ -30,6 +33,7 @@ from typing import Any
 log = logging.getLogger("wdt")
 
 DOC = "_mcp_tokens"
+USED_DOC = "_mcp_tokens_used"           # {token id: last use}; never written together with the token list
 PREFIX = "occ_"
 EXPIRY_DAYS = (30, 90, 365, 0)          # 0 = never
 MAX_PER_OWNER = 10
@@ -40,6 +44,8 @@ _NAME = re.compile(r"^[\w .@-]{1,40}$")
 
 _cache: dict[str, Any] = {"at": 0.0, "tokens": None}
 _used: dict[str, float] = {}
+_lock = asyncio.Lock()                  # create / revoke in this process
+_used_lock = asyncio.Lock()
 
 
 def enabled(env=os.environ) -> bool:
@@ -100,9 +106,19 @@ def owner_key(actor: str, role: str | None) -> str:
     return f"{actor} · {role or '?'}"
 
 
+async def _last_used(rt: Any) -> dict[str, str]:
+    try:
+        d = await _store(rt).get("settings", USED_DOC)
+    except Exception:  # noqa: BLE001
+        return {}
+    return dict((d or {}).get("used") or {})
+
+
 async def list_for(rt: Any, owner: str, admin: bool) -> list[dict]:
     toks = await _load(rt, fresh=True)
-    return [public(t) for t in toks if admin or t.get("owner") == owner]
+    used = await _last_used(rt)
+    return [public({**t, "last_used_at": used.get(str(t.get("id"))) or t.get("last_used_at")})
+            for t in toks if admin or t.get("owner") == owner]
 
 
 async def create(rt: Any, *, name: str, owner: str, role: str, scope: str, days: int,
@@ -119,6 +135,12 @@ async def create(rt: Any, *, name: str, owner: str, role: str, scope: str, days:
         raise PermissionError("only an admin can create a token that writes")
     if not envs:
         raise PermissionError("no environment is open to MCP for this user (MCP_ENVS / VIEWER_ENVS)")
+    async with _lock:
+        return await _create_locked(rt, name, owner, role, scope, days, envs)
+
+
+async def _create_locked(rt: Any, name: str, owner: str, role: str, scope: str, days: int,
+                         envs: list[str]) -> tuple[str, dict]:
     toks = await _load(rt, fresh=True)
     now = _now()
     toks = [t for t in toks if not _expired(t, now - timedelta(days=30))]     # forget long-expired ones
@@ -135,13 +157,14 @@ async def create(rt: Any, *, name: str, owner: str, role: str, scope: str, days:
 
 
 async def revoke(rt: Any, tid: str, owner: str, admin: bool) -> dict:
-    toks = await _load(rt, fresh=True)
-    hit = next((t for t in toks if t.get("id") == tid), None)
-    if hit is None:
-        raise KeyError(tid)
-    if not admin and hit.get("owner") != owner:
-        raise PermissionError("not your token")
-    await _save(rt, [t for t in toks if t.get("id") != tid])
+    async with _lock:
+        toks = await _load(rt, fresh=True)
+        hit = next((t for t in toks if t.get("id") == tid), None)
+        if hit is None:
+            raise KeyError(tid)
+        if not admin and hit.get("owner") != owner:
+            raise PermissionError("not your token")
+        await _save(rt, [t for t in toks if t.get("id") != tid])
     return public(hit)
 
 
@@ -165,17 +188,20 @@ async def lookup(rt: Any, given: str) -> dict | None:
 
 
 async def _touch(rt: Any, t: dict) -> None:
-    """Record the last use, at most every LAST_USED_EVERY seconds per token (best effort)."""
+    """Record the last use in its own document, at most every LAST_USED_EVERY seconds per token (best effort;
+    a lost update only loses a timestamp, never a token or a revoke)."""
     tid = str(t.get("id"))
     if time.monotonic() - _used.get(tid, 0.0) < LAST_USED_EVERY:
         return
     _used[tid] = time.monotonic()
     try:
-        toks = await _load(rt, fresh=True)
-        for x in toks:
-            if x.get("id") == tid:
-                x["last_used_at"] = _iso(_now())
-        await _save(rt, toks)
+        async with _used_lock:
+            used = await _last_used(rt)
+            live = {str(x.get("id")) for x in await _load(rt)}
+            used = {k: v for k, v in used.items() if k in live}
+            used[tid] = _iso(_now()) or ""
+            await _store(rt).put("settings", USED_DOC, {"id": USED_DOC, "env": "__meta__", "kind": "mcp_tokens_used",
+                                                        "status": "closed", "title": "mcp token use", "used": used})
     except Exception:  # noqa: BLE001
         pass
 

@@ -82,6 +82,13 @@ def _mitre(tags: list[str]) -> dict:
     return out
 
 
+def _strings(v: Any) -> list[str]:
+    """A YAML list of strings — or a single string, which is one entry (not one entry per character)."""
+    if v is None or v == "":
+        return []
+    return [str(x) for x in v] if isinstance(v, list) else [str(v)]
+
+
 def analyse(text: str, author: str = "Occultera") -> dict:
     """``{"ok", "errors", "warnings", "title", "level", "fields", "resource"}``; ``resource`` is what the
     Content Manager takes (``None`` when there are errors)."""
@@ -162,7 +169,7 @@ def analyse(text: str, author: str = "Occultera") -> dict:
         "level": level,
         "status": status,
         "enabled": True,
-        "falsepositives": [str(x) for x in (doc.get("falsepositives") or [])],
+        "falsepositives": _strings(doc.get("falsepositives")),
         "tags": tags,
     }
     mitre = doc.get("mitre") if isinstance(doc.get("mitre"), dict) else _mitre(tags)

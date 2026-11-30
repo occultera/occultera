@@ -145,9 +145,36 @@ _TERM_WITH_FIELD = re.compile(r'[A-Za-z_@][\w.@*\\-]*\s*:\s*(?:"(?:\\.|[^"\\])*"
 _OPERATORS = re.compile(r"\b(?:AND|OR|NOT|TO)\b|&&|\|\||[()!+\-]")
 
 
+_FIELD_GROUP = re.compile(r'[A-Za-z_@][\w.@*\\-]*\s*:\s*\(')
+
+
+def _drop_field_groups(q: str) -> str:
+    """Remove ``field:( … )`` groups with their nested parentheses (a regex alone stops at the first ``)``)."""
+    out, pos = [], 0
+    for m in _FIELD_GROUP.finditer(q):
+        if m.start() < pos:
+            continue
+        depth, i = 1, m.end()
+        while i < len(q) and depth:
+            if q[i] == '"':                                  # quoted values may contain parentheses
+                j = q.find('"', i + 1)
+                while j > 0 and q[j - 1] == "\\":
+                    j = q.find('"', j + 1)
+                i = j if j > 0 else len(q) - 1
+            elif q[i] == "(":
+                depth += 1
+            elif q[i] == ")":
+                depth -= 1
+            i += 1
+        out.append(q[pos:m.start()] + " ")
+        pos = i
+    out.append(q[pos:])
+    return "".join(out)
+
+
 def bare_terms(q: str) -> bool:
     """Whether a Lucene query has words that name no field (searched in the index's default fields)."""
-    return bool(_OPERATORS.sub(" ", _TERM_WITH_FIELD.sub(" ", q)).strip())
+    return bool(_OPERATORS.sub(" ", _TERM_WITH_FIELD.sub(" ", _drop_field_groups(q))).strip())
 
 
 def size(value, cap: int, what: str = "size") -> int:

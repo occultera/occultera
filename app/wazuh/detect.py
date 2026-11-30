@@ -36,7 +36,9 @@ async def detect(api: Any, ix: Any, alerts_index: str) -> Detection:
                 return Detection(major_of(v), v.lstrip("v"), "api")
         except Exception:  # noqa: BLE001 - fall back to the indices
             pass
-    for pattern, major in ((alerts_index, 4), (V5_FINDINGS, 5)):
+    # 5.x first: a server upgraded from 4.x may still keep its old wazuh-alerts-4.x-* indices, while a 4.x server
+    # never has wazuh-findings-v5-*
+    for pattern, major in ((V5_FINDINGS, 5), (alerts_index, 4)):
         if major == 4 and pattern.startswith(V5_FINDINGS.rstrip("*")):
             continue  # a 5.x environment's alerts pattern is not evidence of 4.x
         try:
