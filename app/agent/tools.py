@@ -26,19 +26,21 @@ from defusedxml.common import DefusedXmlException
 from ..collector import _b, _parse, iso
 from ..config import Environment
 from ..errors import public_error
+from ..privacy_fields import apply as apply_fields
 from ..query_guard import QueryError, check_interval, field, histogram_buckets, size, time_range
 from ..rules import ip_element_issues
 from ..sources import SourcePolicyError
 from ..store import KNOWLEDGE_KINDS, Repo
 from ..wazuh.api import WazuhAPI
 from ..wazuh.indexer import Indexer
-from ..wazuh.schema import S, bind
+from ..wazuh.schema import S, bind, schema_for, to_logical
 from .events import _compact_event, _filters, event_fields  # noqa: F401
 from .sourcetools import SourceTools
 from .specs import (  # noqa: F401 - re-exported for app.mcp, app.reporting, app.web.ui
     FILTER_PROPS,
     FINDING,
     LABELS,
+    PROPOSE_V5,
     SEVERITIES,
     SPECS,
     TIME_PROPS,
@@ -76,9 +78,14 @@ class ToolBox(SourceTools):
             "validate_rule_xml": self.validate_rule_xml,
             "simulate_rule": self.simulate_rule,
         }
+        sc = schema_for(env)   # 4.x has every capability; 5.x has no XML rules, logtest or /rules
+        if not sc.can("rule_simulate"):
+            for n in ("validate_rule_xml", "simulate_rule"):
+                self._handlers.pop(n)
         if api:
-            self._handlers.update({"agent_info": self.agent_info, "rule_info": self.rule_info,
-                                   "logtest": self.logtest})
+            self._handlers["agent_info"] = self.agent_info
+            if sc.can("logtest"):
+                self._handlers.update({"rule_info": self.rule_info, "logtest": self.logtest})
         if self.sources.get("prometheus"):
             self._handlers.update({"prom_query": self.prom_query, "prom_range": self.prom_range,
                                    "prom_alerts": self.prom_alerts})
@@ -96,7 +103,8 @@ class ToolBox(SourceTools):
 
     # ------------------------------------------------------------- schemas
     def specs(self) -> list[dict]:
-        return [SPECS[n] for n in self._handlers if n in SPECS]
+        v5 = schema_for(self.env).version == 5
+        return [PROPOSE_V5 if v5 and n == "propose_knowledge" else SPECS[n] for n in self._handlers if n in SPECS]
 
     async def call(self, name: str, args: dict) -> str:
         bind(self.env)
@@ -115,7 +123,7 @@ class ToolBox(SourceTools):
             res, ref = public_error(e)
             log.warning("tool %s failed (env=%s, mode=%s, ref=%s): %s", name, self.env.id, self.mode, ref, e,
                         exc_info=True)
-        txt = json.dumps(res, ensure_ascii=False, default=str)
+        txt = json.dumps(apply_fields(self.env.id, res), ensure_ascii=False, default=str)   # field policy
         if len(txt) > MAX_RESULT_CHARS:
             txt = txt[:MAX_RESULT_CHARS] + f'… [truncated, {len(txt)} chars in total — narrow the filter]'
         return txt
@@ -153,9 +161,9 @@ class ToolBox(SourceTools):
             row = {"key": b["key"], "count": b["doc_count"], "first": b["first"].get("value_as_string"),
                    "last": b["last"].get("value_as_string")}
             if sub and "sub" in b:
-                row[sub] = {s["key"]: s["doc_count"] for s in _b(b["sub"])}
+                row[to_logical(sub)] = {s["key"]: s["doc_count"] for s in _b(b["sub"])}
             out.append(row)
-        return {"total": r["hits"]["total"]["value"], "field": fld, "buckets": out,
+        return {"total": r["hits"]["total"]["value"], "field": to_logical(fld), "buckets": out,
                 "other": r["aggregations"]["x"].get("sum_other_doc_count", 0)}
 
     async def rule_timeline(self, a):
@@ -354,7 +362,13 @@ class ToolBox(SourceTools):
         if len(self.proposals) >= 10:
             return {"error": "at most 10 proposals per run"}
         extra = {}
-        if kind == "rule_draft":
+        if kind == "rule_draft" and schema_for(self.env).version == 5:   # Sigma-style YAML + real test events
+            from ..wazuh.v5.drafts import proposal
+            bind(self.env)              # the test queries are guarded with this environment's (5.x) field names
+            extra, err = await proposal(self.ix, a, getattr(self.limits, "extra_fields", None))
+            if err:
+                return err
+        elif kind == "rule_draft":
             if a.get("xml"):
                 extra["xml"] = str(a["xml"])[:20000]
                 try:

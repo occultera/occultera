@@ -12,6 +12,7 @@ from ..i18n import t
 from ..jobs import Job, JobError
 from ..observability import REQUEST_ID, metrics
 from ..store import KNOWLEDGE_KINDS, now_iso
+from ..wazuh.schema import schema_for
 from .common import AUTH_DISABLED, actor, proxy_hint, ui_lang
 from .common import env as _env
 from .common import role as _role
@@ -253,7 +254,8 @@ class KReq(BaseModel):
     body: str | None = None
     status: str | None = None
     rule_ids: list[str] | None = None
-    xml: str | None = None          # rule drafts: edited rule XML
+    xml: str | None = None          # rule drafts: edited rule XML (4.x)
+    rule: str | None = None         # rule drafts: edited Sigma-style YAML (5.x)
 
 
 class NoiseDraftReq(BaseModel):
@@ -267,6 +269,8 @@ async def api_noise_draft(request: Request, env_id: str, body: NoiseDraftReq):
     from ..noise import next_rule_id, noise_map, skeleton
     er = _env(request, env_id)
     lang = ui_lang(request)
+    if body.mode == "skeleton" and not schema_for(er.env).can("rule_simulate"):
+        raise HTTPException(409, "XML rule skeletons are for Wazuh 4.x; on Wazuh 5.x use mode=request")
     nm = await noise_map(er.env, er.ix, days=7)
     row = next((x for x in nm["rules"] if x["id"] == body.rule_id), None)
     if not row:
@@ -283,8 +287,9 @@ async def api_noise_draft(request: Request, env_id: str, body: NoiseDraftReq):
         return await er.repo.add_knowledge("rule_draft", t(lang, "nm.draft_title", id=row["id"], n=row["per_day"]),
                                            facts + "\n\n" + t(lang, "nm.draft_body"), status="proposed",
                                            created_by=actor(request), rule_ids=[row["id"], str(rid)], extra={"xml": xml})
-    return await er.repo.add_knowledge("request", t(lang, "nm.req_title", id=row["id"]),
-                                       facts + " " + t(lang, "nm.req_body"), created_by=actor(request),
+    v5 = "" if schema_for(er.env).can("rule_simulate") else "5"    # 5.x: standard rules cannot be changed here
+    return await er.repo.add_knowledge("request", t(lang, "nm.req_title" + v5, id=row["id"]),
+                                       facts + " " + t(lang, "nm.req_body" + v5), created_by=actor(request),
                                        rule_ids=[row["id"]])
 
 
@@ -308,7 +313,8 @@ async def api_k_update(request: Request, env_id: str, kid: str, body: KReq):
                                            approved_at=now_iso() if body.status == "active" else None,
                                            kind=body.kind if body.kind in KNOWLEDGE_KINDS else None,
                                            rule_ids=body.rule_ids,
-                                           xml=body.xml.strip()[:20000] if body.xml is not None else None)
+                                           xml=body.xml.strip()[:20000] if body.xml is not None else None,
+                                           rule=body.rule.strip()[:20000] if body.rule is not None else None)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
     if not d:
@@ -334,7 +340,9 @@ async def api_rule_view(request: Request, env_id: str, kid: str):
 
 @router.get("/api/e/{env_id}/k/{kid}/whatif")
 async def api_rule_whatif(request: Request, env_id: str, kid: str, days: int = 14):
-    _env(request, env_id)
+    er = _env(request, env_id)
+    if not schema_for(er.env).can("rule_simulate"):
+        raise HTTPException(409, "what-if replays Wazuh 4.x XML rules; not available on Wazuh 5.x")
     rt = _rt(request)
     try:
         await rt._rule_entry(rt.envs[env_id], kid)

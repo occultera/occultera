@@ -14,6 +14,7 @@ from .collector import _parse
 from .i18n import t
 from .notify import plain_message
 from .notify import send as notify_send
+from .privacy_fields import set_policy
 from .settingsdoc import DOC_ID, EnvSettings, diff
 from .storagecheck import prefix_issue, storage_report
 from .store import now_iso
@@ -38,6 +39,7 @@ class AdminMixin:
             log.warning("%s: stored settings are invalid, using defaults: %s", rt.env.id, e)
             st = EnvSettings()
         rt.settings, rt.settings_at = st, now
+        set_policy(rt.env.id, st.mask, rt.env.privacy.mode == "mask")
         return st
 
     async def save_settings(self, env_id: str, patch: dict, by: str) -> EnvSettings:
@@ -54,6 +56,7 @@ class AdminMixin:
         new.updated_at, new.updated_by = now_iso(), by
         await rt.repo.put_state(DOC_ID, new.model_dump())
         rt.settings, rt.settings_at = new, time.monotonic()
+        set_policy(rt.env.id, new.mask, rt.env.privacy.mode == "mask")
         changed = [p for p in diff(before, new.model_dump()) if not p.startswith("updated_")]
         auditlog.record("settings.update", actor=by, role="admin", env=env_id, target="settings", result="ok",
                         detail={"changed": changed[:40], "mask_version": new.mask.version})

@@ -1,13 +1,17 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Rüstem Duru
-"""Wazuh 4.x alert fields → Wazuh Common Schema (5.0 rc). Unknown `data.*` fields keep their name under `data.`."""
+"""Wazuh 4.x alert fields → Wazuh Common Schema (5.0 rc). Unknown `data.*` fields keep their name under `data.`.
+
+Checked against the fields that 5.0.0-rc2 events really carry (docs/wazuh5-schema.md): users are `user.name` /
+`user.target.name` (sudo: `user.effective.name`), the log source is `wazuh.protocol.location`, the decoder is
+`wazuh.integration.name` (5.x decoder names differ from 4.x ones)."""
 from __future__ import annotations
 
 from typing import Any
 
 FIELDS: dict[str, str] = {
     "full_log": "event.original",
-    "location": "log.file.path",
+    "location": "wazuh.protocol.location",
     "agent.name": "wazuh.agent.name",
     "agent.id": "wazuh.agent.id",
     "agent.ip": "wazuh.agent.host.ip",
@@ -15,16 +19,16 @@ FIELDS: dict[str, str] = {
     "rule.id": "wazuh.rule.id",
     "rule.level": "wazuh.rule.level",
     "rule.description": "wazuh.rule.title",
-    "rule.groups": "wazuh.rule.groups",
-    "decoder.name": "wazuh.decoders.name",
+    "rule.groups": "wazuh.rule.tags",
+    "decoder.name": "wazuh.integration.name",
     "predecoder.program_name": "process.name",
     "predecoder.hostname": "host.hostname",
     "data.srcip": "source.ip",
     "data.dstip": "destination.ip",
     "data.srcport": "source.port",
     "data.dstport": "destination.port",
-    "data.srcuser": "source.user.name",
-    "data.dstuser": "user.name",
+    "data.srcuser": "user.name",
+    "data.dstuser": "user.target.name",
     "data.user": "user.name",
     "data.url": "url.original",
     "data.protocol": "network.protocol",

@@ -56,7 +56,7 @@ def _date(v) -> datetime:
 
 
 def _cmp_val(field, v):
-    if field == "timestamp" or field.endswith("_at") or field == "ts":
+    if field in ("timestamp", "@timestamp", "ts") or field.endswith("_at"):
         return _date(v)
     try:
         return float(v)
@@ -203,7 +203,7 @@ def _agg(docs: list[dict], spec: dict) -> dict:
         vals = [v for d in docs for v in _vals(d, f)]
         if not vals:
             return {"value": None}
-        if f == "timestamp" or f.endswith("_at"):
+        if f in ("timestamp", "@timestamp") or f.endswith("_at"):
             dts = [_date(v) for v in vals]
             dt = min(dts) if op == "min" else max(dts)
             return {"value": dt.timestamp() * 1000, "value_as_string": _iso(dt)}

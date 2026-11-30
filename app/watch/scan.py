@@ -134,7 +134,7 @@ class Scanner:
                     self.env.id, key, trig, sev, rule_ids=[rid], agents=[agent] if agent else [],
                     level=_level(src), title=str(_get(src, S.RULE_DESC) or "")[:200], srcips=[],
                     first_seen=src.get(S.TS), last_seen=src.get(S.TS), count=0,
-                    sample=str(src.get(S.FULL_LOG) or "")[:400])
+                    sample=str(_get(src, S.FULL_LOG) or "")[:400])     # nested on 5.x (event.original)
             ev["count"] += 1
             ev["first_seen"] = src.get(S.TS) or ev["first_seen"]          # hits are newest first
             ip = _get(src, S.SRCIP)

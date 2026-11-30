@@ -55,6 +55,7 @@ async def lifespan(app: FastAPI):
     app.state.rt = rt
     await rt.recover_stale()
     await rt.load_all_settings()
+    await rt.resolve_wazuh_versions()                       # wazuh_version: auto → the schema each server runs
     if demo:
         from . import demo_seed
         if demo_seed.enabled():
@@ -94,8 +95,10 @@ from .web.reports_api import router as reports_router  # noqa: E402
 app.include_router(reports_router)
 
 from .mcp import router as mcp_router  # noqa: E402
+from .web.mcp_access import router as mcp_access_router  # noqa: E402
 
 app.include_router(mcp_router)
+app.include_router(mcp_access_router)
 
 
 @app.get("/healthz")

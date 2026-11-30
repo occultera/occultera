@@ -1,6 +1,6 @@
 [project]
 name = "occultera"
-version = "0.18.1"
+version = "0.19.0"
 description = "AI-assisted daily triage for Wazuh SIEM"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -41,7 +41,7 @@ exclude_lines = [
 
 [tool.mypy]
 python_version = "3.11"
-files = ["app/web", "app/backupcfg.py", "app/storagecheck.py", "app/errors.py", "app/privacy.py", "app/whatif.py", "app/noise.py", "app/kbformats.py", "app/runtime.py", "app/authz.py", "app/formatting.py", "app/reporting.py", "app/services.py", "app/jobs.py", "app/charts.py"]
+files = ["app/web", "app/backupcfg.py", "app/storagecheck.py", "app/errors.py", "app/privacy.py", "app/whatif.py", "app/noise.py", "app/kbformats.py", "app/runtime.py", "app/authz.py", "app/formatting.py", "app/reporting.py", "app/services.py", "app/jobs.py", "app/charts.py", "app/wazuh/v5", "app/wazuh/resolve.py", "app/ruledeploy5.py", "app/mcp_guide.py", "app/demo5.py", "app/demo5_cm.py", "app/mcp_tokens.py"]
 ignore_missing_imports = true
 follow_imports = "silent"      # gradual: legacy modules keep their types but their errors are not in scope
 check_untyped_defs = true

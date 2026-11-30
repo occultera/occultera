@@ -7,6 +7,7 @@ import json
 
 from ..i18n import OUTPUT_LANGUAGE
 from ..store import KNOWLEDGE_KINDS
+from ..wazuh.schema import schema_for
 
 METHOD = """\
 ## Method (in this order)
@@ -157,9 +158,55 @@ def _knowledge_block(items: list[dict]) -> str:
     return "\n".join(lines)
 
 
+QUERIES_V5 = """## Queries (Wazuh 5.x)
+- Filters, aggregations and `query` text take the 4.x names the tools show (`agent.name`, `data.srcip`,
+  `rule.level` …) and also these 5.x fields, which have no 4.x name: `process.command_line`, `process.name`,
+  `event.action`, `event.category`, `event.outcome`, `user.name`, `user.effective.name`, `user.target.name`,
+  `file.path`, `destination.port`, `url.original`, `dns.question.name`, `wazuh.integration.name`.
+- The log text is not full-text indexed on 5.x: a word without a field matches nothing and is refused. Name the
+  field and use a prefix or the exact value: `process.command_line:"/usr/bin/cat /etc/shadow"`,
+  `rule.description:Sudo*`, `user.effective.name:root`. Leading wildcards (`*term`) are not allowed.
+
+"""
+
+
+RULES_V5 = """## Rule drafts (Wazuh 5.x)
+- Detection on this server runs on Wazuh 5.x rules (Sigma-style, in the indexer). The standard ruleset cannot be
+  changed from here: a draft ADDS a custom rule. To quiet a noisy standard rule, propose
+  `propose_knowledge(kind="baseline")` with its rule ID: what is routine (agents, paths, users, commands) and what
+  would be abnormal. Reports and the watch then treat it as known noise once a person approves it. The change the
+  standard rule itself needs goes to Wazuh: describe it with `propose_knowledge(kind="request")`.
+- Never propose disabling a standard integration or its detector, or an event filter, to quiet one rule: they
+  silence dozens of rules or drop the events themselves.
+- For a `detection_gap`, propose `propose_knowledge(kind="rule_draft")` with the rule in `rule` as YAML:
+  `title`, `description`, `logsource: {category: …}`, `detection` (named selections and a `condition`), `level`
+  (informational | low | medium | high | critical) and `tags` (dotted only: `attack.credential-access`,
+  `attack.t1552.001`; never the level or a bare word). Optional: `falsepositives`, `references`, `status`.
+- Use Wazuh 5.x field names in the rule and in test queries — not the 4.x names the tools show you:
+  `source.ip`, `destination.ip`, `user.name`, `user.effective.name`, `process.name`, `process.command_line`,
+  `event.action`, `event.category`, `event.outcome`, `file.path`, `host.hostname`, `message`, `event.original`.
+  Modifiers: `field|contains`, `|startswith`, `|endswith`, `|re`; a list means any of the values.
+- Add `tests`: at least one query that selects a real event the rule MUST match and one it must NOT match
+  (e.g. `process.command_line:"/usr/bin/cat /etc/shadow"` and `process.command_line:"/usr/bin/docker ps -q"`).
+  Occultera stores the event each query finds; deployment replays them through logtest before the rule goes live.
+  A query that finds nothing in the last 30 days is refused.
+- Nothing is applied until the user approves it; the user deploys it with one click (draft → test → logtest →
+  live, rolled back on failure).
+
+"""
+
+
+def _method(env) -> str:
+    method = METHOD.replace("{id_range}", f"{env.rule_deploy.id_min}-{env.rule_deploy.id_max}")
+    if schema_for(env).can("rule_simulate"):
+        return method
+    head, _, rest = method.partition("## Rule drafts\n")
+    return head + QUERIES_V5 + RULES_V5 + rest[rest.index("## Work only a human can do"):]
+
+
 def system_prompt(env, context_md: str, knowledge: list[dict], timezone: str, lang: str = "en") -> str:
     out_lang = OUTPUT_LANGUAGE.get(lang, "English")
-    method = METHOD.replace("{id_range}", f"{env.rule_deploy.id_min}-{env.rule_deploy.id_max}")
+    method = _method(env)
     return f"""{ROLE_TRIAGE}
 **Write every piece of text you produce (summary, findings, questions, answers) in {out_lang}.**
 
@@ -198,6 +245,8 @@ export) before calling it a leak.
 
 def triage_user_message(collected: dict, previous: list[dict], answers: list[dict], requests: list[dict],
                         events: list[dict] | None = None) -> str:
+    from ..privacy_fields import apply as apply_fields
+    collected = apply_fields(str((collected.get("env") or {}).get("id") or ""), collected)   # field policy
     prev_lines = []
     for r in previous:
         f = r.get("findings") or []

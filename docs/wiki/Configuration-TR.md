@@ -71,7 +71,8 @@ aksi halde                    → WAZUH_* değişkenleriyle tek ortam modu
 | `MCP_RATE_PER_MINUTE` | `120` | İstemci adresi başına dakikalık MCP isteği (`0` = sınırsız). |
 | `BACKUP_S3_*`, `BACKUP_PASSPHRASE` | *(boş)* | S3 hedefi ve otomatik yedek parolası — bkz. [Yedekleme](Backup-TR). |
 | `METRICS_TOKEN` | *(boş)* | `/metrics` için Bearer token; boşsa admin oturumu gerekir. |
-| `MCP_TOKEN` | *(boş)* | `POST /mcp`'yi açar; yoksa uç nokta `404` döner. [MCP](MCP-TR). |
+| `MCP_TOKEN` | *(boş)* | `POST /mcp` için yönetici token'ı (tam erişim). [MCP](MCP-TR). |
+| `MCP_USER_TOKENS` | `true` | Giriş yapan kullanıcılar **MCP erişimi** sayfasında kendi MCP token'larını oluşturur. `false`: kapalı; `MCP_TOKEN` da yoksa `/mcp` `404` döner. |
 | `MCP_TOKENS` / `MCP_TOKENS_FILE` | *(boş)* | İsimli MCP istemcileri, `ad=token` çiftleri (virgül ya da yeni satır); her biri adıyla kaydedilir, ada göre sınırlanır ve satırı silinerek iptal edilir. *(yayımlanmadı)* |
 
 ### Model (LLM)
@@ -127,7 +128,7 @@ Bir kanal, alanları dolu olduğunda açıktır. Ayrıntılar: [docs/notificatio
 | `WAZUH_VERIFY_TLS` | `true` | Doğrulamayı kapatmak yerine `WAZUH_CA_FILE` kullanın. |
 | `WAZUH_CA_FILE` | *(boş)* | Konteyner içindeki özel CA yolu (`/app/config/certs/root-ca.pem`). |
 | `WAZUH_ALERTS_INDEX` | `wazuh-alerts-4.x-*` | Alarm indeks deseni. |
-| `WAZUH_VERSION` | `auto` | Wazuh ana sürümü: `auto` ya da `4`. Bağlantı testi algılanan sürümü gösterir; `5` 1.0 ile geliyor ([Wazuh 5](Wazuh-5-TR)). |
+| `WAZUH_VERSION` | `auto` | Wazuh ana sürümü: `auto`, `4` ya da `5`. Bağlantı testi algılanan sürümü gösterir; 5.x 1.0'a kadar test modunda ([Wazuh 5](Wazuh-5-TR)). |
 | `SCHEDULE_ENABLED` | `true` | Zamanlanmış koşular. |
 | `SCHEDULE_TIME` | `07:30` | Tek saat veya virgüllü liste (`07:30,19:30`). |
 | `SCHEDULE_DAYS` | `mon,tue,wed,thu,fri` | Haftanın günleri. |
@@ -187,7 +188,13 @@ environments:
       username: ${PROD_API_USER}
       password: ${PROD_API_PASSWORD}
       ca_file: /app/config/certs/root-ca.pem
-    wazuh_version: auto      # auto | 4 (5: Occultera 1.0)
+    wazuh_version: auto      # auto | 4 | 5 (auto: ortam bazında algılanır; 5: önizleme)
+    # severity_bands:        # yalnız Wazuh 5.x: her önem kategorisinin 4.x seviye aralığı (varsayılanlar)
+    #   informational: [0, 3]
+    #   low: [4, 6]
+    #   medium: [7, 9]
+    #   high: [10, 12]
+    #   critical: [13, 16]
     alerts_index: wazuh-alerts-4.x-*
     vuln_index: wazuh-states-vulnerabilities-*
     storage_prefix: daily-triage      # sonuçlar daily-triage-runs / -knowledge
@@ -209,7 +216,7 @@ environments:
     inventory: [web01, db01]          # veya inventory_file
     watch_rules: []
     watch_groups: [authentication_failed, web_scan, sshd]
-    rule_deploy:
+    rule_deploy:   # Wazuh 5.x: Content Manager için bir indexer kullanıcısı (docs/rule-deployment.md)
       enabled: false
       username: ${PROD_DEPLOY_USER:-}
       password: ${PROD_DEPLOY_PASSWORD:-}

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Structure rules for the 1.0 work (Wazuh 5 adapter, smaller modules).
 
-1. Wazuh field paths and index patterns are named in ``app/wazuh`` only; everything else uses ``S.<FIELD>``.
+1. Wazuh field paths (4.x and 5.x) and index patterns are named in ``app/wazuh`` only; everything else uses
+   ``S.<FIELD>``.
 2. No module grows past ``MAX_LINES``; the few that are still larger have a ceiling that may only go down.
 3. The bound schema is per task, so two environments on different Wazuh versions cannot mix.
 """
@@ -24,6 +25,8 @@ ALLOWED = ("wazuh/", "demo", "query_guard.py", "whatif.py", "migrate/")
 NOT_FIELDS = {"agent.trace", "rule.deploy", "rule.undeploy"}   # audit actions and stored keys, not Wazuh fields
 PATH = re.compile(r'"((?:rule|agent|data|manager|decoder|vulnerability|package|syscheck|predecoder)\.[A-Za-z0-9_.]+)"')
 INDEX = re.compile(r'"wazuh-(?:alerts|states|archives|events|findings)[^"]*"')
+# Wazuh 5.x paths (Wazuh Common Schema) and the adapter's numeric level: named in app/wazuh only as well
+PATH5 = re.compile(r'"(wazuh\.(?:rule|agent|cluster|integration|protocol|event|space)\.[A-Za-z0-9_.]+|occultera_level)"')
 
 MAX_LINES = 450
 CEILING = {   # current size of the modules still to split; lower these as they shrink, never raise them
@@ -48,6 +51,8 @@ def test_wazuh_paths_only_in_the_adapter():
                 bad.append(f"{rel}:{text.count(chr(10), 0, m.start()) + 1}: {m.group(0)} -> use S.<FIELD>")
         for m in INDEX.finditer(text):
             bad.append(f"{rel}:{text.count(chr(10), 0, m.start()) + 1}: {m.group(0)}")
+        for m in PATH5.finditer(text):
+            bad.append(f"{rel}:{text.count(chr(10), 0, m.start()) + 1}: {m.group(0)} (5.x path) -> use S.<FIELD>")
     assert not bad, "raw Wazuh paths outside app/wazuh:\n" + "\n".join(bad)
 
 
@@ -152,4 +157,7 @@ async def test_version_detection():
         async def info(self):
             return {"api_version": "5.0.0"}
     ok, detail = verdict("auto", await detect(V5(), FakeIndexer(), "wazuh-alerts-4.x-*"))
-    assert not ok and "1.0" in detail
+    assert ok and "auto" in detail                       # auto follows the server (wazuh/resolve.py)
+    ok, detail = verdict("5", await detect(V5(), FakeIndexer(), "wazuh-findings-v5-*"))
+    assert ok and "5.x" in detail
+    assert not verdict("5", await detect(FakeAPI(), FakeIndexer(), "wazuh-alerts-4.x-*"))[0]

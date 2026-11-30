@@ -242,7 +242,23 @@ class MaskProfile(BaseModel):
     custom: list[CustomDetector] = Field(default_factory=list)
     allow: list[str] = Field(default_factory=list)       # regexes for values that are never masked
     disabled: list[str] = Field(default_factory=list)    # built-in, non-secret kinds switched off
+    fields_on: bool = False                              # field policy (privacy_fields.py); off = as before
+    fields: dict[str, str] = Field(default_factory=dict)  # field -> allow | anonymize | never (overrides only)
     version: int = 0                                     # bumped on every change; recorded with each run
+
+    @field_validator("fields")
+    @classmethod
+    def _f(cls, v):
+        from .privacy_fields import ACTIONS, catalogue
+        known = {r["field"] for r in catalogue()}
+        defaults = {r["field"]: r["default"] for r in catalogue()}
+        bad = sorted(k for k in v if k not in known)
+        if bad:
+            raise ValueError(f"unknown field(s) in the field policy: {', '.join(bad[:10])}")
+        wrong = sorted(k for k, a in v.items() if a not in ACTIONS)
+        if wrong:
+            raise ValueError(f"field policy actions are {', '.join(ACTIONS)}: {', '.join(wrong[:10])}")
+        return {k: a for k, a in sorted(v.items()) if a != defaults[k]}     # keep only what differs
 
     @field_validator("custom")
     @classmethod

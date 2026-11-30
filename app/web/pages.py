@@ -10,6 +10,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
 from ..rules import extract_xml
+from ..wazuh.schema import schema_for
 from .common import ctx as _ctx
 from .common import env as _env
 from .common import runtime as _rt
@@ -177,11 +178,13 @@ async def knowledge_page(request: Request, env_id: str, kind: str | None = None,
     rows.sort(key=lambda r: (order.get(r["status"], 9), r["kind"]))
     for r in rows:
         if r.get("kind") == "rule_draft":
-            r["_xml"] = extract_xml(r)
+            r["_xml"] = r.get("rule") or extract_xml(r)     # Wazuh 5.x drafts carry Sigma-style YAML
+            r["_fmt"] = "yaml" if r.get("rule") else "xml"
     ctx_md = er.env.context_text(_rt(request).settings.base_dir) if kind in (None, "context") and not status else ""
     return tpl.TemplateResponse(request, "knowledge.html", _ctx(request, er=er, env=er.env, rows=rows,
                                                                 kind=kind, status=status, ctx_md=ctx_md,
                                                                 deploy_on=_rt(request).deploy_ready(er.env),
+                                                                whatif_on=schema_for(er.env).can("rule_simulate"),
                                                                 deploy_doc=wiki_url(ui_lang(request), "Features")))
 
 
@@ -209,10 +212,10 @@ def wiki_url(lang: str, page: str = "Home") -> str:
 async def about_page(request: Request):
     """Version, documentation links and what is switched on in each environment (no secrets)."""
     from .. import authz
-    from ..mcp import token as mcp_token
+    from ..mcp import enabled as mcp_enabled
     rt = _rt(request)
     lang = ui_lang(request)
-    mcp_on = bool(mcp_token())
+    mcp_on = mcp_enabled()
     mcp_ids = authz.mcp_envs(list(rt.envs))
     rows = []
     for er in _visible(request):
@@ -242,8 +245,14 @@ async def about_page(request: Request):
     from ..telemetry import preview
     tel = preview(rt)
     tel_json = _json.dumps({"error": tel["error_example"], "usage": tel["usage"]}, indent=1, ensure_ascii=False)
+    mcp_help = None
+    if mcp_on:   # the same guide the MCP `help` tool returns (app/mcp_guide.py)
+        from ..mcp import EXTRA
+        from ..mcp_guide import guide
+        mcp_help = guide(rt, sorted(mcp_ids), EXTRA, lang)
     return tpl.TemplateResponse(request, "about.html", _ctx(request, rows=rows, mcp_on=mcp_on, mcp_url=f"{base}/mcp",
-                                                            links=links, tel_level=tel["level"], tel_json=tel_json))
+                                                            links=links, tel_level=tel["level"], tel_json=tel_json,
+                                                            mcp_help=mcp_help))
 
 
 @router.get("/e/{env_id}/noise", response_class=HTMLResponse)
@@ -253,4 +262,5 @@ async def noise_page(request: Request, env_id: str, days: int = 7):
     days = days if days in (1, 7, 14, 30) else 7
     nm = await _safe(noise_map(er.env, er.ix, days=days), None, request=request)
     peak = max((s["total"] for s in (nm or {}).get("series", [])), default=0)
-    return tpl.TemplateResponse(request, "noise.html", _ctx(request, er=er, env=er.env, nm=nm, days=days, peak=peak))
+    return tpl.TemplateResponse(request, "noise.html", _ctx(request, er=er, env=er.env, nm=nm, days=days, peak=peak,
+                                                            xml_rules=schema_for(er.env).can("rule_simulate")))

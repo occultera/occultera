@@ -183,7 +183,9 @@ class ExternalMixin:
             st = await self.env_settings(rt)
             m = masker_for(rt.env, st.mask)
             if m:   # rebuild the pseudonym map from the stored data (HMAC-stable), then resolve the answer
-                m.mask(json.dumps(run.get("collected") or {}, ensure_ascii=False, default=str))
+                from .privacy_fields import apply as apply_fields
+                m.mask(json.dumps(apply_fields(rt.env.id, run.get("collected") or {}), ensure_ascii=False,
+                                  default=str))
                 sub = Masker.unmask_obj(sub, rt.env.id)
             proposals: list[str] = []
             if ext.get("channel") == "file":

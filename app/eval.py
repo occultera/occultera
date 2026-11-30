@@ -139,6 +139,7 @@ async def _main(a) -> int:
     cfg_path = os.environ.get("WDT_CONFIG") or ("config/demo.yaml" if demo_enabled() else "config/environments.yaml")
     settings = load_settings(cfg_path)
     rt = Runtime(settings, demo=demo_enabled())
+    await rt.resolve_wazuh_versions()          # wazuh_version: auto (as the web app does at start-up)
     text = sys.stdin.read() if a.cases == "-" else open(a.cases, encoding="utf-8").read()
     cases = yaml.safe_load(text) or []
     out = []

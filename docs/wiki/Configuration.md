@@ -71,7 +71,8 @@ otherwise                → single-environment mode from WAZUH_* variables
 | `MCP_RATE_PER_MINUTE` | `120` | MCP requests per minute and client address (`0` = unlimited). |
 | `BACKUP_S3_*`, `BACKUP_PASSPHRASE` | *(empty)* | S3 target and the passphrase for automatic backups — see [Backup](Backup). |
 | `METRICS_TOKEN` | *(empty)* | Bearer token for `/metrics`; when empty an admin session is required. |
-| `MCP_TOKEN` | *(empty)* | Enables `POST /mcp`; without it the endpoint answers `404`. See [MCP](MCP). |
+| `MCP_TOKEN` | *(empty)* | Operator token for `POST /mcp` (full access). See [MCP](MCP). |
+| `MCP_USER_TOKENS` | `true` | Signed-in users create their own MCP tokens on **MCP access**. `false`: off; with no `MCP_TOKEN` either, `/mcp` answers `404`. |
 | `MCP_TOKENS` / `MCP_TOKENS_FILE` | *(empty)* | Named MCP clients, `name=token` pairs (comma or new line); each is audited and rate-limited by name and revoked by removing its line. *(unreleased)* |
 
 ### Model (LLM)
@@ -127,7 +128,7 @@ A channel is on when its fields are set. See [docs/notifications.md](https://git
 | `WAZUH_VERIFY_TLS` | `true` | Prefer `WAZUH_CA_FILE` over disabling verification. |
 | `WAZUH_CA_FILE` | *(empty)* | Private CA path inside the container (`/app/config/certs/root-ca.pem`). |
 | `WAZUH_ALERTS_INDEX` | `wazuh-alerts-4.x-*` | Alert index pattern. |
-| `WAZUH_VERSION` | `auto` | Wazuh major version: `auto` or `4`. The connection test shows the detected version; `5` arrives with 1.0 ([Wazuh 5](Wazuh-5)). |
+| `WAZUH_VERSION` | `auto` | Wazuh major version: `auto`, `4` or `5`. The connection test shows the detected version; 5.x is in test mode until 1.0 ([Wazuh 5](Wazuh-5)). |
 | `SCHEDULE_ENABLED` | `true` | Scheduled runs. |
 | `SCHEDULE_TIME` | `07:30` | One time or a comma-separated list (`07:30,19:30`). |
 | `SCHEDULE_DAYS` | `mon,tue,wed,thu,fri` | Days of the week. |
@@ -187,7 +188,13 @@ environments:
       username: ${PROD_API_USER}
       password: ${PROD_API_PASSWORD}
       ca_file: /app/config/certs/root-ca.pem
-    wazuh_version: auto      # auto | 4 (5: Occultera 1.0)
+    wazuh_version: auto      # auto | 4 | 5 (auto: detected per environment; 5: preview)
+    # severity_bands:        # Wazuh 5.x only: 4.x-style levels per severity (these are the defaults)
+    #   informational: [0, 3]
+    #   low: [4, 6]
+    #   medium: [7, 9]
+    #   high: [10, 12]
+    #   critical: [13, 16]
     alerts_index: wazuh-alerts-4.x-*
     vuln_index: wazuh-states-vulnerabilities-*
     storage_prefix: daily-triage      # results in daily-triage-runs / -knowledge
@@ -209,7 +216,7 @@ environments:
     inventory: [web01, db01]          # or inventory_file
     watch_rules: []
     watch_groups: [authentication_failed, web_scan, sshd]
-    rule_deploy:
+    rule_deploy:   # Wazuh 5.x: an indexer user for the Content Manager (docs/rule-deployment.md)
       enabled: false
       username: ${PROD_DEPLOY_USER:-}
       password: ${PROD_DEPLOY_PASSWORD:-}

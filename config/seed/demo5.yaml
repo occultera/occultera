@@ -1,0 +1,12 @@
+# Knowledge base seed of the Wazuh 5.x demo environment (config/demo5.yaml). Rule IDs are 5.x rule UUIDs.
+- kind: baseline
+  key: demo5-web-scanners
+  title: "Web 400/403/404 scanner noise, ~6,000/day"
+  body: "Cloud scanners probing .env, .git/config, wp-login. Only report when the volume rises clearly."
+  rule_ids: ["9f1bdb2b-bb3b-5122-8cd3-ecf92f435e93", "491b008d-baf2-51db-8220-ecaf02c82e58"]
+- kind: decision
+  title: "Do not suggest adding a notification channel"
+  body: "Owner decision. If a real incident happens, saying so clearly in the report is enough."
+- kind: lesson
+  title: "Wazuh 5.x: the log text is not full-text indexed"
+  body: "Search a field: process.command_line:\"/usr/bin/cat /etc/shadow\", not a bare word."

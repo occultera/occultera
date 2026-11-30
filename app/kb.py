@@ -30,6 +30,7 @@ async def _main(a) -> int:
     cfg = os.environ.get("WDT_CONFIG") or ("config/demo.yaml" if demo_enabled() else "config/environments.yaml")
     rt = Runtime(load_settings(cfg), demo=demo_enabled())
     try:
+        await rt.resolve_wazuh_versions()      # wazuh_version: auto (as the web app does at start-up)
         env = a.env or next(iter(rt.envs))
         if a.cmd == "import":
             res = await rt.kb_import(env, _read(a.file), update=a.update, dry_run=a.dry_run)

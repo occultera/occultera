@@ -123,17 +123,58 @@ def _allowed(f: str, extra: list[str] | None) -> bool:
 
 def field(name: str, extra: list[str] | None = None) -> str:
     """Allow-list check for a filter/aggregation field, named with its Wazuh 4.x name; returns the field of the
-    environment's schema (identical on 4.x, translated on 5.x — app/wazuh/schema.py)."""
-    from .wazuh.schema import to_logical, to_physical
-    f = str(name or "").strip()
-    if not f or not re.fullmatch(r"[A-Za-z0-9_.@-]{1,120}", f):
+    environment's schema (identical on 4.x, translated on 5.x — app/wazuh/schema.py). On 5.x the schema's own
+    investigation fields (``SchemaV5.query_fields``: process.command_line, event.action …) are allowed as well."""
+    from .wazuh.schema import current, to_logical, to_physical
+    raw = str(name or "").strip()
+    if not raw or not re.fullmatch(r"[A-Za-z0-9_.@-]{1,120}", raw):
         raise QueryError(f"invalid field name {name!r}")
-    f = to_logical(f)                       # a caller holding the physical name of this schema is fine too
+    f = to_logical(raw)                     # a caller holding the physical name of this schema is fine too
     if not _allowed(f, extra):
+        five = getattr(current(), "query_fields", frozenset())
+        if raw in five:
+            return raw
+        more = " On Wazuh 5.x also e.g. process.command_line, event.action, user.effective.name." if five else ""
         raise QueryError(f"field {f!r} is not allow-listed for queries; use e.g. rule.id, agent.name, "
                          f"data.srcip, data.url, rule.level (the operator can add fields with "
-                         f"query.extra_fields)")
+                         f"query.extra_fields).{more}")
     return to_physical(f)
+
+
+_TERM_WITH_FIELD = re.compile(r'[A-Za-z_@][\w.@*\\-]*\s*:\s*(?:"(?:\\.|[^"\\])*"|\([^)]*\)|[\[{][^\]}]*[\]}]|\S+)')
+_OPERATORS = re.compile(r"\b(?:AND|OR|NOT|TO)\b|&&|\|\||[()!+\-]")
+
+
+_FIELD_GROUP = re.compile(r'[A-Za-z_@][\w.@*\\-]*\s*:\s*\(')
+
+
+def _drop_field_groups(q: str) -> str:
+    """Remove ``field:( … )`` groups with their nested parentheses (a regex alone stops at the first ``)``)."""
+    out, pos = [], 0
+    for m in _FIELD_GROUP.finditer(q):
+        if m.start() < pos:
+            continue
+        depth, i = 1, m.end()
+        while i < len(q) and depth:
+            if q[i] == '"':                                  # quoted values may contain parentheses
+                j = q.find('"', i + 1)
+                while j > 0 and q[j - 1] == "\\":
+                    j = q.find('"', j + 1)
+                i = j if j > 0 else len(q) - 1
+            elif q[i] == "(":
+                depth += 1
+            elif q[i] == ")":
+                depth -= 1
+            i += 1
+        out.append(q[pos:m.start()] + " ")
+        pos = i
+    out.append(q[pos:])
+    return "".join(out)
+
+
+def bare_terms(q: str) -> bool:
+    """Whether a Lucene query has words that name no field (searched in the index's default fields)."""
+    return bool(_OPERATORS.sub(" ", _TERM_WITH_FIELD.sub(" ", _drop_field_groups(q))).strip())
 
 
 def size(value, cap: int, what: str = "size") -> int:
@@ -194,6 +235,11 @@ def query_string(value: str | None, extra: list[str] | None = None) -> str | Non
             field(name, extra)
         except QueryError as e:
             raise QueryError(f"{e} (quote a value that contains a colon, e.g. data.srcip:\"2001:db8::1\")") from e
+    from .wazuh.schema import current
+    if current().version == 5 and bare_terms(q):    # would silently match nothing: say so instead
+        raise QueryError("on Wazuh 5.x the log text is not full-text indexed, so a word without a field matches "
+                         "nothing; name the field, e.g. process.command_line:\"/usr/bin/cat /etc/shadow\", "
+                         "rule.description:Sudo*, data.srcuser:alice, syscheck.path:\"/etc/passwd\"")
     return _translate_fields(q)
 
 

@@ -26,6 +26,29 @@ Uç nokta **varsayılan olarak kapalıdır**. `MCP_TOKEN` yoksa `404` döner.
 
 ## Etkinleştirme
 
+### Kolay yol: arayüzden kişisel token (0.19)
+
+Giriş yapan her kullanıcı kenar menüden **MCP erişimi**'ni açar, token'a bir ad verir, geçerlilik süresini seçer
+(30 / 90 / 365 gün ya da süresiz) ve **Token oluştur**'a basar. Sayfa token'ı **bir kez** gösterir; yanında
+Claude Code (`claude mcp add …`), Cursor / Windsurf (JSON), VS Code (`.vscode/mcp.json`), Claude Desktop (köprü
+betiği aynı sayfadan indirilir) için hazır yapılandırma ve bir `curl` denemesi vardır. Sunucuda hiçbir şey
+değişmez, yeniden başlatma gerekmez.
+
+- **Yetki role göre.** Viewer'ın token'ı salt okunurdur: yazma araçları (`start_review`, `submit_review`,
+  `propose_knowledge`) listelenmez bile. Admin salt okunur ya da okuma ve yazma seçer.
+- **Ortamlar kullanıcıya göre:** `MCP_ENVS`, viewer için ayrıca `VIEWER_ENVS`.
+- **İptal** aynı sayfadan: kullanıcı kendi token'larını, admin herkesinkini iptal eder. İptal edilen token hemen
+  durur (diğer kopyalarda en geç 30 saniyede). Sayfa her token'ın son kullanımını gösterir; MCP çağrıları denetim
+  kaydında `mcp:<sahip>/<token adı>` olarak görünür.
+- Her token'ın yalnızca SHA-256 özeti saklanır (ilk ortamın ayar indeksi); kullanıcı başına en fazla 10 etkin
+  token.
+- `MCP_USER_TOKENS=false` kişisel token'ları kapatır; herkese açık demo bunları hiç sunmaz. Kişisel token kapalı
+  ve `MCP_TOKEN` yokken `/mcp` eskisi gibi 404 döner.
+
+### Yönetici token'ı (sunucu yapılandırması)
+
+Otomasyon için ya da kişisel token'lar kapalıyken:
+
 1. Uzun ve rastgele bir token üretin:
 
    ```sh
@@ -96,7 +119,7 @@ gerekmez. Herhangi bir MCP istemcisinden ilk bakış ve sunucuyu başlatıp ara�
 için kullanışlıdır.
 
 ```sh
-docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:0.18.1 python -m app.mcp_stdio
+docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:0.19.0 python -m app.mcp_stdio
 ```
 
 Ya da kendiniz build edin: `docker build -t occultera .` ve imaj adı olarak `occultera` kullanın.
@@ -108,7 +131,7 @@ Ya da kendiniz build edin: `docker build -t occultera .` ve imaj adı olarak `oc
   "mcpServers": {
     "wazuh-demo": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "-e", "WDT_DEMO=true", "ghcr.io/occultera/occultera:0.18.1", "python", "-m", "app.mcp_stdio"]
+      "args": ["run", "-i", "--rm", "-e", "WDT_DEMO=true", "ghcr.io/occultera/occultera:0.19.0", "python", "-m", "app.mcp_stdio"]
     }
   }
 }

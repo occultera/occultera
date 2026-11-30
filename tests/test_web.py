@@ -109,7 +109,7 @@ def test_readyz_ignores_indexer_outage(c, monkeypatch):
 
     monkeypatch.setattr(ix, "cluster_health", boom)
     r = c.get("/readyz")
-    assert r.status_code == 200 and r.json()["ready"] is True and r.json()["environments"] == ["demo"]
+    assert r.status_code == 200 and r.json()["ready"] is True and r.json()["environments"] == ["demo", "demo5"]
 
 
 def test_storage_failure_shows_banner(c, monkeypatch):

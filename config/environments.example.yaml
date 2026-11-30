@@ -52,7 +52,13 @@ environments:
       username: ${PROD_API_USER}
       password: ${PROD_API_PASSWORD}
       verify_tls: true
-    wazuh_version: auto      # auto | 4 (5: Occultera 1.0)
+    wazuh_version: auto      # auto | 4 | 5 (auto: detected per environment; 5: preview)
+    # severity_bands:        # Wazuh 5.x only: 4.x-style levels per severity (these are the defaults)
+    #   informational: [0, 3]
+    #   low: [4, 6]
+    #   medium: [7, 9]
+    #   high: [10, 12]
+    #   critical: [13, 16]
     alerts_index: wazuh-alerts-4.x-*
     vuln_index: wazuh-states-vulnerabilities-*
     storage_prefix: daily-triage        # results: daily-triage-runs / -knowledge in THIS indexer
@@ -84,6 +90,7 @@ environments:
     rule_deploy:                # optional "Approve and deploy" for rule drafts — docs/rule-deployment.md
       enabled: false            # off: drafts show copy-paste commands only
       username: ${PROD_DEPLOY_USER:-}       # SEPARATE API user: update one rules file + restart, nothing else
+                                            # (Wazuh 5.x: an indexer user with the Content Manager role instead)
       password: ${PROD_DEPLOY_PASSWORD:-}
       file: wdt_rules.xml       # etc/rules/<file> on the manager (master in a cluster)
       id_min: 100000            # drafts with IDs outside this range are refused

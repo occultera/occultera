@@ -48,6 +48,7 @@ from .watch import WatchMixin
 from .wazuh.api import WazuhAPI
 from .wazuh.indexer import Indexer
 from .wazuh.schema import bind as bind_schema
+from .wazuh.v5.adapt import adapt as adapt_clients
 from .weekly import WeeklyMixin
 
 log = logging.getLogger("wdt")
@@ -85,7 +86,10 @@ class Runtime(KnowledgeIOMixin, RunMixin, ExternalMixin, ReviewMixin, RuleDeploy
             ix: Any
             api: Any
             store: Any
-            if demo:
+            if demo and str(e.wazuh_version) == "5":
+                from .demo5 import FakeV5API, FakeV5Indexer
+                ix, api, store = FakeV5Indexer(), FakeV5API(), MemoryStore()
+            elif demo:
                 from .demo import FakeAPI, FakeIndexer
                 ix, api, store = FakeIndexer(), FakeAPI(), MemoryStore()
             else:
@@ -93,6 +97,7 @@ class Runtime(KnowledgeIOMixin, RunMixin, ExternalMixin, ReviewMixin, RuleDeploy
                 api = WazuhAPI(e.api) if e.api else None
                 store = IndexStore(ix, e.storage_prefix)
             self.envs[e.id] = EnvRuntime(e, ix, api, store)
+            adapt_clients(self.envs[e.id])   # wazuh_version: 5 reads through the 5.x adapters; 4.x unchanged
 
     # ------------------------------------------------------------ helpers
     def llm_cfg(self, env: Environment) -> LLMConfig:
@@ -110,6 +115,11 @@ class Runtime(KnowledgeIOMixin, RunMixin, ExternalMixin, ReviewMixin, RuleDeploy
 
     def lang(self, env: Environment) -> str:
         return self.settings.lang_for(env)
+
+    async def resolve_wazuh_versions(self) -> None:
+        """Bind the detected Wazuh schema for every ``wazuh_version: auto`` environment."""
+        from .wazuh.resolve import resolve_all
+        await resolve_all(self.envs.values())
 
     def get(self, env_id: str) -> EnvRuntime:
         if env_id not in self.envs:

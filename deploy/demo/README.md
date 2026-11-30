@@ -1,14 +1,22 @@
 # Public demo (demo.occultera.dev)
 
-A read-only Occultera with synthetic data that anyone can open without a password. It needs 0.16.0 or later
-(`WDT_PUBLIC_DEMO`); use the first release that contains it.
+An Occultera with synthetic data that anyone can open without a password, with two sources: "Demo Wazuh"
+(4.x) and "Demo Wazuh 5.0 (preview)" — the same story in the 5.0 shape (findings, events and state indices, rule
+UUIDs, severities), read through the real 5.x adapter. The 5.x source adds a stock rule that fires every hour on
+the anacron cron line (known noise) and `sudo cat /etc/shadow` that no rule reports: the AI drafts a Sigma-style
+rule for it, and "Approve and deploy" takes it through an in-memory Content Manager (draft → test → logtest →
+live); the live rule finds the event. Two sources and `WDT_PUBLIC_DEMO=full` need 0.19.0 or later; read-only
+(`WDT_PUBLIC_DEMO=true`) works from 0.16.0.
 
 What makes it safe to publish:
 
 - `WDT_DEMO=true`: synthetic alerts and vulnerabilities in memory, no Wazuh, no indexer, `LLM_PROVIDER=mock` (no model,
   no API key). Nothing is stored; a restart resets everything.
-- `WDT_PUBLIC_DEMO=true`: every visitor is a **viewer** — reads everything, changes nothing (no runs, no decisions,
-  no settings). The switch is ignored unless `WDT_DEMO=true`, so it cannot open a real installation.
+- `WDT_PUBLIC_DEMO=full`: every visitor is an **admin** — AI rounds (mock model), decisions, settings, rule
+  deployment into the in-memory stand-ins. Nothing reaches outside: notification channels, LLM keys, backup
+  targets and integrations are only ever read from the environment, and they stay empty. Visitors share one state;
+  the nightly restart resets it. `WDT_PUBLIC_DEMO=true` makes every visitor a read-only **viewer** instead. The
+  switch is ignored unless `WDT_DEMO=true`, so it cannot open a real installation.
 - `APP_PASSWORD` is a long random value nobody needs; `MCP_TOKEN` and every notification channel stay empty.
 - The container runs non-root, with a read-only root filesystem and no capabilities.
 

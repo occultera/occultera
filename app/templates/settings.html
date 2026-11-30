@@ -149,6 +149,21 @@
     <h3>{{ _('mask.allow') }}</h3>
     <textarea data-allow rows="3" class="mono" placeholder="noreply@example\.com&#10;svc-[a-z]+@example\.com">{{ st.mask.allow|join('\n') }}</textarea>
     <p class="small muted">{{ _('mask.allow_help') }}</p>
+    <h3 id="fields">{{ _('mask.fields') }}</h3>
+    <label class="chk"><input type="checkbox" data-fields-on {{ 'checked' if st.mask.fields_on }}> {{ _('mask.fields_on') }}</label>
+    <p class="small muted">{{ _('mask.fields_help') }}</p>
+    <div class="row"><input type="search" data-field-filter placeholder="{{ _('mask.f_filter') }}" aria-label="{{ _('mask.f_filter') }}">
+      <button type="button" class="btn small" data-fields-reset>{{ _('mask.f_reset') }}</button></div>
+    {% for sent in (true, false) %}
+    <details {{ 'open' if sent }}><summary class="small"><b>{{ _('mask.f_sent') if sent else _('mask.f_dict') }}</b>
+      ({{ field_rows|selectattr('sent', 'equalto', sent)|list|length }})</summary>
+    <table class="tbl small" data-field-table><thead><tr><th>{{ _('mask.f_field') }}</th><th>{{ _('mask.f_alias') }}</th><th>{{ _('mask.f_action') }}</th><th>{{ _('mask.f_default') }}</th></tr></thead><tbody>
+      {% for r in field_rows if r.sent == sent %}{% set cur = st.mask.fields.get(r.field, r.default) %}
+      <tr data-field-row="{{ r.field }} {{ r.alias }}"><td><code>{{ r.field }}</code></td><td>{% if r.alias %}<code>{{ r.alias }}</code>{% endif %}</td>
+        <td><select data-field="{{ r.field }}" data-default="{{ r.default }}" aria-label="{{ r.field }}">{% for a in ('allow', 'anonymize', 'never') %}<option value="{{ a }}" {{ 'selected' if a == cur }}>{{ _('mask.a_' ~ a) }}</option>{% endfor %}</select></td>
+        <td class="muted">{{ _('mask.a_' ~ r.default) }}</td></tr>{% endfor %}
+    </tbody></table></details>
+    {% endfor %}
     <h3>{{ _('mask.preview') }}</h3>
     <textarea data-preview-in rows="4" placeholder="{{ _('mask.preview_ph') }}"></textarea>
     <div class="row"><button type="button" class="btn small" data-preview="/api/e/{{ env.id }}/settings/mask/preview">{{ _('mask.preview_run') }}</button><span class="small muted">{{ _('mask.preview_help') }}</span></div>

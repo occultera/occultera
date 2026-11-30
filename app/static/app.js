@@ -158,6 +158,31 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // MCP access: personal tokens (app/web/mcp_access.py)
+  const mf = document.querySelector("[data-mcp-new]");
+  if (mf) mf.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const f = new FormData(mf);
+    try {
+      const r = await api("/api/mcp/tokens", "POST",
+        { name: f.get("name"), scope: f.get("scope"), days: parseInt(f.get("days"), 10) });
+      const box = document.querySelector("[data-mcp-result]");
+      box.querySelector('[data-snip="token"]').textContent = r.token;
+      Object.entries(r.snippets || {}).forEach(([k, v]) => {
+        const el = box.querySelector(`[data-snip="${k}"]`);
+        if (el) el.textContent = v;
+      });
+      box.hidden = false;
+      mf.reset();
+      box.scrollIntoView({ behavior: "smooth" });
+    } catch (e) { alertInline(mf, e.message); }
+  });
+  document.querySelectorAll("[data-mcp-revoke]").forEach(b => b.addEventListener("click", async () => {
+    if (!confirm(b.dataset.confirm || tr("sure"))) return;
+    try { await api(`/api/mcp/tokens/${b.dataset.mcpRevoke}/revoke`, "POST"); location.reload(); }
+    catch (e) { alertInline(b.parentElement, e.message); }
+  }));
+
   // copy code
   document.querySelectorAll("[data-copy-prev]").forEach(b => b.addEventListener("click", () => {
     copyText(b.previousElementSibling.textContent, b);
@@ -363,15 +388,16 @@ document.addEventListener("DOMContentLoaded", () => {
       const form = document.createElement("div");
       form.className = "kform";
       const xmlPre = card.querySelector("pre.code"), isDraft = !!card.querySelector(".rd-out");
+      const yaml = !!xmlPre && xmlPre.dataset.fmt === "yaml";
       form.innerHTML = `<input value="${escapeHtml(t.textContent)}"><textarea rows="5" data-body></textarea>`
-        + (isDraft ? `<label class="small muted">Rule XML</label><textarea rows="10" class="mono" data-xml></textarea>` : "")
+        + (isDraft ? `<label class="small muted">${yaml ? "Rule (YAML, Wazuh 5.x)" : "Rule XML"}</label><textarea rows="10" class="mono" data-xml></textarea>` : "")
         + `<div class="row"><button class="btn small primary">${escapeHtml(tr("save"))}</button></div>`;
       fetchBody(card, form.querySelector("[data-body]"));
       if (isDraft) form.querySelector("[data-xml]").value = xmlPre ? xmlPre.textContent.trim() : "";
       card.appendChild(form); ed.disabled = true;
       form.querySelector("button").addEventListener("click", async () => {
         const data = { title: form.querySelector("input").value, body: form.querySelector("[data-body]").value };
-        if (isDraft) data.xml = form.querySelector("[data-xml]").value;
+        if (isDraft) data[yaml ? "rule" : "xml"] = form.querySelector("[data-xml]").value;
         try { await api(url, "POST", data); location.reload(); } catch (e) { alertInline(form, e.message); }
       });
     });
@@ -477,7 +503,8 @@ function cardReport(card) {
   const out = card.querySelector(".rd-out");
   if (out && !out.hidden && out.innerText.trim()) lines.push("", out.innerText.trim());
   else if (steps.length) lines.push("", ...steps);
-  const xml = card.querySelector("pre.code"); if (xml) lines.push("", "```xml", xml.textContent.trim(), "```");
+  const xml = card.querySelector("pre.code");
+  if (xml) lines.push("", "```" + (xml.dataset.fmt === "yaml" ? "yaml" : "xml"), xml.textContent.trim(), "```");
   return lines.filter((x, i) => x || lines[i - 1]).join("\n");
 }
 
@@ -567,7 +594,10 @@ function maskProfile(form) {
   const disabled = [];
   form.querySelectorAll("[data-detector]").forEach(i => { if (!i.checked && !i.disabled) disabled.push(i.dataset.detector); });
   const allow = form.querySelector("[data-allow]").value.split("\n").map(s => s.trim()).filter(Boolean);
-  return { custom, allow, disabled };
+  const fields = {};   // field policy: only what differs from the default (the server keeps only that, too)
+  form.querySelectorAll("select[data-field]").forEach(s => { if (s.value !== s.dataset.default) fields[s.dataset.field] = s.value; });
+  const on = form.querySelector("[data-fields-on]");
+  return { custom, allow, disabled, fields, fields_on: !!(on && on.checked) };
 }
 
 async function fileB64(file) {
@@ -588,6 +618,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }));
 
   document.querySelectorAll("form[data-mask]").forEach(form => {
+    const flt = form.querySelector("[data-field-filter]");
+    if (flt) flt.addEventListener("input", () => {
+      const q = flt.value.trim().toLowerCase();
+      form.querySelectorAll("[data-field-row]").forEach(tr => { tr.hidden = !!q && !tr.dataset.fieldRow.toLowerCase().includes(q); });
+    });
+    const rst = form.querySelector("[data-fields-reset]");
+    if (rst) rst.addEventListener("click", () => form.querySelectorAll("select[data-field]").forEach(s => { s.value = s.dataset.default; }));
     const save = async confirmOff => {
       try {
         await api(form.dataset.mask, "POST", { mask: maskProfile(form), confirm: confirmOff });

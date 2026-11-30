@@ -33,6 +33,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from .names_tr import GIVEN_NAMES
+from .privacy_fields import scrub as _scrub_known
 
 # ------------------------------------------------------------------ validators
 
@@ -324,6 +325,7 @@ class Masker:
     def mask(self, text: str) -> str:
         if not self.enabled or not text:
             return text
+        text = _scrub_known(self.scope, text)          # field policy: registered identities (privacy_fields.py)
         for d in DETECTORS:
             if d.kind not in self.kinds:
                 continue
@@ -396,10 +398,12 @@ def masker_for(env, profile=None) -> Masker | None:
 def profile_info(env, profile=None) -> dict:
     """What a run records about the masking in force (no patterns, no values)."""
     p = getattr(env, "privacy", None)
+    on = bool(getattr(profile, "fields_on", False))     # field policy (privacy_fields.py): recorded when it is on
     return {"mode": getattr(p, "mode", "off"), "ips": getattr(p, "ips", "keep"),
             "profile_version": int(getattr(profile, "version", 0) or 0),
             "custom": [d.name for d in getattr(profile, "custom", None) or []],
-            "disabled": list(getattr(profile, "disabled", None) or [])}
+            "disabled": list(getattr(profile, "disabled", None) or []),
+            **({"fields_on": True, "fields": dict(getattr(profile, "fields", None) or {})} if on else {})}
 
 
 # ------------------------------------------------------------------ LLM wrapper

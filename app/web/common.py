@@ -26,15 +26,25 @@ log = logging.getLogger("wdt")
 APP_PASSWORD = os.environ.get("APP_PASSWORD", "")
 VIEWER_PASSWORD = os.environ.get("VIEWER_PASSWORD", "")   # optional read-only role
 AUTH_DISABLED = os.environ.get("AUTH_DISABLED", "").lower() in ("1", "true", "yes")
-# Public demo (demo.occultera.dev): synthetic data only, every visitor is a read-only viewer without a password.
-# Ignored unless WDT_DEMO is on too, so a real installation can never be opened by this switch.
+# Public demo (demo.occultera.dev): synthetic data only, no password. WDT_PUBLIC_DEMO=true: every visitor is a
+# read-only viewer; WDT_PUBLIC_DEMO=full: every visitor is an admin (runs, decisions, settings, rule deployment
+# into the in-memory stand-ins — nothing in the demo reaches outside, addresses and keys come from the
+# environment only). Ignored unless WDT_DEMO is on too, so a real installation can never be opened by this switch.
 def public_demo_enabled(env=os.environ) -> bool:
     yes = ("1", "true", "yes")
-    return (env.get("WDT_PUBLIC_DEMO", "").lower() in yes and env.get("WDT_DEMO", "").lower() in yes
+    return (env.get("WDT_PUBLIC_DEMO", "").lower() in (*yes, "full") and env.get("WDT_DEMO", "").lower() in yes
             and env.get("AUTH_DISABLED", "").lower() not in yes)
 
 
+def public_demo_role(env=os.environ) -> str | None:
+    """The role every visitor of the public demo gets: ``admin`` (``full``), ``viewer`` (``true``) or none."""
+    if not public_demo_enabled(env):
+        return None
+    return "admin" if env.get("WDT_PUBLIC_DEMO", "").lower() == "full" else "viewer"
+
+
 PUBLIC_DEMO = public_demo_enabled()
+PUBLIC_DEMO_ROLE = public_demo_role()
 SECRET = (os.environ.get("APP_SECRET") or secrets.token_hex(32)).encode()
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
 COOKIE = "wdt_session"
@@ -235,7 +245,7 @@ def role(request: Request) -> str | None:
     if AUTH_DISABLED:
         return sso_role(request)
     r = valid(request.cookies.get(COOKIE))
-    return r or ("viewer" if PUBLIC_DEMO else None)
+    return r or ((PUBLIC_DEMO_ROLE or "viewer") if PUBLIC_DEMO else None)
 
 
 def actor(request: Request) -> str:
@@ -261,6 +271,12 @@ def visible(request: Request) -> list:
     return [r for r in request.app.state.rt.envs.values() if authz.may_access_env(role_, r.env.id)]
 
 
+def _v5_envs(rts) -> set[str]:
+    """Environments on Wazuh 5.x: their pages say that 5.x support is in test mode (preview) until 1.0."""
+    from ..wazuh.schema import schema_for
+    return {r.env.id for r in rts if schema_for(r.env).version == 5}
+
+
 def ctx(request: Request, **kw):
     lang = ui_lang(request)
     rt = request.app.state.rt
@@ -270,13 +286,14 @@ def ctx(request: Request, **kw):
     return {"envs": [r.env for r in visible(request)], "demo": rt.demo, "app_title": rt.settings.app.title,
             "auth": not AUTH_DISABLED, "lang": lang, "_": lambda key, **a: t(lang, key, **a),
             "deploy_any": any(rt.deploy_ready(r.env) for r in visible(request)), "path": request.url.path,
-            "viewer": role_ == "viewer", "can": can, "public_demo": PUBLIC_DEMO, "viewer_enabled": bool(VIEWER_PASSWORD), "role": role_,
+            "viewer": role_ == "viewer", "can": can, "public_demo": PUBLIC_DEMO, "public_demo_full": PUBLIC_DEMO_ROLE == "admin", "viewer_enabled": bool(VIEWER_PASSWORD), "role": role_,
             "who": sso_user(request) if AUTH_DISABLED else None,
             "storage_errors": getattr(request.state, "storage_errors", []), "request_id": REQUEST_ID.get(),
             "storage_lost": [{**x, "env": r.env.id} for r in visible(request)
                              for x in (getattr(r.store, "health", None) or {}).get("lost") or []],
             "ftext": lambda f, context=None: finding_text(f, lang, context),
             "qtext": lambda q, context=None: question_text(q, lang, context),
+            "v5_envs": _v5_envs(visible(request)),
             "pulse_ids": {r.env.id for r in visible(request)
                           if rt.demo or (getattr(r, "sources", None) or {}).get("prometheus")},
             **kw}

@@ -51,6 +51,22 @@ What it is **not**: a DLP product. Free-text names ("Betül Eser") and usernames
 are not detected. Combine it with a provider under a data-processing agreement, or a local model, for regulated
 data.
 
+### Field policy (settings page → Personal data masking → Field policy)
+
+On top of the value scan, each field can be set to **allow** (sent; the value scan still runs on it),
+**anonymize** (a reversible pseudonym such as `<host:3f9a…>`) or **never** (not sent at all), as in the Wazuh 5.x
+AI Assistant. The table lists the fields Occultera sends to the AI (4.x names, also used on 5.x) and the Wazuh 5.x
+field vocabulary; a 5.x name with a 4.x equivalent governs it. Defaults: host, user and IP identities are
+anonymized, everything else allowed — including `process.command_line`, which detections need (the value scan
+still masks secrets and personal data inside it).
+Built-in accounts (`root`, `nobody`, `daemon`, `SYSTEM` …) are not pseudonymised: they are not personal data, and
+"ran as root" is what an analysis needs to see.
+
+An anonymized value is replaced wherever it appears in the text sent to the model — in a log line, a file path or
+a count table — not only in its own field; tools map the pseudonyms back. Off by default: with the switch off
+nothing changes. The policy is part of the masking profile (versioned, recorded with each run, exported and
+imported with it).
+
 ## 2. Detection in the logs (`detect: true`)
 
 Every run scans a sample of the window's alerts — the newest `detect_sample` plus five from each of the 40

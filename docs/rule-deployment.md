@@ -159,3 +159,54 @@ The check refuses such drafts and suggests a name; if you keep level-lowering ru
 - A restart briefly pauses analysis. Deploying during an incident is your call.
 - Everything the application wrote is in one file — `grep wdt:begin /var/ossec/etc/rules/wdt_rules.xml`
   lists it, and deleting the file plus a restart removes it all.
+
+## Wazuh 5.x (preview)
+
+On a Wazuh 5.x environment the same buttons work on **Sigma-style YAML** drafts, through the indexer's
+**Content Manager** instead of a rules file on the manager. Tested against Wazuh 5.0.0-rc2; re-checked at 5.0 GA.
+Technical details and the release-candidate pitfalls: [wazuh5-schema.md](wazuh5-schema.md#custom-rules-and-logtest-indexer-content-manager).
+
+**What "Approve and deploy" does on 5.x**
+
+1. **Checks the draft** — valid YAML, a title, a detection with a condition naming defined selections, a
+   severity level (`informational` … `critical`), dotted tags only, Wazuh Common Schema field names (4.x names
+   such as `data.srcip` are refused).
+2. **Draft space** — creates the rule's own integration `occultera-custom-<draft id>` and the rule (or updates
+   it when it was deployed before).
+3. **Test space** — promotes, then checks that the rule really arrived (the Content Manager reports success
+   even when its sync failed).
+4. **Logtest** — replays the draft's test events in the test space: every "must match" event must match and
+   every "must not match" event must not. The events are real documents the AI selected with a query when it
+   proposed the draft. With `require_tests: true` a draft without test events is refused.
+5. **Live** — promotes to the custom space and creates the rule's Security Analytics detector (every 2 minutes
+   over `wazuh-events-v5-*`); findings go to `wazuh-findings-v5-*` like the standard ones.
+6. **Rollback** — any failure before step 5 removes the new rule again (or restores the previous version of an
+   updated one); a rollback is itself checked and reported as failed when it did not take.
+
+**Noisy standard rules.** The standard ruleset cannot be changed from Occultera, and 5.0.0-rc2 has no supported
+way to tune one standard rule: the user overrides of the standard space cover only whole integrations (on/off,
+detector on/off) and filters, which drop the events before detection; removing a rule from the standard detector
+through Security Analytics is undone by the next content rebuild. So on 5.x the AI (and "Propose a draft" on the
+noise map) proposes **known noise** — a `baseline` knowledge entry with the rule's UUID, what is routine and what
+would be abnormal — and a `request` describing the change the rule needs in Wazuh. Once a person approves the
+baseline, reports treat the rule as known noise and the watch stops announcing it (critical findings are never
+muted this way).
+
+**Remove from Wazuh** deletes the detector, the rule and its integration from draft, test and custom, verified.
+"Commands" lists the Content Manager calls with the rule, for doing it by hand. The what-if replay and the 4.x
+promotion into a local rules file do not exist on 5.x.
+
+**Configuration** is the same `rule_deploy` block; on 5.x `username`/`password` are an **indexer** user (the
+manager API is not used for rules). `file`, `id_min`/`id_max` and `restart_timeout` are 4.x only.
+
+**Indexer user.** The Content Manager in 5.0.0-rc2 runs part of its work with the caller's permissions, so the
+user needs more than the REST actions — a dedicated role, for example `occultera_deploy`:
+
+| Kind | Permissions |
+|---|---|
+| Cluster | `cluster:admin/content_manager/*`, `cluster:monitor/content_manager/*`, `cluster:admin/opensearch/securityanalytics/*`, `cluster_composite_ops`, `indices:data/read/scroll`, `indices:data/read/scroll/clear` |
+| `wazuh-threatintel-*`, `.opensearch-sap-*` | `read`, `crud`, `create_index`, `indices:admin/exists`, `indices:admin/get`, `indices:admin/mapping/put`, `indices:admin/refresh*`, `indices:admin/aliases/get` |
+| `wazuh-events-v5-*` | `read`, `indices:admin/mappings/get`, `indices:admin/resolve/index` (Security Analytics refuses a detector whose user cannot read its sources) |
+
+With `crud` on `wazuh-threatintel-*` this user could also change the standard ruleset directly: keep its password
+as safe as the indexer admin's and do not reuse it elsewhere.

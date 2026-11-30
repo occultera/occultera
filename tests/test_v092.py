@@ -37,8 +37,8 @@ def c():
 
 def _settings():
     s = load_settings(os.path.join(ROOT, "config/demo.yaml"))
-    e = s.environments[0]
-    e.rule_deploy = e.rule_deploy.model_copy(update={"enabled": False})
+    for e in s.environments:                        # the demo has a 4.x and a 5.x source
+        e.rule_deploy = e.rule_deploy.model_copy(update={"enabled": False})
     return s
 
 
@@ -85,7 +85,8 @@ def test_startup_reports_missing_or_short_pseudonym_key():
     assert any("shorter than 16" in x for x in w)
     _, w = security.validate(s, {"PRIVACY_SALT": "x" * 40})
     assert not any("PRIVACY_SALT" in x for x in w)
-    s.environments[0].privacy = s.environments[0].privacy.model_copy(update={"mode": "off"})
+    for e in s.environments:                       # the demo has a 4.x and a 5.x environment
+        e.privacy = e.privacy.model_copy(update={"mode": "off"})
     _, w = security.validate(s, {})
     assert not any("PRIVACY_SALT" in x for x in w)
 

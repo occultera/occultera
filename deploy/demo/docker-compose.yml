@@ -1,12 +1,12 @@
 # Public read-only demo (see README.md). Needs .env with TUNNEL_TOKEN, APP_PASSWORD, APP_SECRET.
 services:
   occultera-demo:
-    image: ghcr.io/occultera/occultera:latest     # a release that contains WDT_PUBLIC_DEMO
+    image: ghcr.io/occultera/occultera:latest     # 0.19.0 or later (WDT_PUBLIC_DEMO=full, the 5.x demo source)
     container_name: occultera-demo
     restart: unless-stopped
     environment:
       WDT_DEMO: "true"
-      WDT_PUBLIC_DEMO: "true"
+      WDT_PUBLIC_DEMO: "full"        # every visitor is an admin; "true": read-only viewers
       LLM_PROVIDER: mock
       APP_LANGUAGE: en
       TZ: UTC
@@ -21,7 +21,7 @@ services:
     cap_drop: [ALL]
     deploy:
       resources:
-        limits: {cpus: "1", memory: 512m}
+        limits: {cpus: "1", memory: 768m}   # a Wazuh 4.x and a 5.0 demo environment in memory
 
   cloudflared:
     image: cloudflare/cloudflared:2026.11.0

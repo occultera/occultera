@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ _('mca.title') }} · {{ app_title }}{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div class="titles"><div class="eyebrow">MCP</div><h1>{{ _('mca.title') }}</h1>
+    <div class="sub">{{ _('mca.intro') }}</div></div>
+</div>
+
+{% if not on %}
+<section class="card"><p><span class="pill gray">{{ _('ab.off') }}</span> {{ _('mca.off') }}</p>
+  {% if operator %}<p class="small muted">{{ _('mca.operator_note') }}</p>{% endif %}</section>
+{% else %}
+<section class="card">
+  <h2>{{ _('mca.new') }}</h2>
+  <form class="mca-form" data-mcp-new>
+    <label>{{ _('mca.name') }} <input name="name" required maxlength="40" placeholder="{{ _('mca.name_ph') }}"></label>
+    <label>{{ _('mca.scope') }}
+      <select name="scope">
+        <option value="read">{{ _('mca.scope_read') }}</option>
+        {% if is_admin %}<option value="write">{{ _('mca.scope_write') }}</option>{% endif %}
+      </select></label>
+    <label>{{ _('mca.expiry') }}
+      <select name="days">{% for d in expiry %}<option value="{{ d }}" {{ 'selected' if d == 90 }}>{{ _('mca.days', n=d) if d else _('mca.never') }}</option>{% endfor %}</select></label>
+    <button class="btn primary" type="submit">{{ _('mca.create') }}</button>
+  </form>
+  <p class="small muted">{{ _('mca.envs') }} {% for e in envs %}<code>{{ e }}</code>{% if not loop.last %} · {% endif %}{% else %}—{% endfor %}
+    · {{ _('mca.limit', n=max_per_owner) }}{% if not is_admin %} · {{ _('mca.viewer_note') }}{% endif %}</p>
+
+  <div class="mca-result" data-mcp-result hidden>
+    <p class="banner small">{{ _('mca.once') }}</p>
+    <h3>{{ _('mca.token') }}</h3>
+    <pre data-snip="token"></pre><button class="btn small" type="button" data-copy-prev>{{ _('rep.copy') }}</button>
+    <h3>Claude Code</h3>
+    <pre data-snip="claude_code"></pre><button class="btn small" type="button" data-copy-prev>{{ _('rep.copy') }}</button>
+    <h3>{{ _('mca.c_json') }}</h3>
+    <pre data-snip="json"></pre><button class="btn small" type="button" data-copy-prev>{{ _('rep.copy') }}</button>
+    <h3>VS Code (<code>.vscode/mcp.json</code>)</h3>
+    <pre data-snip="vscode"></pre><button class="btn small" type="button" data-copy-prev>{{ _('rep.copy') }}</button>
+    <h3>{{ _('mca.c_desktop') }}</h3>
+    <p class="small">{{ _('mca.c_desktop_help') }} <a href="{{ bridge_url }}">occultera-mcp.py</a></p>
+    <pre data-snip="desktop"></pre><button class="btn small" type="button" data-copy-prev>{{ _('rep.copy') }}</button>
+    <h3>{{ _('mca.c_test') }}</h3>
+    <pre data-snip="test"></pre><button class="btn small" type="button" data-copy-prev>{{ _('rep.copy') }}</button>
+  </div>
+  <p class="small muted">{{ _('mca.url') }} <code>{{ url }}</code></p>
+</section>
+
+<section class="card">
+  <h2>{{ _('mca.list') }}</h2>
+  {% if tokens %}
+  <table class="tbl small">
+    <thead><tr><th>{{ _('mca.col_name') }}</th>{% if is_admin %}<th>{{ _('mca.col_owner') }}</th>{% endif %}<th>{{ _('mca.scope') }}</th>
+      <th>{{ _('mca.envs') }}</th><th>{{ _('mca.col_created') }}</th><th>{{ _('mca.col_expires') }}</th><th>{{ _('mca.col_last') }}</th><th></th></tr></thead>
+    <tbody>
+    {% for tk in tokens %}
+    <tr class="{{ 'muted' if tk.expired }}">
+      <td>{{ tk.name }}<br><code class="small">{{ tk.hint }}</code></td>
+      {% if is_admin %}<td>{{ tk.owner }}</td>{% endif %}
+      <td>{{ _('mca.scope_' ~ tk.scope) }}</td>
+      <td>{{ tk.envs|join(', ') }}</td>
+      <td>{{ (tk.created_at or '')[:10] }}</td>
+      <td>{% if tk.expired %}<span class="pill gray">{{ _('mca.expired') }}</span>{% else %}{{ (tk.expires_at or '')[:10] or _('mca.never') }}{% endif %}</td>
+      <td>{{ (tk.last_used_at or '—')[:16]|replace('T', ' ') }}</td>
+      <td><button class="btn small danger" type="button" data-mcp-revoke="{{ tk.id }}" data-confirm="{{ _('mca.revoke_confirm', name=tk.name) }}">{{ _('mca.revoke') }}</button></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">{{ _('mca.none') }}</p>{% endif %}
+  {% if operator %}<p class="small muted">{{ _('mca.operator_note') }}</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

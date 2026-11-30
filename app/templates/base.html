@@ -60,6 +60,7 @@
     {% endif %}
   </nav>
   <div class="sfoot">
+    {% if not public_demo %}<a href="/mcp-access" class="{{ 'on' if path == '/mcp-access' }}"><svg viewBox="0 0 24 24"><path d="M15 7a4 4 0 1 1-3.5 6L5 19.5 3.5 18l1.5-1.5L3.5 15 5 13.5l1.5 1.5 4-4A4 4 0 0 1 15 7zM16 10.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/></svg><span>{{ _('mca.nav') }}</span></a>{% endif %}
     <a href="/about" class="{{ 'on' if path == '/about' }}"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5"/></svg><span>{{ _('nav.about') }}</span></a>
     {% if who or auth %}<div class="who" title="{{ _('nav.signed_in', who=who or _('role.' ~ (role or 'admin'))) }}">
       <span class="avatar">{{ ((who or role or 'a')[:1])|upper }}</span>
@@ -89,8 +90,8 @@
       {% if can.admin %}<a href="/e/{{ x.env }}/settings#lost">{{ _('stor.lost_open') }}</a>{% endif %}</div>{% endfor %}</div>
   </div>
   {% endif %}
-  <main>{% if public_demo %}<div class="banner public-demo small" role="note">{{ _('demo.public') }}
-    <a href="https://occultera.dev/">occultera.dev</a> · <a href="https://github.com/occultera/occultera">GitHub</a></div>{% endif %}{% block body %}{% endblock %}</main>
+  <main>{% if public_demo %}<div class="banner public-demo small" role="note">{{ _('demo.public_full' if public_demo_full else 'demo.public') }}
+    <a href="https://occultera.dev/">occultera.dev</a> · <a href="https://github.com/occultera/occultera">GitHub</a></div>{% endif %}{% if env is defined and env and env.id in v5_envs %}<div class="banner v5-preview small" role="note">{{ _('v5.test_mode') }} <a href="https://github.com/occultera/occultera/wiki/Wazuh-5" rel="noopener">Wazuh 5</a></div>{% endif %}{% block body %}{% endblock %}</main>
   <footer>Occultera {{ version }} · {{ _('footer.deploy') if deploy_any else _('footer') }} · <a href="/about">{{ _('nav.about') }}</a> · <a href="{{ SOURCE_URL }}" rel="noopener">{{ _('nav.source') }}</a> (AGPL-3.0)</footer>
 </div>
 </div>

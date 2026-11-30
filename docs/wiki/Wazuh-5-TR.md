@@ -1,10 +1,14 @@
 # Wazuh 5
 
-**Kimin için:** Wazuh kullanan ve 5.x'e geçmeyi planlayan herkes. **Durum:** Occultera **1.0** için planlandı.
-Wazuh 4.x tam olarak desteklenmeye devam ediyor; bu sayfadaki hiçbir şey çalışan bir kurulumu değiştirmez.
+**Kimin için:** Wazuh kullanan ve 5.x'e geçmeyi planlayan herkes. **Durum:** **Occultera 0.19'dan itibaren test modu (önizleme)**;
+Wazuh **5.0.0-rc2**'ye karşı geliştirildi ve test edildi. Test sistemlerinde kullanın; Wazuh 5.0 genel kullanıma
+çıkınca yeniden doğrulanacak ve Occultera **1.0** ile tam desteğe geçecek. O zamana kadar bir Wazuh sürümüyle alan
+adları ya da Content Manager davranışı değişebilir ve bir yama sürümüyle düzeltilir. Wazuh 4.x tam olarak desteklenmeye devam ediyor; 4.x ve 5.x ortamları aynı kurulumda yan
+yana çalışabilir.
 
-> Wazuh 5.0 sürüm adaylarına (rc1/rc2, Ekim–Kasım 2026) dayanır. 5.0 genel kullanıma çıkınca bu sayfa gözden
-> geçirilecek.
+> Wazuh 5.0 sürüm adaylarına (rc1/rc2, Ekim–Kasım 2026) dayanır. Alan adları, API yolları ve Content Manager
+> davranışı 5.0 genel kullanıma çıkınca yeniden denetlenecek. Teknik ayrıntılar:
+> [`docs/wazuh5-schema.md`](https://github.com/occultera/occultera/blob/main/docs/wazuh5-schema.md).
 
 ## Wazuh 5.0'da neler değişiyor
 
@@ -13,36 +17,40 @@ Wazuh 4.x tam olarak desteklenmeye devam ediyor; bu sayfadaki hiçbir şey çal�
 | Alarmlar | `wazuh-alerts-4.x-*` | olaylar `wazuh-events-v5-*`, tespitler `wazuh-findings-v5-*`, durum `wazuh-states-*` | toplama, nöbet ve MCP araçları yeni indeksleri okur |
 | Alan adları | `rule.level`, `rule.description`, `agent.name`, `data.srcip` | Wazuh Common Schema: `wazuh.rule.level`, `wazuh.rule.title`, `wazuh.agent.name`, `source.ip` | her sorgu bir alan eşlemesinden geçer |
 | Önem | sayı, 0–16 | informational, low, medium, high, critical | eşikler ve grafikler kategori kullanır |
-| Algılama | Manager'da XML kurallar | Indexer'da Sigma uyumlu detector'lar | kural taslakları Sigma taslağı olur |
+| Algılama | Manager'da XML kurallar | Indexer'da Security Analytics dedektörlerinin çalıştırdığı Sigma tarzı kurallar | kural taslakları Sigma tarzı YAML'dır, indexer Content Manager üzerinden dağıtılır |
 | Özel XML kurallar | var | otomatik taşınmıyor | aşağıdaki geçiş aracına bakın |
-| Kural testi | `wazuh-logtest`, API `/logtest` | dashboard'a ve API'ye taşındı | iki yönlü logtest şimdilik yalnız 4.x'te |
-| Kural kimliği | sayı (5710) | UUID | gürültü haritası ve bilgi tabanı kural kimliği ve başlığıyla eşleşir |
+| Kural testi | `wazuh-logtest`, API `/logtest` | indexer Content Manager (`/_plugins/_content_manager/logtest`) | iki sürümde de iki yönlü logtest: Occultera kural canlıya çıkmadan gerçek olayları oynatır |
+| Kural kimliği | sayı (5710) | UUID (özel kurallarda alan başına bir Security Analytics kimliği) | gürültü haritası ve bilgi tabanı kural kimliği ve başlığıyla eşleşir |
 | Manager yolları | `/var/ossec`, `ossec.conf` | `/var/wazuh-manager`, `wazuh-manager.conf` | promotion betikleri |
 | Indexer | OpenSearch 2.x | OpenSearch 3.x | sorgular ikisinde de test edilir |
 
-## Durum (22 Kasım 2026)
+## Durum (29 Kasım 2026)
 
 | Parça | Durum | Nerede |
 |---|---|---|
 | Occultera ile Wazuh arasında şema katmanı (4.x sorguları değişmedi, altın rapor) | ✅ yayında | 0.18.0 |
-| Bağlantı testinde Wazuh sürüm algılama | ✅ yayında | 0.18.0 |
 | Tek sorgu dili: AI ve MCP istemcileri 4.x alan adlarını kullanır, sürüme göre çevrilir | ✅ yayında | 0.18.0 |
 | Kural geçiş aracı, 4.x XML → Sigma (önizleme, alan adları 5.0 sürüm adaylarından) | 🚧 önizleme | 0.18.0 |
-| 5.x şeması: findings / events / states, kategorik önem, kural UUID'leri | ⬜ planlandı | 5.0 lab'ı gerekiyor |
-| 5.x'te araç sonuçlarının 4.x adlarına çevrilmesi | ⬜ planlandı | 5.x şemasıyla |
-| 5.x'te Sigma kural taslakları | ⬜ planlandı | |
-| demo5.occultera.dev ve 4.x / 5.x smoke-test matrisi | ⬜ planlandı | |
-| **Wazuh 5.x desteği** | ⬜ **Occultera 1.0**, Wazuh 5.0 genel kullanıma çıktıktan sonra | |
+| 5.x şeması: findings / events / states, kategorik önem, kural UUID'leri; ortam bazında `wazuh_version: auto` | 🧪 test modu | 0.19.0 |
+| 5.x'te araç sonuçlarının 4.x adlarına çevrilmesi; 5.x araştırma alanlarının sorgulanabilmesi | 🧪 test modu | 0.19.0 |
+| Ayarlanabilir önem bantları | 🧪 test modu | 0.19.0 |
+| 5.x'te Sigma tarzı kural taslakları ve tek tıkla dağıtım (draft → test → logtest → canlı) | 🧪 test modu | 0.19.0 |
+| Maskelenmiş 5.0 lab verisiyle 4.x / 5.x test matrisi | ✅ | 0.19.0 |
+| 4.x ve 5.0 kaynağı yan yana olan demo, tek tıkla kural dağıtımı dahil (`WDT_DEMO=true`) | ✅ | 0.19.0 |
+| **Wazuh 5.x tam desteği** | ⬜ **Occultera 1.0**, Wazuh 5.0 genel kullanıma çıktıktan sonra | |
 
-## Plan
+## Nasıl çalışır
 
-1. **Sürüm adaptörü** (geliştiriliyor). Wazuh'a bakan kod, 4.x ve 5.x uygulaması olan tek bir arayüzün arkasına
-   taşınıyor. Occultera sürümü Wazuh API'sinden ve indeks kalıplarından algılar; ortamda `wazuh_version: 4 | 5`
-   ile elle verilebilir. Rapor, nöbet, pano ve MCP sunucusu iki sürümde de aynı görünür.
-2. **Önem eşlemesi.** Wazuh, 4.x seviyeleriyle 5.x önem dereceleri arasında bir eşleme yayımlamıyor. Occultera'nın
-   varsayılanı (ortam başına değiştirilebilir):
+1. **Ortam başına sürüm.** `wazuh_version: auto` (varsayılan) her ortamın 4.x mi 5.x mi olduğunu açılışta ve
+   bağlantı testinde algılar; `4` ya da `5` sabitler. Bir 4.x ve bir 5.x ortamı yan yana çalışır.
+2. **AI için tek dil.** Raporlar, nöbet, pano ve MCP araçları iki sürümde de 4.x alan adlarını gösterir. 5.x'te AI,
+   4.x karşılığı olmayan alanları da sorgulayabilir (`process.command_line`, `event.action`, `user.effective.name`
+   …). 5.x'te log metni tam metin indekslenmediği için arama bir alan belirtir.
+3. **Önem eşlemesi.** Wazuh, 4.x seviyeleri ile 5.x önem kategorileri arasında bir eşleme yayımlamıyor.
+   Occultera'nın varsayılanı, ortam bazında `severity_bands` ile ayarlanabilir; bir bulgu bandının üst değerini
+   taşır:
 
-   | 4.x seviye | 5.x önem |
+   | 4.x seviyesi | 5.x önem |
    |---|---|
    | 0–3 | informational |
    | 4–6 | low |
@@ -50,11 +58,14 @@ Wazuh 4.x tam olarak desteklenmeye devam ediyor; bu sayfadaki hiçbir şey çal�
    | 10–12 | high |
    | 13–16 | critical |
 
-3. **5.x'te Sigma taslakları.** 4.x'te yapay zekâ, doğrulayıp test ettiğiniz ve uyguladığınız XML kurallar yazar
-   ([Kural yaşam döngüsü](Rule-Lifecycle-TR)). 5.x'te Sigma kuralı yazar; Wazuh içerik API'si oturunca onun
-   üzerinden uygulama da gelecek.
-4. **Kural geçiş aracı** (planlandı, 1.0'dan önce önizleme), aşağıda.
-5. **Wazuh 5.x desteği 1.0'da**, Wazuh 5.0 genel kullanıma çıktıktan sonra.
+4. **5.x'te kural taslakları.** AI, gerçek olayları seçen test sorgularıyla Sigma tarzı YAML kurallar önerir.
+   "Onayla ve dağıt", kuralı Content Manager'ın draft alanında oluşturur, test alanına alır, olayları logtest ile
+   oynatır (eşleşmeli / eşleşmemeli), custom (canlı) alanına alır ve dedektörünü başlatır; her adımdan sonra
+   indekslerde doğrulanır, hata olursa geri alınır. Standart Wazuh kuralları buradan değiştirilemez (5.0'da kural başına ayar yok):
+   gürültülü bir standart kural için AI bilinen gürültü (onaylanınca raporların ve nöbetin dikkate aldığı bir
+   baseline kaydı) ve Wazuh'ta yapılması gereken değişiklik için bir istek önerir. Bkz. [Kural dağıtımı](https://github.com/occultera/occultera/blob/main/docs/rule-deployment.md).
+5. **5.x'te olmayanlar:** XML kuralların what-if oynatması ve 4.x logtest / kural sorgulama araçları (sunucu API'si
+   bunları artık sunmuyor).
 
 ## Özel 4.x kuralları için geçiş aracı
 
@@ -68,13 +79,14 @@ Occultera içinden ya da uygulamanın geri kalanı olmadan tek başına kullanı
 | nöbet kurallarınız | 4.x alan adları Wazuh Common Schema'ya eşlenmiş aynı kurallar |
 
 Otomatik çevrilenler: alan eşleşmeleri, `match` / `regex`, gruplar, seviye → önem, MITRE ATT&CK.
-İncelemeye ayrılanlar: `if_sid` / `if_matched_sid` zincirleri, `frequency` / `timeframe`, CDB listeleri,
+İncelemeye ayrılanlar: `if_sid` / `if_matched_sid` zincirleri, `if_group` / `if_level` (5.x kuralları kural grubu ya da
+seviyesi taşımayan olaylar üzerinde çalışır), `frequency` / `timeframe`, CDB listeleri,
 `overwrite="yes"` kuralları, regex lehçe farkları. Özel decoder'lar ilk sürümde çevrilmez, raporlanır.
 
 ### Önizlemeyi deneyin (0.18)
 
 ```sh
-docker run --rm -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:0.18.1 \
+docker run --rm -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:0.19.0 \
   python -m app.migrate /w/local_rules.xml --events /w/alerts.jsonl --out /w/migrate-out --json
 ```
 
@@ -87,7 +99,8 @@ kural incelemeye listelenir. Alan adları 5.0 sürüm adaylarına göredir, GA'd
 
 ## Şimdi ne yapabilirsiniz
 
-- Üretimde Wazuh 4.x'te kalın; 5.0 yerinde bir yükseltme değil, bir geçiş.
+- Üretimde Wazuh 4.x'te kalın; 5.0 yerinde bir yükseltme değil, bir geçiş. 5.x desteği, Wazuh 5.0 genel
+  kullanıma çıkana kadar önizlemedir.
 - Özel kurallarınızı `local_rules.xml` ya da kendi ID aralığınızla ayrı dosyalarda tutun; geçiş aracı onları böyle
   bulur.
 - Bir 5.0 test sisteminiz var ve önizlemeyi denemek isterseniz hello@occultera.dev adresine yazın.

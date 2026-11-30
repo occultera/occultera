@@ -6,11 +6,14 @@ config/certs
 config/context/*
 !config/context/demo.md
 !config/context/example.md
+!config/context/demo5.md
 config/seed/*
 !config/seed/example.yaml
+!config/seed/demo5.yaml
 tests
 docs
 __pycache__
+.venv
 *.pyc
 .pytest_cache
 .ruff_cache

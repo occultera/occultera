@@ -70,6 +70,21 @@ you took before the upgrade.
 
 ## Version notes
 
+### 0.19.0
+
+- **No configuration change is required for Wazuh 4.x.** Replace the image (Kustomize `newTag` / `?ref=v0.19.0`,
+  Helm chart 0.9.0). 4.x behaves as before; the golden report is unchanged.
+- **Wazuh 5.x in test mode (preview).** `wazuh_version: auto` (the default) detects 5.x per environment; `5` pins
+  it. Tested against Wazuh 5.0.0-rc2 — use it on test systems; it is re-checked when Wazuh 5.0 is generally
+  available. Rule deployment on 5.x needs an **indexer** user with the Content Manager role
+  ([rule deployment](https://github.com/occultera/occultera/blob/main/docs/rule-deployment.md)).
+- **Field policy** (settings → personal data masking) is new and **off** by default.
+- **Personal MCP tokens are on by default:** `/mcp` now answers `401` instead of `404` when no `MCP_TOKEN` is set,
+  and every signed-in user can create a token on **MCP access**. Set `MCP_USER_TOKENS=false` to keep MCP off as
+  before. If an SSO proxy protects the UI, let `POST /mcp` past it (see [MCP](MCP)).
+- **Demo:** `WDT_DEMO=true` now opens two sources (Wazuh 4.x and 5.0); `WDT_PUBLIC_DEMO=full` makes every visitor
+  of a public demo an admin (`true` stays read-only).
+
 ### 0.18.1
 
 - **No configuration change is required.** Replace the image (Kustomize `newTag` / `?ref=v0.18.1`, Helm chart 0.8.3).

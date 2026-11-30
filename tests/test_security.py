@@ -197,8 +197,8 @@ def _prod_env(**kw):
 
 def _settings():
     s = load_settings(os.path.join(ROOT, "config/demo.yaml"))
-    e = s.environments[0]
-    e.rule_deploy = e.rule_deploy.model_copy(update={"enabled": False})   # no deploy user in this fixture
+    for e in s.environments:                        # the demo has a 4.x and a 5.x source
+        e.rule_deploy = e.rule_deploy.model_copy(update={"enabled": False})   # no deploy user in this fixture
     return s
 
 

@@ -55,9 +55,15 @@ async def seed_demo(rt) -> dict:
         if await er.repo.list_runs(1):
             continue
         now = datetime.now(UTC)
-        er.ix.alerts.extend(extra_alerts(now))
+        raw = getattr(er.ix, "raw", er.ix)
+        five = hasattr(raw, "findings")                          # the Wazuh 5.x demo (app/demo5.py)
+        if five:
+            from .demo5 import as_findings, rule_uuid
+            raw.findings.extend(as_findings(extra_alerts(now)))
+        else:
+            er.ix.alerts.extend(extra_alerts(now))
         await rt.save_settings(env_id, {
-            "watch": {"enabled": True, "rules": ["100213"]},
+            "watch": {"enabled": True, "rules": [rule_uuid("100213") if five else "100213"]},
             "mask": {"custom": [{"name": "x_order_no", "pattern": r"ORD-\d{6}",
                                  "description": "demo: order numbers in web logs"}],
                      "allow": [r"noreply@example\.com"], "disabled": []},

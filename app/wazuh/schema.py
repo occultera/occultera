@@ -33,6 +33,7 @@ class Schema:
     MITRE: str = "rule.mitre"
     MITRE_ID: str = "rule.mitre.id"
     MITRE_TACTIC: str = "rule.mitre.tactic"
+    MITRE_NAME: str = "rule.mitre.technique"     # technique names, in the order of MITRE_ID
     # where it came from
     AGENT_ID: str = "agent.id"
     AGENT_NAME: str = "agent.name"
@@ -96,6 +97,10 @@ class Schema:
     def can(self, capability: str) -> bool:
         return capability in self.capabilities
 
+    def for_env(self, env: Any) -> Schema:
+        """This schema with the environment's own settings (5.x: severity bands); 4.x has none."""
+        return self
+
 
 V4 = Schema(
     version=4, alerts_index="wazuh-alerts-4.x-*", vuln_index="wazuh-states-vulnerabilities-*",
@@ -138,6 +143,40 @@ def to_logical(name: str, schema: Schema | None = None) -> str:
             return k
     return name
 
+def dig(doc: Any, path: str) -> Any:
+    """The value at a dotted path of a nested document, None when absent."""
+    for p in path.split("."):
+        doc = doc.get(p) if isinstance(doc, dict) else None
+    return doc
+
+
+def to_logical_doc(src: dict, schema: Schema | None = None) -> dict:
+    """A document of the bound schema with 4.x field names, for what the AI reads (the same object on 4.x).
+
+    Only fields the schema names are kept, leaves only; when two 4.x names share one field the first wins."""
+    sc = schema or _CUR.get()
+    if sc is V4:
+        return src
+    out: dict[str, Any] = {}
+    seen: set[str] = set()
+    for logical, attr in LOGICAL.items():
+        phys = getattr(sc, attr)
+        v = dig(src, phys)
+        if v is None or isinstance(v, dict) or phys in seen:
+            continue
+        seen.add(phys)
+        cur = out
+        *head, last = logical.split(".")
+        for p in head:
+            nxt = cur.setdefault(p, {})
+            if not isinstance(nxt, dict):
+                break
+            cur = nxt
+        else:
+            cur[last] = v
+    return out
+
+
 # 5.x severity → the 4.x-style level Occultera uses for thresholds (Wazuh publishes no mapping; this is ours).
 SEVERITY_LEVELS = {"informational": 3, "low": 6, "medium": 9, "high": 12, "critical": 15}
 LEVEL_BANDS = ((0, 3, "informational"), (4, 6, "low"), (7, 9, "medium"), (10, 12, "high"), (13, 16, "critical"))
@@ -154,10 +193,15 @@ def severity_of(level: int) -> str:
 _CUR: contextvars.ContextVar[Schema] = contextvars.ContextVar("occultera_schema", default=V4)
 
 
+RESOLVED: dict[str, int] = {}   # env id -> major version found for wazuh_version: auto (wazuh/resolve.py)
+
+
 def schema_for(env: Any) -> Schema:
     v = getattr(env, "wazuh_version", None)
+    if v in (None, "auto"):
+        v = RESOLVED.get(getattr(env, "id", None) or "", 4)
     try:
-        return SCHEMAS[int(v)] if v not in (None, "auto") else V4
+        return SCHEMAS[int(v)].for_env(env)
     except (KeyError, TypeError, ValueError):
         return V4
 
@@ -192,3 +236,9 @@ class _Active:
 
 
 S: Schema = _Active()  # type: ignore[assignment]
+
+
+# The 5.x adapter (preview) registers next to V4. Imported last: it builds on Schema and LEVEL_BANDS above.
+from .v5.schema import V5  # noqa: E402
+
+SCHEMAS[5] = V5

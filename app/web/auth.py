@@ -111,6 +111,8 @@ def explicit_perm(method: str, path: str) -> str | None:
         return authz.RUN
     if path == "/logout":
         return authz.READ
+    if path == "/api/mcp/tokens" or (path.startswith("/api/mcp/tokens/") and path.endswith("/revoke")):
+        return authz.READ                # own MCP tokens; ownership checked in app/web/mcp_access.py
     if path.endswith("/deploy") or path.endswith("/undeploy") or path.endswith("/promoted"):
         return authz.DEPLOY
     if path.endswith("/effects") or path.endswith("/weekly/send"):
