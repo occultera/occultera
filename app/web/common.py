@@ -271,6 +271,12 @@ def visible(request: Request) -> list:
     return [r for r in request.app.state.rt.envs.values() if authz.may_access_env(role_, r.env.id)]
 
 
+def _v5_envs(rts) -> set[str]:
+    """Environments on Wazuh 5.x: their pages say that 5.x support is in test mode (preview) until 1.0."""
+    from ..wazuh.schema import schema_for
+    return {r.env.id for r in rts if schema_for(r.env).version == 5}
+
+
 def ctx(request: Request, **kw):
     lang = ui_lang(request)
     rt = request.app.state.rt
@@ -287,6 +293,7 @@ def ctx(request: Request, **kw):
                              for x in (getattr(r.store, "health", None) or {}).get("lost") or []],
             "ftext": lambda f, context=None: finding_text(f, lang, context),
             "qtext": lambda q, context=None: question_text(q, lang, context),
+            "v5_envs": _v5_envs(visible(request)),
             "pulse_ids": {r.env.id for r in visible(request)
                           if rt.demo or (getattr(r, "sources", None) or {}).get("prometheus")},
             **kw}

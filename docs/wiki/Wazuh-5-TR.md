@@ -1,8 +1,9 @@
 # Wazuh 5
 
-**Kimin için:** Wazuh kullanan ve 5.x'e geçmeyi planlayan herkes. **Durum:** 1.0 geliştirme dalında önizleme;
-Wazuh **5.0.0-rc2**'ye karşı geliştirildi ve test edildi. Wazuh 5.0 genel kullanıma çıktıktan sonra Occultera
-**1.0** ile yayımlanacak. Wazuh 4.x tam olarak desteklenmeye devam ediyor; 4.x ve 5.x ortamları aynı kurulumda yan
+**Kimin için:** Wazuh kullanan ve 5.x'e geçmeyi planlayan herkes. **Durum:** **Occultera 0.19'dan itibaren test modu (önizleme)**;
+Wazuh **5.0.0-rc2**'ye karşı geliştirildi ve test edildi. Test sistemlerinde kullanın; Wazuh 5.0 genel kullanıma
+çıkınca yeniden doğrulanacak ve Occultera **1.0** ile tam desteğe geçecek. O zamana kadar bir Wazuh sürümüyle alan
+adları ya da Content Manager davranışı değişebilir ve bir yama sürümüyle düzeltilir. Wazuh 4.x tam olarak desteklenmeye devam ediyor; 4.x ve 5.x ortamları aynı kurulumda yan
 yana çalışabilir.
 
 > Wazuh 5.0 sürüm adaylarına (rc1/rc2, Ekim–Kasım 2026) dayanır. Alan adları, API yolları ve Content Manager
@@ -30,13 +31,13 @@ yana çalışabilir.
 | Occultera ile Wazuh arasında şema katmanı (4.x sorguları değişmedi, altın rapor) | ✅ yayında | 0.18.0 |
 | Tek sorgu dili: AI ve MCP istemcileri 4.x alan adlarını kullanır, sürüme göre çevrilir | ✅ yayında | 0.18.0 |
 | Kural geçiş aracı, 4.x XML → Sigma (önizleme, alan adları 5.0 sürüm adaylarından) | 🚧 önizleme | 0.18.0 |
-| 5.x şeması: findings / events / states, kategorik önem, kural UUID'leri; ortam bazında `wazuh_version: auto` | 🚧 önizleme | 1.0 dalı |
-| 5.x'te araç sonuçlarının 4.x adlarına çevrilmesi; 5.x araştırma alanlarının sorgulanabilmesi | 🚧 önizleme | 1.0 dalı |
-| Ayarlanabilir önem bantları | 🚧 önizleme | 1.0 dalı |
-| 5.x'te Sigma tarzı kural taslakları ve tek tıkla dağıtım (draft → test → logtest → canlı) | 🚧 önizleme | 1.0 dalı |
-| Maskelenmiş 5.0 lab verisiyle 4.x / 5.x test matrisi | ✅ 1.0 dalında | 1.0 dalı |
-| 4.x ve 5.0 kaynağı yan yana olan demo, tek tıkla kural dağıtımı dahil (`WDT_DEMO=true`) | 🚧 1.0 dalında; demo.occultera.dev 1.0 önizleme imajından sonra | 1.0 dalı |
-| **Wazuh 5.x desteği** | ⬜ **Occultera 1.0**, Wazuh 5.0 genel kullanıma çıktıktan sonra | |
+| 5.x şeması: findings / events / states, kategorik önem, kural UUID'leri; ortam bazında `wazuh_version: auto` | 🧪 test modu | 0.19.0 |
+| 5.x'te araç sonuçlarının 4.x adlarına çevrilmesi; 5.x araştırma alanlarının sorgulanabilmesi | 🧪 test modu | 0.19.0 |
+| Ayarlanabilir önem bantları | 🧪 test modu | 0.19.0 |
+| 5.x'te Sigma tarzı kural taslakları ve tek tıkla dağıtım (draft → test → logtest → canlı) | 🧪 test modu | 0.19.0 |
+| Maskelenmiş 5.0 lab verisiyle 4.x / 5.x test matrisi | ✅ | 0.19.0 |
+| 4.x ve 5.0 kaynağı yan yana olan demo, tek tıkla kural dağıtımı dahil (`WDT_DEMO=true`) | ✅ | 0.19.0 |
+| **Wazuh 5.x tam desteği** | ⬜ **Occultera 1.0**, Wazuh 5.0 genel kullanıma çıktıktan sonra | |
 
 ## Nasıl çalışır
 
@@ -85,7 +86,7 @@ seviyesi taşımayan olaylar üzerinde çalışır), `frequency` / `timeframe`, 
 ### Önizlemeyi deneyin (0.18)
 
 ```sh
-docker run --rm -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:0.18.1 \
+docker run --rm -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:0.19.0 \
   python -m app.migrate /w/local_rules.xml --events /w/alerts.jsonl --out /w/migrate-out --json
 ```
 

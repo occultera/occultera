@@ -2,9 +2,9 @@
 
 > Also on the website: https://occultera.dev/roadmap/ (5 languages) and in the wiki. Source of truth: `src/roadmap_data.py` in the occultera.dev repository.
 
-What Occultera does today, what is being built and what comes next. Wazuh 4.x stays fully supported; Wazuh 5.x support arrives with 1.0, after Wazuh 5.0 is generally available.
+What Occultera does today, what is being built and what comes next. Wazuh 4.x stays fully supported; Wazuh 5.x is in test mode (preview) since 0.19 and gets full support with 1.0, after Wazuh 5.0 is generally available.
 
-Current release: **0.18.1** · Updated 2026-11-29
+Current release: **0.19.0** · Updated 2026-11-30
 
 ## ✅ Shipped
 
@@ -36,7 +36,7 @@ Current release: **0.18.1** · Updated 2026-11-29
 
 | Item | What it gives you |
 |---|---|
-| **Wazuh 5.x support — Occultera 1.0** | Findings, events and states through the version adapter; severity mapping; Sigma drafts on 5.x. After Wazuh 5.0 is generally available. |
+| **Wazuh 5.x full support — Occultera 1.0** | The 0.19 test mode (findings, events and states through the version adapter, severity mapping, Sigma drafts and deployment on 5.x) re-checked against Wazuh 5.0 GA. |
 | **Decoder drafts; PagerDuty and Opsgenie** | New log sources next to rule drafts; on-call escalation of real incidents. |
 
 Missing something? Open an issue or write to hello@occultera.dev · https://github.com/occultera/occultera/issues · https://occultera.dev/roadmap/

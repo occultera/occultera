@@ -5,10 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-Wazuh 5.x support (preview), built and tested against a Wazuh 5.0.0-rc2 lab: reading, the AI round, the MCP tools,
-rule drafts and one-click rule deployment work on 4.x and 5.x environments side by side. Wazuh 4.x behaves as
-before; every 4.x test and the golden report pass unchanged. Field names and behaviour are re-checked when Wazuh
-5.0 is generally available.
+## [0.19.0] — 2026-11-30
+
+Wazuh 5.x support in **test mode (preview)**, built and tested against a Wazuh 5.0.0-rc2 lab: reading, the AI
+round, the MCP tools, rule drafts and one-click rule deployment work on 4.x and 5.x environments side by side.
+Use 5.x on test systems: field names and Content Manager behaviour are re-checked when Wazuh 5.0 is generally
+available, and full 5.x support comes with Occultera 1.0. Wazuh 4.x behaves as before; every 4.x test and the
+golden report pass unchanged; no configuration change is required. Helm chart 0.9.0.
 
 ### Added
 - **Wazuh 5.x adapter (preview).** `wazuh_version: auto | 4 | 5` per environment; `auto` detects each environment's

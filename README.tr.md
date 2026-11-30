@@ -14,7 +14,7 @@ onayı olmadan Wazuh'ta hiçbir şey değişmez.
 MCP sunucusunu demo verisiyle tek satırda deneyin — Wazuh gerekmez:
 
 ```sh
-docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:0.18.1 python -m app.mcp_stdio
+docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:0.19.0 python -m app.mcp_stdio
 ```
 
 **[Wazuh](https://wazuh.com) SIEM için nöbet yardımcısı.** Kural tabanlı nöbet, acil bir durum olduğunda
@@ -185,7 +185,7 @@ Bu README kısa sürümdür. El kitabı [wiki](https://github.com/occultera/occu
 - Wazuh **4.x**; 4.14'e karşı geliştirilip test edildi. Standart `wazuh-alerts-*` şablonuyla Wazuh Indexer
   (OpenSearch 2.x).
 - Wazuh sunucu API'si isteğe bağlıdır; yoksa ajan ve daemon sağlığı, kural bilgisi ve logtest kapalıdır.
-- **Wazuh 5.x** (önizleme, 5.0.0-rc2'ye karşı test edildi; Wazuh 5.0 GA'dan sonra 1.0 ile yayımlanacak): ortam
+- **Wazuh 5.x** (0.19'dan itibaren **test modu / önizleme**, 5.0.0-rc2'ye karşı test edildi; Wazuh 5.0 GA'dan sonra 1.0'da yeniden doğrulanıp tam desteklenecek): ortam
   bazında `wazuh_version: auto`, 4.x ve 5.x yan yana, indexer Content Manager üzerinden dağıtılan Sigma tarzı
   kural taslakları ve özel 4.x kuralları için bir geçiş aracı: [Wazuh 5](https://github.com/occultera/occultera/wiki/Wazuh-5-TR).
 - Python **3.11–3.15**.

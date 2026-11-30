@@ -1066,6 +1066,7 @@ MESSAGES: dict[str, str] = {
     # ---- demo
     'demo.public': 'Démo publique : données synthétiques, lecture seule, réinitialisée à chaque redémarrage. Aucun vrai Wazuh ni modèle d’IA derrière.',
     'demo.public_full': 'Démo publique : données synthétiques, tout est ouvert et partagé par tous les visiteurs, réinitialisée à chaque redémarrage. Aucun vrai Wazuh ni modèle d’IA derrière.',
+    'v5.test_mode': 'La prise en charge de Wazuh 5.x est en mode test (aperçu) : testée avec Wazuh 5.0.0-rc2, revérifiée à la disponibilité générale de Wazuh 5.0. À utiliser sur des systèmes de test.',
     # ---- setup
     'setup.title': 'Terminer la configuration',
     'setup.first_report': 'Lancer la première vérification (Lancer la vérification)',

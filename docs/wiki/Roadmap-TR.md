@@ -1,8 +1,8 @@
 # Yol haritası
 
-Occultera bugün ne yapıyor, şu an ne geliştiriliyor, sırada ne var. Wazuh 4.x tam desteklenmeye devam ediyor; Wazuh 5.x desteği, Wazuh 5.0 genel kullanıma çıktıktan sonra 1.0 ile geliyor.
+Occultera bugün ne yapıyor, şu an ne geliştiriliyor, sırada ne var. Wazuh 4.x tam desteklenmeye devam ediyor; Wazuh 5.x 0.19'dan itibaren test modunda (önizleme); tam destek, Wazuh 5.0 genel kullanıma çıktıktan sonra 1.0 ile geliyor.
 
-Güncel sürüm: **0.18.1** · Güncellendi 2026-11-29
+Güncel sürüm: **0.19.0** · Güncellendi 2026-11-30
 
 ## ✅ Yayında
 
@@ -34,7 +34,7 @@ Güncel sürüm: **0.18.1** · Güncellendi 2026-11-29
 
 | Madde | Size ne kazandırır |
 |---|---|
-| **Wazuh 5.x desteği — Occultera 1.0** | Sürüm adaptörüyle findings, events ve states; önem eşlemesi; 5.x'te Sigma taslakları. Wazuh 5.0 genel kullanıma çıktıktan sonra. |
+| **Wazuh 5.x tam desteği — Occultera 1.0** | 0.19 test modunun (sürüm adaptörüyle findings, events ve states, önem eşlemesi, 5.x'te Sigma taslakları ve dağıtım) Wazuh 5.0 GA'ya karşı yeniden doğrulanması. |
 | **Decoder taslakları; PagerDuty ve Opsgenie** | Kural taslaklarının yanında yeni log kaynakları; gerçek olayların nöbet eskalasyonu. |
 
 Eksik bir şey mi var? Bir issue açın ya da yazın: hello@occultera.dev · https://github.com/occultera/occultera/issues · https://occultera.dev/tr/yol-haritasi/

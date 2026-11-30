@@ -90,7 +90,7 @@
   </div>
   {% endif %}
   <main>{% if public_demo %}<div class="banner public-demo small" role="note">{{ _('demo.public_full' if public_demo_full else 'demo.public') }}
-    <a href="https://occultera.dev/">occultera.dev</a> · <a href="https://github.com/occultera/occultera">GitHub</a></div>{% endif %}{% block body %}{% endblock %}</main>
+    <a href="https://occultera.dev/">occultera.dev</a> · <a href="https://github.com/occultera/occultera">GitHub</a></div>{% endif %}{% if env is defined and env and env.id in v5_envs %}<div class="banner v5-preview small" role="note">{{ _('v5.test_mode') }} <a href="https://github.com/occultera/occultera/wiki/Wazuh-5" rel="noopener">Wazuh 5</a></div>{% endif %}{% block body %}{% endblock %}</main>
   <footer>Occultera {{ version }} · {{ _('footer.deploy') if deploy_any else _('footer') }} · <a href="/about">{{ _('nav.about') }}</a> · <a href="{{ SOURCE_URL }}" rel="noopener">{{ _('nav.source') }}</a> (AGPL-3.0)</footer>
 </div>
 </div>

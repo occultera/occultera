@@ -1,7 +1,9 @@
 # Wazuh 5
 
-**For:** anyone running Wazuh who plans to move to 5.x. **Status:** preview on the 1.0 development branch, built
-and tested against Wazuh **5.0.0-rc2**; released with Occultera **1.0** after Wazuh 5.0 is generally available.
+**For:** anyone running Wazuh who plans to move to 5.x. **Status:** **test mode (preview) since Occultera 0.19**, built
+and tested against Wazuh **5.0.0-rc2**. Use it on test systems; it is re-checked against Wazuh 5.0 GA and becomes
+full support in Occultera **1.0**. Until then field names or Content Manager behaviour may change with a Wazuh
+release and be fixed in a patch release.
 Wazuh 4.x stays fully supported; 4.x and 5.x environments can run side by side in one installation.
 
 > Based on the Wazuh 5.0 release candidates (rc1/rc2, October–November 2026). Field names, API routes and the
@@ -29,13 +31,13 @@ Wazuh 4.x stays fully supported; 4.x and 5.x environments can run side by side i
 | Schema layer between Occultera and Wazuh (4.x queries unchanged, golden report) | ✅ released | 0.18.0 |
 | One query vocabulary: the AI and MCP clients use 4.x field names, translated per version | ✅ released | 0.18.0 |
 | Rule migration tool, 4.x XML → Sigma (preview, field names from the 5.0 release candidates) | 🚧 preview | 0.18.0 |
-| 5.x schema: findings / events / states, categorical severity, rule UUIDs; `wazuh_version: auto` per environment | 🚧 preview | 1.0 branch |
-| Tool results normalised to 4.x names on 5.x; 5.x investigation fields queryable | 🚧 preview | 1.0 branch |
-| Configurable severity bands | 🚧 preview | 1.0 branch |
-| Sigma-style rule drafts and one-click deployment on 5.x (draft → test → logtest → live) | 🚧 preview | 1.0 branch |
-| 4.x / 5.x test matrix with masked 5.0 lab data | ✅ on the 1.0 branch | 1.0 branch |
-| Demo with a 4.x and a 5.0 source side by side, including one-click rule deployment (`WDT_DEMO=true`) | 🚧 on the 1.0 branch; demo.occultera.dev after the 1.0 preview image | 1.0 branch |
-| **Wazuh 5.x support** | ⬜ **Occultera 1.0**, after Wazuh 5.0 is generally available | |
+| 5.x schema: findings / events / states, categorical severity, rule UUIDs; `wazuh_version: auto` per environment | 🧪 test mode | 0.19.0 |
+| Tool results normalised to 4.x names on 5.x; 5.x investigation fields queryable | 🧪 test mode | 0.19.0 |
+| Configurable severity bands | 🧪 test mode | 0.19.0 |
+| Sigma-style rule drafts and one-click deployment on 5.x (draft → test → logtest → live) | 🧪 test mode | 0.19.0 |
+| 4.x / 5.x test matrix with masked 5.0 lab data | ✅ | 0.19.0 |
+| Demo with a 4.x and a 5.0 source side by side, including one-click rule deployment (`WDT_DEMO=true`) | ✅ | 0.19.0 |
+| **Wazuh 5.x full support** | ⬜ **Occultera 1.0**, after Wazuh 5.0 is generally available | |
 
 ## How it works
 
@@ -83,7 +85,7 @@ rules, regex dialect differences. Custom decoders are reported, not converted, i
 ### Try the preview (0.18)
 
 ```sh
-docker run --rm -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:0.18.1 \
+docker run --rm -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:0.19.0 \
   python -m app.migrate /w/local_rules.xml --events /w/alerts.jsonl --out /w/migrate-out --json
 ```
 

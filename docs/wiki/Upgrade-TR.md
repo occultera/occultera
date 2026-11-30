@@ -72,6 +72,18 @@ etkisizdir. Eski sürüm yeni veriyle düzgün çalışmazsa yükseltmeden önce
 
 ## Sürüm notları
 
+### 0.19.0
+
+- **Wazuh 4.x için yapılandırma değişikliği gerekmez.** İmajı değiştirin (Kustomize `newTag` / `?ref=v0.19.0`,
+  Helm chart 0.9.0). 4.x eskisi gibi çalışır; altın rapor değişmedi.
+- **Wazuh 5.x test modunda (önizleme).** `wazuh_version: auto` (varsayılan) 5.x'i ortam bazında algılar; `5`
+  sabitler. Wazuh 5.0.0-rc2'ye karşı test edildi — test sistemlerinde kullanın; Wazuh 5.0 genel kullanıma çıkınca
+  yeniden doğrulanır. 5.x'te kural dağıtımı Content Manager rolü olan bir **indexer** kullanıcısı ister
+  ([kural dağıtımı](https://github.com/occultera/occultera/blob/main/docs/rule-deployment.md)).
+- **Alan politikası** (ayarlar → kişisel veri maskeleme) yeni ve varsayılan olarak **kapalı**.
+- **Demo:** `WDT_DEMO=true` artık iki kaynakla açılır (Wazuh 4.x ve 5.0); `WDT_PUBLIC_DEMO=full` herkese açık
+  demonun her ziyaretçisini admin yapar (`true` salt okunur kalır).
+
 ### 0.18.1
 
 - **Yapılandırma değişikliği gerekmez.** İmajı değiştirin (Kustomize `newTag` / `?ref=v0.18.1`, Helm chart 0.8.3).

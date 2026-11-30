@@ -37,7 +37,8 @@ Open <http://127.0.0.1:8080> and sign in with `demo-password-change-me` (the `AP
 
 **Expected:** the **Watch board** dashboard: key figures with trend lines, the alert volume chart, the ATT&CK
 tactic strip and the work queue with a finished report, open questions and waiting
-recommendations.
+recommendations. The demo has two sources with the same story: **Demo Wazuh** (4.x, shown first) and **Demo Wazuh
+5.0 (preview)** — Wazuh 5.x in test mode; switch between them with the environment tiles.
 
 **If not:** a login that returns to the login page means `COOKIE_SECURE=true` over plain HTTP. `.env.demo` sets
 it to `false`; check that you did not change it.
@@ -139,7 +140,7 @@ knowledge base. The next run reads them.
 - Urgent alerts between AI rounds: [Watch](Watch).
 - More than one Wazuh: [Installation](Installation) (A3) and [Configuration](Configuration).
 
-*Applies to 0.18.0 · demo steps 2–4 run on the 0.18.0 code (step 1 on 0.15.0), steps 5–8 checked against the 0.18.0 code · 2026-11-23*
+*Applies to 0.19.0 · demo steps 2–4 run on the 0.19.0 code (step 1 on 0.15.0), steps 5–8 checked against the 0.18.0 code · 2026-11-30*
 
 ---
 

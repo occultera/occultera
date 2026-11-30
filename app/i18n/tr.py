@@ -1066,6 +1066,7 @@ MESSAGES: dict[str, str] = {
     # ---- demo
     'demo.public': 'Herkese açık demo: sentetik veri, salt okunur, her yeniden başlatmada sıfırlanır. Arkasında gerçek bir Wazuh ya da yapay zekâ modeli yok.',
     'demo.public_full': 'Herkese açık demo: sentetik veri, tüm özellikler açık ve tüm ziyaretçiler aynı veriyi görür, her yeniden başlatmada sıfırlanır. Arkasında gerçek bir Wazuh ya da yapay zekâ modeli yok.',
+    'v5.test_mode': "Wazuh 5.x desteği test modunda (önizleme): Wazuh 5.0.0-rc2'ye karşı test edildi, Wazuh 5.0 genel kullanıma çıkınca yeniden doğrulanacak. Test sistemlerinde kullanın.",
     # ---- setup
     'setup.title': 'Kurulumu tamamlayın',
     'setup.first_report': 'İlk kontrolü çalıştırın (Şimdi kontrol et)',

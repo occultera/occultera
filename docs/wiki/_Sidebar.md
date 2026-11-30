@@ -1,4 +1,4 @@
-**Occultera 0.18.1**
+**Occultera 0.19.0**
 *Find the signal in the dark.*
 
 [English](Home) · [Türkçe](Home-TR) · [Español](Home-ES) · [Français](Home-FR) · [Deutsch](Home-DE)
@@ -79,7 +79,7 @@
 - [Yedekleme ve silme kuralları](Backup-TR)
 - [Yükseltme](Upgrade-TR)
 - [Uyumluluk](Compatibility-TR)
-- [Wazuh 5 (1.0 ile geliyor)](Wazuh-5-TR)
+- [Wazuh 5 (test modu)](Wazuh-5-TR)
 
 **Katkı**
 - [Geliştirme](Development-TR)
