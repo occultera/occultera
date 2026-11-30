@@ -20,7 +20,7 @@ açıklar ve neyin ayarlanması gerektiğini önerir. Kararı siz verirsiniz; on
 > ve kaynak IP başına hız sınırıyla. "Dün gece webserver'da ne oldu?" diye sorun, cevabı canlı veriden alın.
 > → [MCP sunucusu](MCP-TR)
 
-![Nöbet panosu](images/dashboard.png)
+![Genel bakış](images/dashboard.png)
 
 **Sürüm:** 0.19.0 · **Lisans:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x test modunda (önizleme) · tam destek 1.0'da ([Wazuh 5](Wazuh-5-TR))
 

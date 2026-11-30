@@ -5,6 +5,16 @@
   <div class="titles"><div class="eyebrow">{{ env.name }}</div><h1>{{ _('set.title') }}</h1>
     <div class="sub">{{ _('set.intro') }}{% if st.updated_at %} · {{ _('set.updated', t=st.updated_at|ts, by=st.updated_by) }}{% endif %}</div></div>
 </div>
+<nav class="subnav" aria-label="{{ _('nav.sections') }}" data-subnav>
+  <span class="lbl">{{ _('nav.sections') }}</span>
+  {% if storage and storage.lost %}<a href="#lost">{{ _('stor.lost_title') }}</a>{% endif %}
+  {% if suggestions %}<a href="#suggestions">{{ _('set.sugg_title') }}</a>{% endif %}
+  <a href="#watch">{{ _('set.watch_title') }}</a>
+  <a href="#ai">{{ _('set.ai_title') }}</a>
+  <a href="#mask">{{ _('mask.title') }}</a>
+  <a href="#backup">{{ _('bk.title') }}</a>
+  <a href="#storage">{{ _('stor.title') }}</a>
+</nav>
 
 {% if storage and storage.lost %}
 <div class="card err" id="lost">

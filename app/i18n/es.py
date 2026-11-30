@@ -258,7 +258,7 @@ MESSAGES: dict[str, str] = {
     'storage.more': '{n} error(es) de almacenamiento más en esta solicitud.',
     'storage.request': 'ID de la solicitud: {id}',
     # ---- dash
-    'dash.title': 'Panel de guardia',
+    'dash.title': 'Resumen',
     'dash.alerts': 'alertas',
     'dash.level_plus': 'nivel {n}+',
     'dash.real': 'incidentes reales',
@@ -848,6 +848,19 @@ MESSAGES: dict[str, str] = {
     'flag.backup_overdue': 'Sin copia de seguridad desde hace {d} día(s) — exporte una en Ajustes → Copia de seguridad',
     # ---- nav
     'nav.overview': 'Resumen',
+    'nav.g_daily': 'Trabajo diario',
+    'nav.g_analysis': 'Análisis',
+    'nav.g_manage': 'Administración',
+    'nav.env': 'Entorno',
+    'nav.env_switch': 'Cambiar de entorno',
+    'nav.menu': 'Menú',
+    'nav.report': 'Informe',
+    'nav.sections': 'En esta página',
+    'nav.more': 'Más',
+    'nav.close': 'Cerrar',
+    'demo.short': 'Demo pública',
+    'v5.short': '5.x en modo de prueba',
+    'inbox.queue': 'Cola',
     'nav.attack': 'ATT&CK',
     'nav.signed_in': 'Sesión de {who}',
     # ---- role
@@ -1056,7 +1069,7 @@ MESSAGES: dict[str, str] = {
     'wk.rules': 'Cambios de reglas esta semana: {n}',
     'wk.rules_none': 'Sin cambios de reglas esta semana.',
     'wk.rule_line': '{title}: alertas de nivel {l}+ de la familia de reglas {before}/día → {after}/día ({pct}, {d} d antes/después)',
-    'wk.open': 'Abrir el panel de guardia',
+    'wk.open': 'Abrir el resumen',
     # ---- eff
     'eff.title': 'Efecto medido',
     'eff.line': '{d} día(s) antes vs después: alertas de la regla padre {pb}/día → {pa}/día · esta regla {ca}/día · nivel {l}+ en la familia {hb}/día → {ha}/día ({pct})',

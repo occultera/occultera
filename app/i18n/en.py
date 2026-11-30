@@ -258,7 +258,7 @@ MESSAGES: dict[str, str] = {
     'storage.more': '{n} more storage error(s) this request.',
     'storage.request': 'Request ID: {id}',
     # ---- dash
-    'dash.title': 'Watch board',
+    'dash.title': 'Overview',
     'dash.alerts': 'alerts',
     'dash.level_plus': 'level {n}+',
     'dash.real': 'real incidents',
@@ -848,6 +848,19 @@ MESSAGES: dict[str, str] = {
     'flag.backup_overdue': 'No backup for {d} day(s) — export one in Settings → Backup',
     # ---- nav
     'nav.overview': 'Overview',
+    'nav.g_daily': 'Daily work',
+    'nav.g_analysis': 'Analysis',
+    'nav.g_manage': 'Administration',
+    'nav.env': 'Environment',
+    'nav.env_switch': 'Switch environment',
+    'nav.menu': 'Menu',
+    'nav.report': 'Report',
+    'nav.sections': 'On this page',
+    'nav.more': 'More',
+    'nav.close': 'Close',
+    'demo.short': 'Public demo',
+    'v5.short': '5.x test mode',
+    'inbox.queue': 'Queue',
     'nav.attack': 'ATT&CK',
     'nav.signed_in': 'Signed in as {who}',
     # ---- role
@@ -1056,7 +1069,7 @@ MESSAGES: dict[str, str] = {
     'wk.rules': 'Rule changes this week: {n}',
     'wk.rules_none': 'No rule changes this week.',
     'wk.rule_line': '{title}: level {l}+ alerts of the rule family {before}/day → {after}/day ({pct}, {d} d before/after)',
-    'wk.open': 'Open the watch board',
+    'wk.open': 'Open the overview',
     # ---- eff
     'eff.title': 'Measured effect',
     'eff.line': '{d} day(s) before vs after: parent alerts {pb}/day → {pa}/day · this rule {ca}/day · level {l}+ in the family {hb}/day → {ha}/day ({pct})',

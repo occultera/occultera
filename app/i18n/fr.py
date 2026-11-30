@@ -258,7 +258,7 @@ MESSAGES: dict[str, str] = {
     'storage.more': '{n} erreur(s) de stockage supplémentaire(s) pour cette requête.',
     'storage.request': 'ID de requête : {id}',
     # ---- dash
-    'dash.title': 'Tableau de veille',
+    'dash.title': 'Vue d’ensemble',
     'dash.alerts': 'alertes',
     'dash.level_plus': 'niveau {n}+',
     'dash.real': 'incidents réels',
@@ -848,6 +848,19 @@ MESSAGES: dict[str, str] = {
     'flag.backup_overdue': 'Aucune sauvegarde depuis {d} jour(s) — exportez-en une dans Paramètres → Sauvegarde',
     # ---- nav
     'nav.overview': 'Vue d’ensemble',
+    'nav.g_daily': 'Travail quotidien',
+    'nav.g_analysis': 'Analyse',
+    'nav.g_manage': 'Administration',
+    'nav.env': 'Environnement',
+    'nav.env_switch': 'Changer d’environnement',
+    'nav.menu': 'Menu',
+    'nav.report': 'Rapport',
+    'nav.sections': 'Sur cette page',
+    'nav.more': 'Plus',
+    'nav.close': 'Fermer',
+    'demo.short': 'Démo publique',
+    'v5.short': '5.x en mode test',
+    'inbox.queue': 'File d’attente',
     'nav.attack': 'ATT&CK',
     'nav.signed_in': 'Connecté en tant que {who}',
     # ---- role
@@ -1056,7 +1069,7 @@ MESSAGES: dict[str, str] = {
     'wk.rules': 'Modifications de règles cette semaine : {n}',
     'wk.rules_none': 'Aucune modification de règle cette semaine.',
     'wk.rule_line': '{title} : alertes de niveau {l}+ de la famille de règles {before}/jour → {after}/jour ({pct}, {d} j avant/après)',
-    'wk.open': 'Ouvrir le tableau de veille',
+    'wk.open': 'Ouvrir la vue d’ensemble',
     # ---- eff
     'eff.title': 'Effet mesuré',
     'eff.line': '{d} jour(s) avant vs après : alertes de la règle parente {pb}/jour → {pa}/jour · cette règle {ca}/jour · niveau {l}+ dans la famille {hb}/jour → {ha}/jour ({pct})',

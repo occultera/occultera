@@ -35,7 +35,7 @@ with `WDT_DEMO=true` added above another `WDT_DEMO=` line; the last line wins. U
 
 Open <http://127.0.0.1:8080> and sign in with `demo-password-change-me` (the `APP_PASSWORD` in `.env.demo`).
 
-**Expected:** the **Watch board** dashboard: key figures with trend lines, the alert volume chart, the ATT&CK
+**Expected:** the **Overview** dashboard: key figures with trend lines, the alert volume chart, the ATT&CK
 tactic strip and the work queue with a finished report, open questions and waiting
 recommendations. The demo has two sources with the same story: **Demo Wazuh** (4.x, shown first) and **Demo Wazuh
 5.0 (preview)** — Wazuh 5.x in test mode; switch between them with the environment tiles.

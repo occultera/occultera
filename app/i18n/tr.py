@@ -258,7 +258,7 @@ MESSAGES: dict[str, str] = {
     'storage.more': 'Bu istekte {n} hata daha oluştu.',
     'storage.request': 'İstek kimliği: {id}',
     # ---- dash
-    'dash.title': 'Nöbet panosu',
+    'dash.title': 'Genel bakış',
     'dash.alerts': 'alarm',
     'dash.level_plus': 'seviye {n}+',
     'dash.real': 'gerçek olay',
@@ -848,6 +848,19 @@ MESSAGES: dict[str, str] = {
     'flag.backup_overdue': "{d} gündür yedek alınmadı — Ayarlar → Yedekleme'den dışa aktarın",
     # ---- nav
     'nav.overview': 'Genel bakış',
+    'nav.g_daily': 'Günlük iş',
+    'nav.g_analysis': 'Analiz',
+    'nav.g_manage': 'Yönetim',
+    'nav.env': 'Ortam',
+    'nav.env_switch': 'Ortam değiştir',
+    'nav.menu': 'Menü',
+    'nav.report': 'Rapor',
+    'nav.sections': 'Bu sayfada',
+    'nav.more': 'Diğer',
+    'nav.close': 'Kapat',
+    'demo.short': 'Açık demo',
+    'v5.short': '5.x test modu',
+    'inbox.queue': 'Sıra',
     'nav.attack': 'ATT&CK',
     'nav.signed_in': 'Giriş yapan: {who}',
     # ---- role
@@ -1056,7 +1069,7 @@ MESSAGES: dict[str, str] = {
     'wk.rules': 'Bu hafta kural değişikliği: {n}',
     'wk.rules_none': 'Bu hafta kural değişikliği yok.',
     'wk.rule_line': '{title}: kural ailesinin {l}+ alarmları günde {before} → {after} ({pct}, öncesi/sonrası {d} gün)',
-    'wk.open': 'Nöbet panosunu aç',
+    'wk.open': 'Genel bakışı aç',
     # ---- eff
     'eff.title': 'Ölçülen etki',
     'eff.line': 'Öncesi ve sonrası {d} gün: üst kural alarmları günde {pb} → {pa} · bu kural günde {ca} · ailede {l}+ seviye günde {hb} → {ha} ({pct})',

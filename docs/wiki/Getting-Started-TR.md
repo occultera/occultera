@@ -38,7 +38,7 @@ docker compose up -d --build
 `APP_PASSWORD`).
 
 **Beklenen:** eğilim çizgili ana göstergeler, alarm hacmi grafiği, ATT&CK taktik şeridi ve bitmiş bir rapor, açık
-sorular ve bekleyen önerilerle iş listesini gösteren **Nöbet panosu**. Demoda aynı hikâyeyle iki kaynak var: **Demo Wazuh** (4.x,
+sorular ve bekleyen önerilerle iş listesini gösteren **Genel bakış** sayfası. Demoda aynı hikâyeyle iki kaynak var: **Demo Wazuh** (4.x,
 önce gösterilir) ve **Demo Wazuh 5.0 (preview)** — test modundaki Wazuh 5.x; ortam kutucuklarıyla aralarında geçin.
 
 **Olmadıysa:** giriş tekrar giriş sayfasına dönüyorsa düz HTTP üzerinde `COOKIE_SECURE=true` vardır.

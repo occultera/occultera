@@ -20,7 +20,7 @@ saw, explains it and suggests what to tune. You decide; nothing changes in Wazuh
 > rule info, logtest, reports, the knowledge base — with the same query limits, masking and a rate limit per
 > source IP. Ask "what happened on webserver last night?" and get answers from live data. → [MCP server](MCP)
 
-![Watch board](images/dashboard.png)
+![Overview](images/dashboard.png)
 
 **Current release:** 0.19.0 · **Licence:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x test mode (preview) · full support in 1.0 ([Wazuh 5](Wazuh-5))
 
