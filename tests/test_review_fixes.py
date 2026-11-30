@@ -28,22 +28,23 @@ async def test_recording_a_use_never_brings_a_revoked_token_back():
     rec = await mcp_tokens.lookup(rt, tok)
     assert rec
     store = mcp_tokens._store(rt)
-    orig_get, gate, held = store.get, asyncio.Event(), []
+    orig_get, gate, reached, held = store.get, asyncio.Event(), asyncio.Event(), []
 
     async def slow_get(kind, doc_id):
         d = await orig_get(kind, doc_id)
         if doc_id == mcp_tokens.DOC and not held:            # the use's read of the list waits for the revoke
             held.append(1)
+            reached.set()
             await gate.wait()
         return d
     store.get = slow_get
     mcp_tokens._used.clear()
     mcp_tokens.reset_cache()
     use = asyncio.create_task(mcp_tokens._touch(rt, rec))
-    for _ in range(20):
-        if held:
-            break
-        await asyncio.sleep(0)
+    try:                                                     # the store reads in a thread: wait, don't count yields
+        await asyncio.wait_for(reached.wait(), timeout=10)
+    except TimeoutError:
+        pass
     assert held, "the use did not read the token list"
     await mcp_tokens.revoke(rt, rec["id"], "ui · admin", admin=True)
     gate.set()
