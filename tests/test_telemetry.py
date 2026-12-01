@@ -122,3 +122,31 @@ def test_install_id_survives_restart_without_salt(monkeypatch):
     monkeypatch.setenv("PRIVACY_SALT", "x")                               # a configured salt wins
     assert schema.install_id() != first
     schema.set_install_id(None)
+
+
+def test_events_wait_for_the_stored_id_while_the_indexer_is_down(monkeypatch):
+    """Without a salt, an error raised during an indexer outage must not go out under a random per-process id."""
+    from app.telemetry import schema
+    for k in ("PRIVACY_SALT", "APP_SECRET", "TELEMETRY_ID"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("TELEMETRY", "errors")
+    got = []
+    store = _Store(fail=True)
+    tel = Telemetry(rt=_Rt(store), transport=httpx.MockTransport(lambda r: got.append(json.loads(r.content))
+                                                                  or httpx.Response(204)))
+    try:
+        _boom()
+    except ValueError as e:
+        ev = error_event(e, "wdt.test")
+
+    async def run():
+        await tel._post(ev)
+        assert got == [] and len(tel.pending) == 1          # held, not sent with a throw-away id
+        await tel._retry_pending()
+        assert got == []                                     # still down
+        store.fail = False
+        await tel._retry_pending()
+    asyncio.run(run())
+    assert len(got) == 1 and tel.pending == []
+    assert got[0]["install"] == schema.install_id()                  # the id stored in the indexer
+    schema.set_install_id(None)

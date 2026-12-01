@@ -20,6 +20,8 @@ ERROR_DEDUP_S = 24 * 3600
 MAX_ERRORS_PER_DAY = 20
 USAGE_EVERY_S = 7 * 24 * 3600
 ID_DOC = "_telemetry_id"
+PENDING_RETRY_S = 60
+MAX_PENDING = 20                                # events held while the install id cannot be read
 
 
 async def load_install_id(rt: Any) -> bool:
@@ -56,6 +58,7 @@ class Telemetry:
         self._task: asyncio.Task | None = None
         self.sent: list[dict] = []                  # last events, for the About page and tests
         self._id_ok = False
+        self.pending: list[dict] = []
 
     # ------------------------------------------------------------------ public
     def start(self) -> None:
@@ -109,6 +112,12 @@ class Telemetry:
     async def _post(self, ev: dict) -> None:
         if not self._id_ok:
             self._id_ok = await load_install_id(self.rt)
+            if not self._id_ok:
+                # No salt and the stored id is not readable yet (indexer down): a per-process random id would count
+                # this installation again. Hold the event and send it once the id is known.
+                self.pending = (self.pending + [ev])[-MAX_PENDING:]
+                return
+            await self._flush_pending()
         if "install" in ev:
             ev = check({**ev, "install": install_id()})    # queued before the stored id was known
         try:
@@ -119,19 +128,34 @@ class Telemetry:
             log.debug("telemetry not sent: %s", type(e).__name__)
         self.sent = (self.sent + [ev])[-10:]
 
+    async def _flush_pending(self) -> None:
+        held, self.pending = self.pending, []
+        for h in held:
+            await self._post(h)
+
+    async def _retry_pending(self) -> None:
+        if self.pending and not self._id_ok:
+            self._id_ok = await load_install_id(self.rt)
+            if self._id_ok:
+                await self._flush_pending()
+
     async def _loop(self) -> None:
         next_usage = time.monotonic() + 300          # first usage ping five minutes after start
         while True:
             try:
                 timeout = max(1.0, next_usage - time.monotonic())
+                if self.pending:
+                    timeout = min(timeout, PENDING_RETRY_S)
                 try:
                     ev = await asyncio.wait_for(self.q.get(), timeout)   # type: ignore[union-attr]
                     await self._post(ev)
                 except TimeoutError:
-                    u = await self.usage_now()
-                    if u:
-                        await self._post(u)
-                    next_usage = time.monotonic() + USAGE_EVERY_S
+                    await self._retry_pending()
+                    if time.monotonic() >= next_usage:
+                        u = await self.usage_now()
+                        if u:
+                            await self._post(u)
+                        next_usage = time.monotonic() + USAGE_EVERY_S
             except asyncio.CancelledError:
                 raise
             except Exception:  # noqa: BLE001

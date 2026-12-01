@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- **Telemetry: no throw-away installation ids during an indexer outage.** Without `PRIVACY_SALT`/`APP_SECRET` the
+  installation id is kept in the indexer; an error raised while the indexer was unreachable went out under a
+  random per-process id, so one installation was counted several times. Such events are now held (at most 20)
+  and sent once the stored id can be read (retried every minute).
+- **Watch: an unreachable indexer is a warning, not a crash.** A watch scan that cannot reach the indexer logs a
+  warning and is skipped; the liveness check already reports the outage, so no crash report is sent.
+
 ## [0.19.0] — 2026-11-30
 
 Wazuh 5.x support in **test mode (preview)**, built and tested against a Wazuh 5.0.0-rc2 lab: reading, the AI

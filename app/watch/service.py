@@ -14,6 +14,7 @@ from ..notify import plain_message
 from ..notify import send as notify_send
 from ..observability import metrics
 from ..store import now_iso
+from ..wazuh.indexer import IndexerError
 from .scan import Scanner
 from .util import MAX_WINDOW_MINUTES, PENDING, channels_for, event_line, known_noise, muted, quiet_now
 
@@ -146,6 +147,8 @@ class WatchMixin:
             async def go(eid=env_id):
                 try:
                     await self.watch_scan(eid, transport=self.notify_transport)
+                except IndexerError as e:   # indexer briefly unreachable: liveness reports outages, no crash report
+                    log.warning("watch scan skipped, indexer unavailable: %s: %s", eid, e)
                 except Exception:  # noqa: BLE001
                     log.exception("watch scan failed: %s", eid)
                 finally:
