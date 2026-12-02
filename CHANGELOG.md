@@ -55,6 +55,11 @@ golden report pass unchanged; no configuration change is required. Helm chart 0.
 - `docs/wazuh5-schema.md`: indices, field map, API routes and the Content Manager flow of 5.0.0-rc2, with its
   pitfalls; v4/v5 test matrix and masked lab fixtures.
 
+- **Model comparison in the evaluation tool.** `python -m app.eval cases.yaml --compare models.yaml --report
+  eval.md` runs several model configurations on the same cases and writes one table: recall, noise violations,
+  reports submitted, findings, tool steps, seconds, tokens and cost per run (with prices). `--cases-from-history ENV`
+  builds labelled cases from the decisions people made on past reports (rule ids and windows only, no personal
+  data). Example configurations: `config/eval/models.example.yaml`.
 - **Noise pack** (Knowledge base → Noise pack): eleven groups of routinely noisy standard Wazuh 4.x rules, each
   with why and what to keep in view, and how often it fired here in the last 7 days. Ticked entries are added as
   known-noise **proposals** that change nothing until approved; already-known rules are marked. Shipped with the
