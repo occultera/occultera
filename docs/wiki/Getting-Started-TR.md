@@ -146,7 +146,7 @@ tabanında bulun. Sonraki koşu bunları okur.
 - AI turları arasında acil uyarılar: [Nöbet](Watch-TR).
 - Birden fazla Wazuh: [Kurulum](Installation-TR) (A3) ve [Yapılandırma](Configuration-TR).
 
-*0.19.0 için geçerlidir · demo adımları 2–4 0.19.0 kodu üzerinde çalıştırıldı (1. adım 0.15.0 üzerinde), 5–8 0.18.0 koduna göre kontrol edildi · 2026-11-30*
+*0.20.0 için geçerlidir · demo adımları 2–4 0.19.0 kodu üzerinde çalıştırıldı (1. adım 0.15.0 üzerinde), 5–8 0.18.0 koduna göre kontrol edildi · 2026-11-30*
 
 ---
 

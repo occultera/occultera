@@ -5,6 +5,88 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.20.0] — 2026-12-02
+
+Builds on 0.19.0: an easier start (one-command demo, adding an environment from the interface), measured impact,
+a noise pack, model comparison, indexer search health and a Wazuh 5 schema drift check. Wazuh 5.x stays in **test
+mode (preview)** until Wazuh 5.0 is generally available; full 5.x support comes with Occultera 1.0. Helm chart 0.10.0.
+
+### Added
+
+- **Model comparison in the evaluation tool.** `python -m app.eval cases.yaml --compare models.yaml --report
+  eval.md` runs several model configurations on the same cases and writes one table: recall, noise violations,
+  reports submitted, findings, tool steps, seconds, tokens and cost per run (with prices). `--cases-from-history ENV`
+  builds labelled cases from the decisions people made on past reports (rule ids and windows only, no personal
+  data). Example configurations: `config/eval/models.example.yaml`.
+- **Noise pack** (Knowledge base → Noise pack): eleven groups of routinely noisy standard Wazuh 4.x rules, each
+  with why and what to keep in view, and how often it fired here in the last 7 days. Ticked entries are added as
+  known-noise **proposals** that change nothing until approved; already-known rules are marked. Shipped with the
+  application, nothing sent anywhere; Wazuh 5 after 5.0 GA.
+- **Impact page** (Analysis → Impact, 7/30/90 days): what Occultera did for an environment, from measured numbers
+  only — alerts reviewed by the AI rounds and the volume against the period before, SIEM outages noticed, findings
+  that needed a person and how many were decided (median time from report to decision), urgent watch events and the
+  median minutes from alert to message, known-noise entries and rule changes with their measured effect, knowledge
+  added. Decisions now record when they were taken (`user_status_at`); earlier ones are counted but not timed.
+- **Add an environment from the interface** (Settings → Add environment, administrators). Tests a Wazuh
+  connection with the credentials typed in before any file changes: indexer, which account (an administrator account
+  is flagged), version, alerts and vulnerabilities readable, results indices, server API and its role, the Wazuh 5
+  schema check. Hands back the `environments.yaml` block and the `.env` lines (passwords as variable names only).
+  Nothing is stored or written; link-local and metadata addresses are refused; one test at a time; off in the public
+  demo; recorded in the audit log without secrets. Checked against the 5.0 lab.
+- **Wazuh 5 schema drift check.** The fields Occultera reads on 5.x are kept as they were in 5.0.0-rc2
+  (`app/wazuh/v5/reference_fields.json`). The connection test checks them on the live indexer (`_mapping/field`, the
+  named fields only), and the daily report raises `schema_drift` with each missing field and its likely new name, so a
+  renamed field in a later Wazuh release shows up at once instead of as empty reports. `tools/wazuh5_drift.py`
+  compares a discovery dump offline and makes a new release the reference. Checked on the 5.0 lab: 50 fields as in
+  rc2.
+- **Browser tests** (Playwright, Chromium; CI job `e2e`) for every page and the main flows, and
+  `tools/screenshots.py`, which renders the README and wiki pictures (and a full-length review set) from the demo;
+  the pictures were regenerated with the new design.
+- **Indexer health: slow and rejected searches.** The average search time per node (from `_nodes/stats`, judged
+  after 1000 queries) and searches rejected because the search queue was full are reported with advice. All
+  indexer thresholds are now set per environment under `indexer_health` (heap 85/95 %, 20 shards per GB of heap,
+  disk critical 90 %, slow search 1000 ms; `slow_query_ms: 0` turns that check off).
+- **`deploy/opensearch/`:** a 1-shard index template for the daily `wazuh-alerts-4.x-*` / `wazuh-archives-4.x-*`
+  indices and `ism_policy.py`, which prints a delete-after-N-days ISM policy and refuses patterns that would match
+  Occultera's own indices (the only copy of the knowledge base). Files only; nothing is applied by the application.
+- **One-command demo** at the top of the README: `docker run … ghcr.io/occultera/occultera:0.20.0` opens the web
+  interface with the 4.x and 5.0 demo sources, no clone and no sign-in.
+- **Wiki:** Getting started in Spanish, French and German; `docs/telemetry-review.md` with the weekly crash review
+  query (issues are opened by hand, never automatically).
+- **Artifact Hub metadata:** `artifacthub-repo.yml` is published next to the Helm index, and the chart lists its
+  image (`artifacthub.io/images`).
+
+### Changed
+
+- **A calmer interface.** Report findings are one row each (label, title, decision, severity) and open on
+  click, with "expand all"; the health flags are one list instead of a coloured bar each (the report page is less
+  than half as long). Settings show one tab at a time (watch, AI round, masking, backup, storage; the address
+  keeps the tab), and the 66-row field table starts collapsed. The Overview's work queue is a compact list and the
+  setup checklist a progress line with the next step. Flatter surfaces, one radius, quieter secondary buttons in
+  the knowledge base; checked in light and dark mode.
+- **Clearer navigation.** The environment is picked from a switcher at the top of the sidebar (it keeps the current
+  page), and the pages are grouped into *Daily work* (Recommendations, Watch, Reports), *Analysis* (ATT&CK, Cluster
+  pulse, Noise map) and *Administration* (Knowledge base, Audit report, Settings). A slim top bar shows where you are
+  (environment / page) and the environment's badges (5.x test mode, public demo, viewer) instead of full-width
+  banners; the public-demo note can be closed. Reports keep *Check now* in front and move the connection test,
+  notification test and external AI round into a *More* menu; Settings gets section links that follow the scroll;
+  the Recommendations queue moves to the left of the item. The dashboard is called *Overview* like its menu entry.
+  On a phone the sidebar opens as a drawer from the menu button.
+- Rule drafts wrapped by Occultera use the group name `occultera,`, and a Zammad ticket without a configured
+  customer uses `guess:occultera@localhost` (both carried the project's old name).
+
+### Fixed
+
+- **`docs/permissions.md`: the documented indexer role could not save reports.** OpenSearch checks every write,
+  also a single document, against the cluster permission `indices:data/write/bulk`; the role now has it (with
+  `indices_all` alone the results indices answered 403). The role also covers the Wazuh 5.x indices
+  (`wazuh-findings-v5-*`, `wazuh-events-v5-*`, `wazuh-states-*`, their `.ds-` backing indices) and, optionally,
+  `indices:monitor/stats` for the unassigned-shard list. Checked on the 5.0 lab with a dedicated account; the
+  connection test passes and writes to Wazuh's indices stay refused. **Upgrade:** add the cluster permission to an
+  existing role if reports fail to save.
+- The `docker run` example of the rule migration tool (wiki Wazuh 5) failed with "Permission denied" on the
+  mounted directory; it now runs as the calling user (`--user "$(id -u):$(id -g)"`).
+
 ## [0.19.0] — 2026-11-30
 
 Wazuh 5.x support in **test mode (preview)**, built and tested against a Wazuh 5.0.0-rc2 lab: reading, the AI
@@ -55,80 +137,12 @@ golden report pass unchanged; no configuration change is required. Helm chart 0.
 - `docs/wazuh5-schema.md`: indices, field map, API routes and the Content Manager flow of 5.0.0-rc2, with its
   pitfalls; v4/v5 test matrix and masked lab fixtures.
 
-- **Model comparison in the evaluation tool.** `python -m app.eval cases.yaml --compare models.yaml --report
-  eval.md` runs several model configurations on the same cases and writes one table: recall, noise violations,
-  reports submitted, findings, tool steps, seconds, tokens and cost per run (with prices). `--cases-from-history ENV`
-  builds labelled cases from the decisions people made on past reports (rule ids and windows only, no personal
-  data). Example configurations: `config/eval/models.example.yaml`.
-- **Noise pack** (Knowledge base → Noise pack): eleven groups of routinely noisy standard Wazuh 4.x rules, each
-  with why and what to keep in view, and how often it fired here in the last 7 days. Ticked entries are added as
-  known-noise **proposals** that change nothing until approved; already-known rules are marked. Shipped with the
-  application, nothing sent anywhere; Wazuh 5 after 5.0 GA.
-- **Impact page** (Analysis → Impact, 7/30/90 days): what Occultera did for an environment, from measured numbers
-  only — alerts reviewed by the AI rounds and the volume against the period before, SIEM outages noticed, findings
-  that needed a person and how many were decided (median time from report to decision), urgent watch events and the
-  median minutes from alert to message, known-noise entries and rule changes with their measured effect, knowledge
-  added. Decisions now record when they were taken (`user_status_at`); earlier ones are counted but not timed.
-- **Add an environment from the interface** (Settings → Add environment, administrators). Tests a Wazuh
-  connection with the credentials typed in before any file changes: indexer, which account (an administrator account
-  is flagged), version, alerts and vulnerabilities readable, results indices, server API and its role, the Wazuh 5
-  schema check. Hands back the `environments.yaml` block and the `.env` lines (passwords as variable names only).
-  Nothing is stored or written; link-local and metadata addresses are refused; one test at a time; off in the public
-  demo; recorded in the audit log without secrets. Checked against the 5.0 lab.
-- **Wazuh 5 schema drift check.** The fields Occultera reads on 5.x are kept as they were in 5.0.0-rc2
-  (`app/wazuh/v5/reference_fields.json`). The connection test checks them on the live indexer (`_mapping/field`, the
-  named fields only), and the daily report raises `schema_drift` with each missing field and its likely new name, so a
-  renamed field in a later Wazuh release shows up at once instead of as empty reports. `tools/wazuh5_drift.py`
-  compares a discovery dump offline and makes a new release the reference. Checked on the 5.0 lab: 50 fields as in
-  rc2.
-- **Browser tests** (Playwright, Chromium; CI job `e2e`) for every page and the main flows, and
-  `tools/screenshots.py`, which renders the README and wiki pictures (and a full-length review set) from the demo;
-  the pictures were regenerated with the new design.
-- **Indexer health: slow and rejected searches.** The average search time per node (from `_nodes/stats`, judged
-  after 1000 queries) and searches rejected because the search queue was full are reported with advice. All
-  indexer thresholds are now set per environment under `indexer_health` (heap 85/95 %, 20 shards per GB of heap,
-  disk critical 90 %, slow search 1000 ms; `slow_query_ms: 0` turns that check off).
-- **`deploy/opensearch/`:** a 1-shard index template for the daily `wazuh-alerts-4.x-*` / `wazuh-archives-4.x-*`
-  indices and `ism_policy.py`, which prints a delete-after-N-days ISM policy and refuses patterns that would match
-  Occultera's own indices (the only copy of the knowledge base). Files only; nothing is applied by the application.
-- **One-command demo** at the top of the README: `docker run … ghcr.io/occultera/occultera:0.19.0` opens the web
-  interface with the 4.x and 5.0 demo sources, no clone and no sign-in.
-- **Wiki:** Getting started in Spanish, French and German; `docs/telemetry-review.md` with the weekly crash review
-  query (issues are opened by hand, never automatically).
-- **Artifact Hub metadata:** `artifacthub-repo.yml` is published next to the Helm index, and the chart lists its
-  image (`artifacthub.io/images`).
-
 ### Changed
-- **A calmer interface.** Report findings are one row each (label, title, decision, severity) and open on
-  click, with "expand all"; the health flags are one list instead of a coloured bar each (the report page is less
-  than half as long). Settings show one tab at a time (watch, AI round, masking, backup, storage; the address
-  keeps the tab), and the 66-row field table starts collapsed. The Overview's work queue is a compact list and the
-  setup checklist a progress line with the next step. Flatter surfaces, one radius, quieter secondary buttons in
-  the knowledge base; checked in light and dark mode.
-- **Clearer navigation.** The environment is picked from a switcher at the top of the sidebar (it keeps the current
-  page), and the pages are grouped into *Daily work* (Recommendations, Watch, Reports), *Analysis* (ATT&CK, Cluster
-  pulse, Noise map) and *Administration* (Knowledge base, Audit report, Settings). A slim top bar shows where you are
-  (environment / page) and the environment's badges (5.x test mode, public demo, viewer) instead of full-width
-  banners; the public-demo note can be closed. Reports keep *Check now* in front and move the connection test,
-  notification test and external AI round into a *More* menu; Settings gets section links that follow the scroll;
-  the Recommendations queue moves to the left of the item. The dashboard is called *Overview* like its menu entry.
-  On a phone the sidebar opens as a drawer from the menu button.
 - Capabilities follow the version: on 5.x there is no XML replay (what-if), no 4.x logtest/rule lookup tools, and
   the noise map offers requests instead of XML skeletons.
 - `tests/test_layering.py` also keeps 5.x field paths inside `app/wazuh`.
-- Rule drafts wrapped by Occultera use the group name `occultera,`, and a Zammad ticket without a configured
-  customer uses `guess:occultera@localhost` (both carried the project's old name).
 
 ### Fixed
-- **`docs/permissions.md`: the documented indexer role could not save reports.** OpenSearch checks every write,
-  also a single document, against the cluster permission `indices:data/write/bulk`; the role now has it (with
-  `indices_all` alone the results indices answered 403). The role also covers the Wazuh 5.x indices
-  (`wazuh-findings-v5-*`, `wazuh-events-v5-*`, `wazuh-states-*`, their `.ds-` backing indices) and, optionally,
-  `indices:monitor/stats` for the unassigned-shard list. Checked on the 5.0 lab with a dedicated account; the
-  connection test passes and writes to Wazuh's indices stay refused. **Upgrade:** add the cluster permission to an
-  existing role if reports fail to save.
-- The `docker run` example of the rule migration tool (wiki Wazuh 5) failed with "Permission denied" on the
-  mounted directory; it now runs as the calling user (`--user "$(id -u):$(id -g)"`).
 - The `daily_review` MCP prompt no longer assumes XML rules.
 
 ## [0.18.1] — 2026-11-29

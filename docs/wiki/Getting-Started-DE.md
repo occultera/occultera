@@ -149,7 +149,7 @@ in der Wissensbasis wiederfinden. Der nächste Lauf liest beides.
 - Dringende Alarme zwischen den KI-Runden: [Watch](Watch) (auf Englisch).
 - Mehr als ein Wazuh: [Installation](Installation) (A3) und [Configuration](Configuration) (auf Englisch).
 
-*Gilt für 0.19.0 · Demo-Schritte 2–4 auf dem Code von 0.19.0 ausgeführt (Schritt 1 auf 0.15.0), Schritte 5–8 gegen den Code von 0.18.0 geprüft · 2026-11-30*
+*Gilt für 0.20.0 · Demo-Schritte 2–4 auf dem Code von 0.19.0 ausgeführt (Schritt 1 auf 0.15.0), Schritte 5–8 gegen den Code von 0.18.0 geprüft · 2026-11-30*
 
 ---
 

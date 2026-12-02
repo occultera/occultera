@@ -14,14 +14,14 @@ changes in Wazuh without human approval.
 Try the MCP server in one line, with demo data — no Wazuh needed:
 
 ```sh
-docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:0.19.0 python -m app.mcp_stdio
+docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:0.20.0 python -m app.mcp_stdio
 ```
 
 Or the web interface with demo data from a Wazuh 4.x and a Wazuh 5.0 source; open http://127.0.0.1:8080, no sign-in:
 
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 -e WDT_DEMO=true -e WDT_PUBLIC_DEMO=full -e APP_PASSWORD=demo \
-  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:0.19.0
+  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:0.20.0
 ```
 
 **An on-call companion for [Wazuh](https://wazuh.com) SIEM.** A rule-based watch tells you within minutes when

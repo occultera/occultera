@@ -89,7 +89,7 @@ Un comando, datos de demostración de una fuente Wazuh 4.x y otra Wazuh 5.0; abr
 
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 -e WDT_DEMO=true -e WDT_PUBLIC_DEMO=full -e APP_PASSWORD=demo \
-  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:0.19.0
+  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:0.20.0
 ```
 
 O desde el código fuente:

@@ -146,7 +146,7 @@ la base de conocimiento. La siguiente ejecución las lee.
 - Alertas urgentes entre rondas de IA: [Watch](Watch) (en inglés).
 - Más de un Wazuh: [Installation](Installation) (A3) y [Configuration](Configuration) (en inglés).
 
-*Aplica a 0.19.0 · pasos 2–4 de la demo ejecutados sobre el código 0.19.0 (paso 1 sobre 0.15.0), pasos 5–8 comprobados con el código 0.18.0 · 2026-11-30*
+*Aplica a 0.20.0 · pasos 2–4 de la demo ejecutados sobre el código 0.19.0 (paso 1 sobre 0.15.0), pasos 5–8 comprobados con el código 0.18.0 · 2026-11-30*
 
 ---
 
