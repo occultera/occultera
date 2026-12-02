@@ -5,6 +5,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- **Today is the landing page.** `/` answers "what needs me today" for one environment: counts of urgent items,
+  items waiting for a decision and open questions; the urgent list (critical/high, real incidents, detection gaps)
+  and the rest, each row led by its severity; the assistant's questions with an answer box; and **Wazuh health**
+  apart — a health flag of the last report is shown there once and no longer repeated as a work item. The former
+  overview (charts, ATT&CK tiles, top lists) moves to **Analysis → Overview** (`/overview`).
+- **Navigation moves to a two-row top bar.** Row one: product, environment switcher, badges, theme, language and
+  account menus. Row two: four sections — *Today* (Today, Work list, Watch), *Reports*, *Analysis* (Overview,
+  ATT&CK, Cluster pulse, Noise map, Impact) and *Administration* (Knowledge base, Audit, Settings, MCP access,
+  About) — and the tabs of the current section. The left sidebar and the phone drawer are gone; on a phone the
+  section bar scrolls inside itself.
+- **Colour and a theme choice.** A coloured top bar, coloured count cards and section markers; light, dark or
+  "follow the system" from the moon menu (kept in this browser only).
+
+### Fixed
+- A long command in an inbox check widened the page on phones, and a missing brace in the stylesheet could drop
+  later rules; both found by the new phone-width test (390/360/320 px on Today, Work list and Settings).
+
 ## [0.20.0] — 2026-12-02
 
 Builds on 0.19.0: an easier start (one-command demo, adding an environment from the interface), measured impact,

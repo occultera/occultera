@@ -22,7 +22,44 @@ from .ui import tpl
 router = APIRouter()
 
 
+SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
+
+
+def _is_urgent(f: dict) -> bool:
+    return f.get("label") in ("real_incident", "detection_gap") or f.get("severity") in ("critical", "high")
+
+
 @router.get("/", response_class=HTMLResponse)
+async def today(request: Request, env: str | None = None):
+    """Landing page: what needs a person today in one environment (urgent, decisions, questions, Wazuh health)."""
+    rt = _rt(request)
+    vis = _visible(request)
+    lid = env or request.cookies.get("occ_env")
+    er = next((x for x in vis if x.env.id == lid), vis[0] if vis else None)
+    if er is None:
+        return tpl.TemplateResponse(request, "today.html", _ctx(request, t=None, sel=None))
+    runs = await _safe(er.repo.list_runs(8, light=True), [], request=request)
+    last = next((r for r in runs if r.get("status") == "done"), None)
+    inbox = await _safe(rt.inbox(er.env.id), [], request=request)
+    flags = list((last or {}).get("flags") or [])
+    flag_text = {(f.get("message") or "").strip().lower() for f in flags}
+    health, work = [], []
+    for n, it in enumerate(inbox):
+        title = (it["finding"].get("title") or "").strip().lower()
+        (health if title and title in flag_text else work).append(dict(it, idx=n))
+    by_msg = {(it["finding"].get("title") or "").strip().lower(): it for it in health}
+    hflags = [{"f": f, "item": by_msg.get((f.get("message") or "").strip().lower())} for f in flags]
+    hflags.sort(key=lambda x: (x["f"].get("severity") == "info", x["item"] is None))
+    work.sort(key=lambda it: (SEV_RANK.get(it["finding"].get("severity"), 5),))
+    urgent = [it for it in work if _is_urgent(it["finding"])]
+    waiting = [it for it in work if not _is_urgent(it["finding"])]
+    live = await _safe(rt.liveness_state(er.env.id), None, request=request) if er.env.liveness.enabled else None
+    t = {"env": er.env, "last": last, "urgent": urgent, "waiting": waiting, "questions": _open_questions(runs)[:6],
+         "health": hflags, "live": live, "running": er.current_run}
+    return tpl.TemplateResponse(request, "today.html", _ctx(request, t=t, sel=er.env))
+
+
+@router.get("/overview", response_class=HTMLResponse)
 async def dashboard(request: Request, env: str | None = None, period: str = "24h"):
     import asyncio
 

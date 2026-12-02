@@ -20,7 +20,7 @@ if not os.environ.get("OCC_E2E"):
 pw = pytest.importorskip("playwright.sync_api")
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGES = ["/", "/e/demo/inbox", "/e/demo/watch", "/e/demo", "/e/demo/attack", "/e/demo/pulse", "/e/demo/noise", "/e/demo/impact", "/e/demo/k/noise-pack",
+PAGES = ["/", "/overview", "/e/demo/inbox", "/e/demo/watch", "/e/demo", "/e/demo/attack", "/e/demo/pulse", "/e/demo/noise", "/e/demo/impact", "/e/demo/k/noise-pack",
          "/e/demo/k", "/e/demo/audit", "/e/demo/settings", "/mcp-access", "/about", "/e/demo5/inbox", "/e/demo5/noise"]
 
 
@@ -97,8 +97,8 @@ def test_every_page_renders_without_script_errors(page, base, path):
     r = page.goto(base + path)
     assert r and r.status == 200, path
     page.wait_for_load_state("networkidle")
-    assert page.locator("aside.side nav.snav").is_visible()
-    assert page.locator("header.topbar .crumbs").inner_text().strip()
+    assert page.locator("header.appbar nav.ab2 .secs a.on").count() == 1     # exactly one section is current
+    assert page.errors == [], page.errors
     assert page.errors == [], page.errors
 
 
@@ -154,25 +154,36 @@ def test_mcp_token_is_created_and_shown_once(page, private_base):
     assert page.locator("[data-snip=token]").inner_text().startswith("occ_")
 
 
-def test_phone_width_menu_is_a_drawer(browser, base):
-    ctx = browser.new_context(viewport={"width": 390, "height": 844})
-    page = ctx.new_page()
+def test_phone_width_has_no_horizontal_scroll(browser, base):
+    for width in (390, 360, 320):                       # the section bar scrolls inside itself, the page does not
+        for path in ("/", "/e/demo/inbox", "/e/demo/settings"):
+            page = browser.new_context(viewport={"width": width, "height": 800}).new_page()
+            page.goto(base + path)
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), f"horizontal scroll at {width}px on {path}"
+            assert page.locator("header.appbar nav.ab2 .secs a", has_text="").first.is_visible()
+            page.context.close()
+
+
+def test_today_lists_urgent_items_first_and_health_apart(page, base):
+    page.goto(base + "/")
+    assert page.locator(".tlist.tl-red .trow").count() >= 1
+    sev = page.locator(".tlist.tl-red .sevb").all_inner_texts()
+    assert all(s.strip().lower() in ("critical", "high") for s in sev), sev
+    health = " ".join(page.locator(".thealth .ht").all_inner_texts())
+    rows = " ".join(page.locator(".tlist .tt").all_inner_texts())
+    assert "mail01" in health and "mail01" not in rows          # a health flag is not repeated as a work item
+
+
+def test_theme_choice_is_applied_and_kept(page, base):
+    page.goto(base + "/")
+    page.locator("details.abmenu summary[aria-label]").first.click()
+    page.locator("[data-theme-set=dark]").click()
+    assert page.evaluate("document.documentElement.dataset.theme") == "dark"
     page.goto(base + "/e/demo/inbox")
-    side = page.locator("aside.side")
-    assert side.bounding_box()["x"] < 0                 # off-screen
-    page.locator(".navtoggle").click()
-    page.wait_for_timeout(300)
-    assert side.bounding_box()["x"] >= 0
-    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), "horizontal scroll"
-    for width in (360, 320):                            # small phones: the decision buttons wrap, the page does not scroll
-        narrow = browser.new_context(viewport={"width": width, "height": 800}).new_page()
-        narrow.goto(base + "/e/demo/inbox")
-        assert narrow.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), f"horizontal scroll at {width}px"
-        narrow.context.close()
-    page.locator(".scrim").click(position={"x": 370, "y": 400})
-    page.wait_for_timeout(300)
-    assert side.bounding_box()["x"] < 0
-    ctx.close()
+    assert page.evaluate("document.documentElement.dataset.theme") == "dark"
+    bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
+    r, g, b = (int(x) for x in bg[bg.index("(") + 1:bg.index(")")].split(",")[:3])
+    assert r + g + b < 120, bg
 
 
 def test_dark_mode_uses_dark_surfaces(browser, base):

@@ -763,7 +763,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     body.classList.remove("nav-open");
-    document.querySelectorAll("details.menu[open], details.envsw[open]").forEach(d => d.removeAttribute("open"));
+    document.querySelectorAll("details.menu[open], details.envsw[open], details.abmenu[open]").forEach(d => d.removeAttribute("open"));
   });
 
   // pages outside an environment (About, MCP access) keep showing the last one in the menu
@@ -784,6 +784,9 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("click", e => {
     document.querySelectorAll("details.menu[open]").forEach(d => {
       if (!d.contains(e.target) || e.target.closest(".menu-pop .btn")) d.removeAttribute("open");
+    });
+    document.querySelectorAll("details.abmenu[open], details.envsw[open]").forEach(d => {
+      if (!d.contains(e.target)) d.removeAttribute("open");
     });
   });
 

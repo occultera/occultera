@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ _('nav.today') }}{% if t %} · {{ t.env.name }}{% endif %}{% endblock %}
+{% macro row(it, env) %}{% set f = it.finding %}
+<a class="trow" href="/e/{{ env.id }}/inbox?i={{ it.idx }}">
+  <span class="sevb sev-{{ f.severity or 'info' }}">{{ _('sev.' ~ (f.severity or 'info')) }}</span>
+  <span class="tt">{{ f.title }}
+    {% set bits = [] %}{% if f.agents %}{% set _x = bits.append((f.agents[:3])|join(', ')) %}{% endif %}
+    {% if f.rule_ids %}{% set _x = bits.append('#' ~ (f.rule_ids[:2])|join(', #')) %}{% endif %}
+    {% if f.mitre %}{% set _x = bits.append(f.mitre[0] ~ ((' ' ~ f.mitre_tactics[0]) if f.mitre_tactics else '')) %}{% endif %}
+    {% if f.label and f.label not in ('investigate',) %}{% set _x = bits.append(_('label.' ~ f.label)) %}{% endif %}
+    {% if bits %}<small>{{ bits|join(' · ') }}</small>{% endif %}</span>
+  {% if it.seen > 1 %}<span class="tn">{{ it.seen }}×</span>{% endif %}
+  <span class="go">{{ _('td.open') }} →</span>
+</a>{% endmacro %}
+{% block body %}
+{% if not t %}
+  <div class="card empty">{{ _('td.no_env') }}</div>
+{% else %}
+{% set env = t.env %}
+<div class="page-head today-head">
+  <div class="titles"><h1>{{ _('nav.today') }}</h1>
+    <div class="sub muted">{{ env.name }} ·
+      {% if t.last %}<a href="/e/{{ env.id }}/r/{{ t.last.run_id }}">{{ _('td.last', t=t.last.started_at|ts) }}</a>{% else %}{{ _('td.no_report') }}{% endif %}
+      {% if t.live %}{% set lp = t.live.problems or {} %} · <span class="{{ 'red' if lp else 'green' }}">{{ _('live.bad', n=lp|length) if lp else _('live.ok') }}</span>{% endif %}
+      {% if t.running %} · <span class="amber">{{ _('td.running') }}</span>{% endif %}</div></div>
+</div>
+
+<div class="tcounts">
+  <a class="tc tc-red" href="#urgent"><b>{{ t.urgent|length }}</b><span>{{ _('td.urgent') }}</span></a>
+  <a class="tc tc-amber" href="#waiting"><b>{{ t.waiting|length }}</b><span>{{ _('td.waiting') }}</span></a>
+  <a class="tc tc-purple" href="#questions"><b>{{ t.questions|length }}</b><span>{{ _('td.questions') }}</span></a>
+</div>
+
+{% if t.live and t.live.problems %}
+<div class="flags">{% for code, p in t.live.problems.items() %}<div class="flag red">{{ p.msg }} <span class="small muted">· {{ _('live.since', t=p.since|ts) }}</span></div>{% endfor %}</div>
+{% endif %}
+
+<div class="today-grid">
+<div>
+  {% if not t.urgent and not t.waiting %}<div class="card empty"><b>✓</b>{{ _('td.nothing') }}</div>{% endif %}
+  {% if t.urgent %}
+  <section id="urgent"><h2 class="sech sech-red">{{ _('td.h_urgent') }}</h2>
+    <div class="tlist tl-red">{% for it in t.urgent %}{{ row(it, env) }}{% endfor %}</div></section>
+  {% endif %}
+  {% if t.waiting %}
+  <section id="waiting"><h2 class="sech sech-amber">{{ _('td.h_waiting') }}</h2>
+    <div class="tlist tl-amber">{% for it in t.waiting %}{{ row(it, env) }}{% endfor %}</div></section>
+  {% endif %}
+  {% if t.urgent or t.waiting %}<p class="small"><a href="/e/{{ env.id }}/inbox">{{ _('td.all') }} →</a></p>{% endif %}
+</div>
+<aside>
+  <section id="questions"><h2 class="sech sech-purple">{{ _('td.h_questions') }}</h2>
+  {% if t.questions %}
+    {% for x in t.questions %}
+    <div class="tq">
+      <div class="bt">{{ x.q.question }}</div>
+      {% if x.q.why %}<div class="small muted">{{ x.q.why }}</div>{% endif %}
+      {% if can.decide %}<div class="row qa" data-answer="/api/e/{{ env.id }}/r/{{ x.run_id }}/q/{{ x.q.id }}">
+        <textarea rows="1" placeholder="{{ _('rep.answer_ph') }}"></textarea><button class="btn small primary" data-save>{{ _('rep.send') }}</button>
+      </div>{% endif %}
+    </div>
+    {% endfor %}
+  {% else %}<p class="small muted">—</p>{% endif %}
+  </section>
+  <section><h2 class="sech sech-green">{{ _('td.h_health') }}</h2>
+  {% if t.health %}
+    <div class="thealth">{% for h in t.health %}
+      <div class="fl-{{ h.f.severity }}"><span class="fdot" aria-hidden="true"></span><span class="ht">{{ h.f.message }}</span>
+        {% if h.item %}<a href="/e/{{ env.id }}/inbox?i={{ h.item.idx }}">{{ _('td.decide') }}</a>{% endif %}</div>
+    {% endfor %}</div>
+  {% elif t.last %}<div class="okline">✓ {{ _('td.health_ok') }}</div>{% endif %}
+  </section>
+</aside>
+</div>
+{% endif %}
+{% endblock %}

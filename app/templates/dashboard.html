@@ -9,7 +9,7 @@
   </div>
   <div class="tools">
     <div class="seg" role="group" aria-label="{{ _('dash.period') }}">
-      {% for p in periods %}<a class="{{ 'on' if p == period }}" href="/?{{ ('env=' ~ sel.id ~ '&') if sel else '' }}period={{ p }}">{{ _('dash.period.' ~ p) }}</a>{% endfor %}
+      {% for p in periods %}<a class="{{ 'on' if p == period }}" href="/overview?{{ ('env=' ~ sel.id ~ '&') if sel else '' }}period={{ p }}">{{ _('dash.period.' ~ p) }}</a>{% endfor %}
     </div>
     {% if c %}<button class="btn primary" data-run="{{ c.env.id }}" {{ 'disabled' if c.running or not can.run }}>{{ _('run.running') if c.running else _('run.now') }}</button>{% endif %}
   </div>
@@ -33,7 +33,7 @@
 {% if tiles|length > 1 %}
 <div class="envstrip">
   {% for tl in tiles %}{% set h = (tl.last.health or 'ok') if tl.last else 'none' %}
-  <a class="etile h-{{ h }} {{ 'on' if tl.on }}" href="/?env={{ tl.env.id }}&period={{ period }}">
+  <a class="etile h-{{ h }} {{ 'on' if tl.on }}" href="/overview?env={{ tl.env.id }}&period={{ period }}">
     <div class="row"><span class="hdot"></span><b>{{ tl.env.name }}</b><span class="spacer"></span>
       {% if tl.live and tl.live.problems %}<span class="pill red">{{ _('live.bad', n=tl.live.problems|length) }}</span>{% endif %}</div>
     {% if tl.ov %}<div class="row"><span class="num">{{ chart.compact(tl.ov.total) }}</span>

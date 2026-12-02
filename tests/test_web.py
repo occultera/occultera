@@ -75,9 +75,11 @@ def test_language_switch(c):
     c.post("/login", data={"password": "pw"})
     r = c.post("/lang", data={"lang": "tr"}, follow_redirects=False)
     assert r.status_code == 303
-    assert "<h1>Genel bakış</h1>" in c.get("/").text
+    assert "<h1>Bugün</h1>" in c.get("/").text
+    assert "<h1>Genel bakış</h1>" in c.get("/overview").text
     c.post("/lang", data={"lang": "en"})
-    assert "<h1>Overview</h1>" in c.get("/").text
+    assert "<h1>Today</h1>" in c.get("/").text
+    assert "<h1>Overview</h1>" in c.get("/overview").text
 
 
 def test_xss_in_markdown():
@@ -156,7 +158,7 @@ def test_kb_import_export_web(c):
 def test_watch_board_sections(c):
     c.post("/login", data={"password": "pw"})
     c.post("/lang", data={"lang": "en"})
-    page = c.get("/").text
+    page = c.get("/overview").text
     assert "Waiting for your decision" in page and "Rule changes" in page and "Requests and open items" in page
 
 
@@ -199,7 +201,7 @@ def test_edit_rule_draft_xml(c):
 def test_about_templates_and_simple_import(c):
     assert c.post("/login", data={"password": "pw"}, follow_redirects=False).status_code == 303
     page = c.get("/about")
-    assert page.status_code == 200 and "MCP" in page.text and 'class="side"' in page.text
+    assert page.status_code == 200 and "MCP" in page.text and 'class="appbar"' in page.text
     for fmt in ("txt", "csv", "yaml"):
         r = c.get(f"/api/kb/template?fmt={fmt}")
         assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]
