@@ -5,7 +5,7 @@
   <div class="titles"><div class="eyebrow">{{ env.name }}</div><h1>{{ _('set.title') }}</h1>
     <div class="sub">{{ _('set.intro') }}{% if st.updated_at %} · {{ _('set.updated', t=st.updated_at|ts, by=st.updated_by) }}{% endif %}</div></div>
 </div>
-<nav class="subnav" aria-label="{{ _('nav.sections') }}" data-subnav>
+<nav class="subnav tabs" aria-label="{{ _('nav.sections') }}" data-subnav data-tabs>
   <span class="lbl">{{ _('nav.sections') }}</span>
   {% if storage and storage.lost %}<a href="#lost">{{ _('stor.lost_title') }}</a>{% endif %}
   {% if suggestions %}<a href="#suggestions">{{ _('set.sugg_title') }}</a>{% endif %}
@@ -165,9 +165,9 @@
     <div class="row"><input type="search" data-field-filter placeholder="{{ _('mask.f_filter') }}" aria-label="{{ _('mask.f_filter') }}">
       <button type="button" class="btn small" data-fields-reset>{{ _('mask.f_reset') }}</button></div>
     {% for sent in (true, false) %}
-    <details {{ 'open' if sent }}><summary class="small"><b>{{ _('mask.f_sent') if sent else _('mask.f_dict') }}</b>
+    <details {{ 'open' if sent and st.mask.fields_on }}><summary class="small"><b>{{ _('mask.f_sent') if sent else _('mask.f_dict') }}</b>
       ({{ field_rows|selectattr('sent', 'equalto', sent)|list|length }})</summary>
-    <table class="tbl small" data-field-table><thead><tr><th>{{ _('mask.f_field') }}</th><th>{{ _('mask.f_alias') }}</th><th>{{ _('mask.f_action') }}</th><th>{{ _('mask.f_default') }}</th></tr></thead><tbody>
+    <table class="tbl small compact" data-field-table><thead><tr><th>{{ _('mask.f_field') }}</th><th>{{ _('mask.f_alias') }}</th><th>{{ _('mask.f_action') }}</th><th>{{ _('mask.f_default') }}</th></tr></thead><tbody>
       {% for r in field_rows if r.sent == sent %}{% set cur = st.mask.fields.get(r.field, r.default) %}
       <tr data-field-row="{{ r.field }} {{ r.alias }}"><td><code>{{ r.field }}</code></td><td>{% if r.alias %}<code>{{ r.alias }}</code>{% endif %}</td>
         <td><select data-field="{{ r.field }}" data-default="{{ r.default }}" aria-label="{{ r.field }}">{% for a in ('allow', 'anonymize', 'never') %}<option value="{{ a }}" {{ 'selected' if a == cur }}>{{ _('mask.a_' ~ a) }}</option>{% endfor %}</select></td>

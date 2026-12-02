@@ -850,6 +850,10 @@ MESSAGES: dict[str, str] = {
     'flag.backup_overdue': "{d} gündür yedek alınmadı — Ayarlar → Yedekleme'den dışa aktarın",
     # ---- nav
     'nav.overview': 'Genel bakış',
+    'setup.next': 'Sıradaki',
+    'rep.flags': 'Sağlık bayrakları',
+    'rep.expand_all': 'Tümünü aç',
+    'rep.collapse_all': 'Tümünü kapat',
     'nav.g_daily': 'Günlük iş',
     'nav.g_analysis': 'Analiz',
     'nav.g_manage': 'Yönetim',

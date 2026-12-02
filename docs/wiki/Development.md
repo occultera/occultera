@@ -39,6 +39,18 @@ mypy
 CI also audits the dependencies (`pip-audit`), lints and renders the Helm chart, and installs it into a kind
 cluster. A pull request should pass the three commands above locally first.
 
+**Browser tests and screenshots.** The `e2e` job opens every page of the demo in Chromium (no script errors,
+environment switch, report findings, settings tabs, an inbox decision, an MCP token, the phone drawer, dark mode)
+and keeps full-length screenshots of every page as a build artifact. Locally:
+
+```sh
+pip install playwright==1.65.3 && python -m playwright install chromium
+OCC_E2E=1 pytest -q tests/e2e
+```
+
+The README and wiki pictures come from `tools/screenshots.py` (see its header); regenerate them after a visible
+change instead of editing images by hand.
+
 ## How the demo engine is used
 
 `app/demo.py` contains a small OpenSearch query engine, a fake Wazuh API and a mock model, with synthetic

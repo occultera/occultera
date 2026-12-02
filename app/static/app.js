@@ -787,8 +787,51 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // findings: "expand all", and a link to #<finding id> opens that finding
+  document.querySelectorAll("[data-expand-all]").forEach(btn => btn.addEventListener("click", () => {
+    const box = document.querySelector(btn.dataset.expandAll);
+    const items = box ? [...box.querySelectorAll("details.fitem")] : [];
+    const open = !items.every(d => d.open);
+    items.forEach(d => { d.open = open; });
+    btn.textContent = open ? btn.dataset.labelClose : btn.dataset.labelOpen;
+  }));
+  const openHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id && document.getElementById(id);
+    if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView({ block: "start" }); }
+  };
+  openHash();
+
   const sub = document.querySelector("[data-subnav]");
-  if (sub && "IntersectionObserver" in window) {
+  if (sub && sub.hasAttribute("data-tabs")) {
+    // one section at a time; the address keeps the open tab (#watch), so links and reloads land on it
+    const links = [...sub.querySelectorAll("a[href^='#']")];
+    const ids = links.map(a => a.getAttribute("href").slice(1));
+    const owner = id => {          // a tab id, or the tab whose section contains the element with this id
+      if (ids.includes(id)) return id;
+      const el = id && document.getElementById(id);
+      const sec = el && el.closest(ids.map(x => "#" + CSS.escape(x)).join(","));
+      return sec ? sec.id : null;
+    };
+    const show = (id, scroll) => {
+      const tab = owner(id) || ids[0];
+      ids.forEach(x => { const el = document.getElementById(x); if (el) el.hidden = x !== tab; });
+      links.forEach(a => { const on = a.getAttribute("href") === "#" + tab; a.classList.toggle("on", on);
+                           a.setAttribute("aria-selected", on ? "true" : "false"); });
+      if (scroll) {
+        const target = (id && document.getElementById(id)) || sub;
+        target.scrollIntoView({ block: "start" });
+      }
+    };
+    sub.setAttribute("role", "tablist");
+    links.forEach(a => { a.setAttribute("role", "tab"); a.addEventListener("click", e => {
+      e.preventDefault(); const id = a.getAttribute("href").slice(1);
+      history.replaceState(null, "", "#" + id); show(id, false);
+    }); });
+    window.addEventListener("hashchange", () => show(location.hash.slice(1), true));
+    const h0 = location.hash.slice(1);
+    show(h0, !!h0 && !ids.includes(h0));       // a tab name opens it in place; an anchor inside a tab scrolls to it
+  } else if (sub && "IntersectionObserver" in window) {
     const links = new Map([...sub.querySelectorAll("a[href^='#']")].map(a => [a.getAttribute("href").slice(1), a]));
     const seen = new Map();
     const io = new IntersectionObserver(entries => {

@@ -850,6 +850,10 @@ MESSAGES: dict[str, str] = {
     'flag.backup_overdue': 'Sin copia de seguridad desde hace {d} día(s) — exporte una en Ajustes → Copia de seguridad',
     # ---- nav
     'nav.overview': 'Resumen',
+    'setup.next': 'Siguiente',
+    'rep.flags': 'Indicadores de salud',
+    'rep.expand_all': 'Desplegar todo',
+    'rep.collapse_all': 'Plegar todo',
     'nav.g_daily': 'Trabajo diario',
     'nav.g_analysis': 'Análisis',
     'nav.g_manage': 'Administración',

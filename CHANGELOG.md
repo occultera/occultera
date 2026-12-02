@@ -55,6 +55,9 @@ golden report pass unchanged; no configuration change is required. Helm chart 0.
 - `docs/wazuh5-schema.md`: indices, field map, API routes and the Content Manager flow of 5.0.0-rc2, with its
   pitfalls; v4/v5 test matrix and masked lab fixtures.
 
+- **Browser tests** (Playwright, Chromium; CI job `e2e`) for every page and the main flows, and
+  `tools/screenshots.py`, which renders the README and wiki pictures (and a full-length review set) from the demo;
+  the pictures were regenerated with the new design.
 - **Indexer health: slow and rejected searches.** The average search time per node (from `_nodes/stats`, judged
   after 1000 queries) and searches rejected because the search queue was full are reported with advice. All
   indexer thresholds are now set per environment under `indexer_health` (heap 85/95 %, 20 shards per GB of heap,
@@ -70,6 +73,12 @@ golden report pass unchanged; no configuration change is required. Helm chart 0.
   image (`artifacthub.io/images`).
 
 ### Changed
+- **A calmer interface.** Report findings are one row each (label, title, decision, severity) and open on
+  click, with "expand all"; the health flags are one list instead of a coloured bar each (the report page is less
+  than half as long). Settings show one tab at a time (watch, AI round, masking, backup, storage; the address
+  keeps the tab), and the 66-row field table starts collapsed. The Overview's work queue is a compact list and the
+  setup checklist a progress line with the next step. Flatter surfaces, one radius, quieter secondary buttons in
+  the knowledge base; checked in light and dark mode.
 - **Clearer navigation.** The environment is picked from a switcher at the top of the sidebar (it keeps the current
   page), and the pages are grouped into *Daily work* (Recommendations, Watch, Reports), *Analysis* (ATT&CK, Cluster
   pulse, Noise map) and *Administration* (Knowledge base, Audit report, Settings). A slim top bar shows where you are
