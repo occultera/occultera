@@ -55,6 +55,12 @@ golden report pass unchanged; no configuration change is required. Helm chart 0.
 - `docs/wazuh5-schema.md`: indices, field map, API routes and the Content Manager flow of 5.0.0-rc2, with its
   pitfalls; v4/v5 test matrix and masked lab fixtures.
 
+- **Wazuh 5 schema drift check.** The fields Occultera reads on 5.x are kept as they were in 5.0.0-rc2
+  (`app/wazuh/v5/reference_fields.json`). The connection test checks them on the live indexer (`_mapping/field`, the
+  named fields only), and the daily report raises `schema_drift` with each missing field and its likely new name, so a
+  renamed field in a later Wazuh release shows up at once instead of as empty reports. `tools/wazuh5_drift.py`
+  compares a discovery dump offline and makes a new release the reference. Checked on the 5.0 lab: 50 fields as in
+  rc2.
 - **Browser tests** (Playwright, Chromium; CI job `e2e`) for every page and the main flows, and
   `tools/screenshots.py`, which renders the README and wiki pictures (and a full-length review set) from the demo;
   the pictures were regenerated with the new design.

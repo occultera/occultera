@@ -67,6 +67,14 @@ yana çalışabilir.
 5. **5.x'te olmayanlar:** XML kuralların what-if oynatması ve 4.x logtest / kural sorgulama araçları (sunucu API'si
    bunları artık sunmuyor).
 
+## Wazuh bir alanı değiştirirse
+
+Occultera, okuduğu 5.x alanlarının listesini 5.0.0-rc2'deki hâliyle saklar ve indexer'ınızı buna göre denetler.
+Sonraki bir Wazuh sürümü bir alanın adını değiştirir ya da onu kaldırırsa, bağlantı testi bunu **Wazuh 5 alanları**
+adımında gösterir; günlük rapor da raporların sessizce boşalması yerine alanı ve muhtemel yeni adını söyleyen bir
+sağlık bayrağı kaldırır (örneğin `wazuh.rule.title → wazuh.rule.name?`). Böyle bir durumda Occultera'yı güncelleyin;
+düzeltme bir alan eşlemesi değişikliğidir.
+
 ## Özel 4.x kuralları için geçiş aracı
 
 Occultera içinden ya da uygulamanın geri kalanı olmadan tek başına kullanılabilir.

@@ -850,6 +850,8 @@ MESSAGES: dict[str, str] = {
     'flag.backup_overdue': "{d} gündür yedek alınmadı — Ayarlar → Yedekleme'den dışa aktarın",
     # ---- nav
     'nav.overview': 'Genel bakış',
+    'chk.schema': 'Wazuh 5 alanları',
+    'flag.schema_drift': "Wazuh 5 değişti: Occultera'nın okuduğu {n} alan artık eşlenmiyor ({f}) — raporlar ve nöbet veri kaçırabilir; Occultera'yı güncelleyin ya da Wazuh-5 wiki sayfasına bakın",
     'setup.next': 'Sıradaki',
     'rep.flags': 'Sağlık bayrakları',
     'rep.expand_all': 'Tümünü aç',

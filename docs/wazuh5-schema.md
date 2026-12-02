@@ -159,3 +159,25 @@ Pitfalls (5.0.0-rc2):
   read on `wazuh-events-v5-*` (Security Analytics refuses a detector whose user cannot read its sources).
   With crud on `wazuh-threatintel-*` this user could also write the standard ruleset directly — keep its
   password as safe as the admin one.
+
+## Schema drift (checking a new Wazuh 5 release)
+
+`app/wazuh/v5/reference_fields.json` lists the fields Occultera reads that the reference release (5.0.0-rc2)
+maps: 41 in the findings indices, 9 in the vulnerability state indices. `app/wazuh/drift.py` checks a live indexer
+against it with `_mapping/field` (the named fields only; objects such as `wazuh.rule.mitre` through `wazuh.rule.mitre.*`):
+
+- the connection test shows a **Wazuh 5 fields** step (fails when a required field is gone: `@timestamp`,
+  `wazuh.rule.id|level|title`, `wazuh.agent.id|name`; the vulnerability id, severity, package and agent);
+- the daily report raises `schema_drift` (critical or warning) with each missing field and the closest field with the
+  same last name part, e.g. `wazuh.rule.title → wazuh.rule.name?`.
+
+When a new Wazuh 5 release is out: run the discovery script against it, then
+
+```sh
+python tools/wazuh5_drift.py fixtures/wazuh5/<date>                 # what changed; exit 1 on drift
+# fix the field map in app/wazuh/v5/schema.py, then make the new release the reference:
+python tools/wazuh5_drift.py fixtures/wazuh5/<date> --write-reference --release 5.0.0
+```
+
+`tests/test_schema_drift.py` keeps the reference in step with the schema: a field added to `SchemaV5` without
+regenerating the reference fails the tests.

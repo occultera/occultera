@@ -850,6 +850,8 @@ MESSAGES: dict[str, str] = {
     'flag.backup_overdue': 'Seit {d} Tag(en) keine Sicherung — exportieren Sie eine unter Einstellungen → Sicherung',
     # ---- nav
     'nav.overview': 'Übersicht',
+    'chk.schema': 'Wazuh-5-Felder',
+    'flag.schema_drift': 'Wazuh 5 hat sich geändert: {n} Feld(er), die Occultera liest, sind nicht mehr gemappt ({f}) — Berichte und Wache können Daten verpassen; Occultera aktualisieren oder die Wiki-Seite Wazuh-5 lesen',
     'setup.next': 'Als Nächstes',
     'rep.flags': 'Zustandsmeldungen',
     'rep.expand_all': 'Alle öffnen',

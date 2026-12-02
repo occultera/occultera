@@ -235,6 +235,11 @@ class Collector(HealthMixin, ExtrasMixin):
             if p is not None and p >= self.env.disk_warn_percent:
                 add("critical" if p >= self.env.indexer_health.disk_crit_percent else "warn", "indexer_disk",
                     node=disk["node"], p=p)
+        if h.get("schema_drift"):
+            from ..wazuh.drift import summary
+            d = h["schema_drift"]
+            add("critical" if any(x["severity"] == "critical" for x in d) else "warn", "schema_drift", n=len(d),
+                f=summary(d))
         for x in IH.findings(ix, h.get("indexer_nodes") or [], h.get("indexer_shards"), cfg=self.env.indexer_health):
             add(x.pop("severity"), x.pop("code"), **x)
         if any("circuit_breaking_exception" in e or "out of heap memory" in e for e in self.errors) and not any(
