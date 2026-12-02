@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ _('wiz.title') }} · {{ app_title }}{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div class="titles"><h1>{{ _('wiz.title') }}</h1><div class="sub">{{ _('wiz.intro') }}</div></div>
+</div>
+{% if off %}
+<section class="card"><p><span class="pill gray">{{ _('ab.off') }}</span> {{ _('wiz.off_demo') }}</p></section>
+{% else %}
+<div class="wiz">
+<form class="card wiz-form" data-wizard="/api/settings/environment-probe" data-taken="{{ taken|join(',') }}">
+  <h2>{{ _('wiz.s_env') }}</h2>
+  <div class="fgrid">
+    <label>{{ _('wiz.id') }}<input name="id" required pattern="[a-z][a-z0-9\-]{0,30}" placeholder="prod" autocomplete="off"><small>{{ _('wiz.id_help') }}</small></label>
+    <label>{{ _('wiz.name') }}<input name="name" required placeholder="Production Wazuh" autocomplete="off"></label>
+  </div>
+  <h2>{{ _('wiz.s_indexer') }}</h2>
+  <div class="fgrid">
+    <label class="span2">{{ _('wiz.url') }}<input name="indexer_url" required placeholder="https://wazuh-indexer.example.internal:9200" autocomplete="off"></label>
+    <label>{{ _('wiz.user') }}<input name="indexer_user" autocomplete="off" placeholder="occultera"></label>
+    <label>{{ _('wiz.password') }}<input name="indexer_password" type="password" autocomplete="new-password"></label>
+  </div>
+  <p class="small muted">{{ _('wiz.perm_help') }} <a href="https://github.com/occultera/occultera/blob/main/docs/permissions.md" rel="noopener" target="_blank">permissions.md</a></p>
+  <h2>{{ _('wiz.s_tls') }}</h2>
+  <label class="chk"><input type="checkbox" name="verify_tls" checked> {{ _('wiz.verify') }}</label>
+  <div class="fgrid">
+    <label>{{ _('wiz.ca_file') }}<input name="ca_file" placeholder="/app/config/certs/root-ca.pem" autocomplete="off"></label>
+    <label>{{ _('wiz.ca_pem') }}<textarea name="ca_pem" rows="3" class="mono" placeholder="-----BEGIN CERTIFICATE-----"></textarea></label>
+  </div>
+  <details class="sub"><summary>{{ _('wiz.s_api') }}</summary>
+    <p class="small muted">{{ _('wiz.api_help') }}</p>
+    <div class="fgrid">
+      <label class="span2">{{ _('wiz.url') }}<input name="api_url" placeholder="https://wazuh-manager.example.internal:55000" autocomplete="off"></label>
+      <label>{{ _('wiz.user') }}<input name="api_user" autocomplete="off"></label>
+      <label>{{ _('wiz.password') }}<input name="api_password" type="password" autocomplete="new-password"></label>
+    </div>
+  </details>
+  <details class="sub"><summary>{{ _('wiz.s_more') }}</summary>
+    <div class="fgrid"><label>{{ _('wiz.prefix') }}<input name="storage_prefix" value="daily-triage" autocomplete="off"><small>{{ _('wiz.prefix_help') }}</small></label></div>
+  </details>
+  <div class="row"><button class="btn primary" type="submit" data-busy="{{ _('wiz.running') }}">{{ _('wiz.run') }}</button>
+    <span class="small muted">{{ _('wiz.nothing_stored') }}</span></div>
+  <p class="err small" data-wiz-error hidden></p>
+</form>
+
+<section class="card wiz-out" data-wiz-out hidden>
+  <h2>{{ _('wiz.results') }}</h2>
+  <ul class="checklist" data-wiz-steps></ul>
+  <p class="small err" data-wiz-taken hidden>{{ _('wiz.id_taken') }}</p>
+  <div data-wiz-config hidden>
+    <h2>{{ _('wiz.config') }}</h2>
+    <h3>config/environments.yaml</h3>
+    <p class="small muted">{{ _('wiz.yaml_help') }}</p>
+    <pre class="code" data-snip="yaml"></pre><button class="btn small" type="button" data-copy-prev>{{ _('rep.copy') }}</button>
+    <h3>.env</h3>
+    <p class="small muted">{{ _('wiz.env_help') }}</p>
+    <pre class="code" data-snip="env"></pre><button class="btn small" type="button" data-copy-prev>{{ _('rep.copy') }}</button>
+    <p class="small muted" data-wiz-ca hidden>{{ _('wiz.ca_help') }} <code data-snip="ca"></code></p>
+    <h3>{{ _('wiz.next') }}</h3>
+    <ol class="small"><li>{{ _('wiz.next1') }}</li><li>{{ _('wiz.next2') }}</li>
+      <li>{{ _('wiz.next3') }} <code>docker compose up -d && docker compose exec occultera python -m app.check</code></li></ol>
+  </div>
+</section>
+</div>
+{% endif %}
+{% endblock %}

@@ -178,3 +178,25 @@ def test_dark_mode_uses_dark_surfaces(browser, base):
     r, g, b = (int(x) for x in bg[bg.index("(") + 1:bg.index(")")].split(",")[:3])
     assert r + g + b < 120, bg
     ctx.close()
+
+
+def test_add_environment_wizard_reports_an_unreachable_indexer(page, private_base):
+    page.goto(private_base + "/login")
+    page.fill("input[type=password]", "e2e")
+    page.locator("form button").first.click()
+    page.wait_for_load_state("networkidle")
+    page.goto(private_base + "/settings/new-environment")
+    page.fill("[name=id]", "Bad ID")
+    page.fill("[name=name]", "x")
+    page.fill("[name=indexer_url]", "https://127.0.0.1:1")
+    page.evaluate("document.querySelector('[name=id]').removeAttribute('pattern')")
+    page.click("[data-wizard] button[type=submit]")
+    page.wait_for_selector("[data-wiz-error]:not([hidden])")
+    assert "id" in page.locator("[data-wiz-error]").inner_text()
+    page.fill("[name=id]", "lab")
+    page.click("[data-wizard] button[type=submit]")
+    page.wait_for_selector("[data-wiz-out]:not([hidden])", timeout=30000)
+    assert page.locator(".checklist li.st-fail").count() == 1
+    assert page.locator("[data-wiz-config]").is_hidden()
+    unexpected = [e for e in page.errors if "status of 400" not in e]       # the refused id above is expected
+    assert unexpected == [], unexpected

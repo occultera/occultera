@@ -309,3 +309,12 @@ Next: [Features](Features) · [Privacy](Privacy) · [SSO proxy authentication](S
 ---
 
 [English](Configuration) · [Türkçe](Configuration-TR)
+
+## Adding an environment from the interface
+
+**Settings → Add environment** (the "+ Add environment" link under the environment switcher; administrators
+only) tests a Wazuh connection with the address and credentials you type, before you change any file: indexer
+reachable, which account it is (an administrator account is flagged), Wazuh version, alerts and vulnerabilities
+readable, the results indices, the server API and its role, and on Wazuh 5 the schema check. It then shows the
+block for `environments.yaml` and the `.env` lines, with the passwords as variable names only. Nothing is stored and
+no file is written; the configuration directory stays read-only. The page is off in the public demo.

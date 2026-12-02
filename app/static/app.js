@@ -844,3 +844,36 @@ document.addEventListener("DOMContentLoaded", () => {
     links.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
   }
 });
+
+// Settings → Add an environment: run the connection test, show each check and the configuration to paste
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("[data-wizard]");
+  if (!form) return;
+  const out = document.querySelector("[data-wiz-out]"), err = form.querySelector("[data-wiz-error]");
+  const btn = form.querySelector("button[type=submit]");
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = new FormData(form), body = {};
+    for (const [k, v] of f.entries()) body[k] = typeof v === "string" ? v.trim() : v;
+    body.verify_tls = form.querySelector("[name=verify_tls]").checked;
+    err.hidden = true; out.hidden = true;
+    const label = btn.textContent; btn.disabled = true; btn.textContent = btn.dataset.busy;
+    try {
+      const r = await fetch(form.dataset.wizard, { method: "POST", headers: { "Content-Type": "application/json" },
+                                                   body: JSON.stringify(body), credentials: "same-origin" });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.detail || r.status);
+      const ul = out.querySelector("[data-wiz-steps]");
+      ul.innerHTML = j.steps.map(s => `<li class="st-${escapeHtml(s.status)}"><span class="stdot" aria-hidden="true"></span>
+        <div><b>${escapeHtml(s.label)}</b> <span class="small muted">${escapeHtml(s.detail)}</span>
+        ${s.advice ? `<div class="small adv">${escapeHtml(s.advice)}</div>` : ""}</div></li>`).join("");
+      out.querySelectorAll("[data-snip]").forEach(p => { p.textContent = (j.config || {})[p.dataset.snip] || ""; });
+      out.querySelector("[data-wiz-ca]").hidden = !(j.config || {}).ca;
+      out.querySelector("[data-wiz-taken]").hidden = !j.id_taken;
+      out.querySelector("[data-wiz-config]").hidden = !j.ok;
+      out.hidden = false;
+      out.scrollIntoView({ block: "start" });
+    } catch (x) { err.textContent = tr("error") + " " + x.message; err.hidden = false; }
+    btn.disabled = false; btn.textContent = label;
+  });
+});

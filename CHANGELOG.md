@@ -55,6 +55,12 @@ golden report pass unchanged; no configuration change is required. Helm chart 0.
 - `docs/wazuh5-schema.md`: indices, field map, API routes and the Content Manager flow of 5.0.0-rc2, with its
   pitfalls; v4/v5 test matrix and masked lab fixtures.
 
+- **Add an environment from the interface** (Settings → Add environment, administrators). Tests a Wazuh
+  connection with the credentials typed in before any file changes: indexer, which account (an administrator account
+  is flagged), version, alerts and vulnerabilities readable, results indices, server API and its role, the Wazuh 5
+  schema check. Hands back the `environments.yaml` block and the `.env` lines (passwords as variable names only).
+  Nothing is stored or written; link-local and metadata addresses are refused; one test at a time; off in the public
+  demo; recorded in the audit log without secrets. Checked against the 5.0 lab.
 - **Wazuh 5 schema drift check.** The fields Occultera reads on 5.x are kept as they were in 5.0.0-rc2
   (`app/wazuh/v5/reference_fields.json`). The connection test checks them on the live indexer (`_mapping/field`, the
   named fields only), and the daily report raises `schema_drift` with each missing field and its likely new name, so a

@@ -670,3 +670,19 @@ article.card.k { padding: 14px 18px; margin-bottom: 8px; }
 .inbox-list li a:not(.btn):not(.pill):not(.ttag) { text-decoration: none; color: var(--ink-2); }
 .inbox-list li.on a:not(.btn):not(.pill):not(.ttag) { color: var(--ink); }
 .inbox-list li a:hover { background: var(--panel-2); }
+/* add-an-environment wizard */
+.wiz-form h2 { font-size: 14px; margin: 18px 0 8px; } .wiz-form h2:first-child { margin-top: 0; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 16px; }
+.fgrid label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; }
+.fgrid label small { color: var(--muted); font-weight: 400; }
+.fgrid .span2 { grid-column: 1 / -1; }
+.wiz-form .row { margin-top: 16px; }
+.checklist { list-style: none; margin: 0 0 12px; padding: 0; }
+.checklist li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line-2); }
+.checklist li:first-child { border-top: 0; }
+.stdot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex: none; background: var(--c-low); }
+.st-ok .stdot { background: var(--green); } .st-warn .stdot { background: #f5a524; } .st-fail .stdot { background: var(--c-crit); }
+.checklist .adv { margin-top: 2px; color: var(--ink-2); }
+.st-fail .adv { color: var(--red); }
+.envadd { display: block; margin: 6px 4px 0; font-size: 12.5px; color: var(--side-muted); padding: 4px 6px; border-radius: 6px; }
+.envadd:hover { color: #fff; background: var(--side-hover); text-decoration: none; }

@@ -61,6 +61,7 @@
 {% elif rest is not none and rest in PAGES %}{% set page = PAGES[rest] %}
 {% elif path == '/mcp-access' %}{% set page = 'mca.nav' %}
 {% elif path == '/about' %}{% set page = 'nav.about' %}
+{% elif path == '/settings/new-environment' %}{% set page = 'wiz.title' %}
 {% else %}{% set page = none %}{% endif %}
 {% macro icon(k) %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ ICON[k] }}"/></svg>{% endmacro %}
 <div class="shell">
@@ -86,6 +87,7 @@
     {% else %}
     <div class="envsw single"><span class="dot"></span><span class="ename">{{ cur.name }}</span></div>
     {% endif %}
+    {% if can.admin and not public_demo %}<a class="envadd" href="/settings/new-environment">+ {{ _('wiz.nav') }}</a>{% endif %}
   </div>
   {% endif %}
   <nav class="snav">

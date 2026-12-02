@@ -309,3 +309,12 @@ Sonraki: [Özellikler](Features-TR) · [Gizlilik](Privacy-TR) · [SSO proxy kiml
 ---
 
 [English](Configuration) · [Türkçe](Configuration-TR)
+
+## Arayüzden ortam ekleme
+
+**Ayarlar → Ortam ekle** (ortam seçicinin altındaki "+ Ortam ekle" bağlantısı; yalnız yöneticiler) yazdığınız adres
+ve kimlik bilgileriyle Wazuh bağlantısını, hiçbir dosyayı değiştirmeden önce sınar: indexer erişimi, hesabın hangisi
+olduğu (yönetici hesabı işaretlenir), Wazuh sürümü, alarm ve zafiyetlerin okunabilmesi, sonuç indeksleri, sunucu
+API'si ve rolü, Wazuh 5'te şema denetimi. Ardından `environments.yaml` bloğunu ve `.env` satırlarını gösterir; şifreler
+yalnız değişken adı olarak yer alır. Hiçbir şey saklanmaz, dosya yazılmaz; yapılandırma klasörü salt okunur kalır.
+Herkese açık demoda kapalıdır.
