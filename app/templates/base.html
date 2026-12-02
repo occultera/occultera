@@ -37,7 +37,7 @@
 {% set base_ = ('/e/' ~ cur.id) if cur else none %}
 {% set rest = path[base_|length:] if (base_ and (path == base_ or path.startswith(base_ ~ '/'))) else none %}
 {% set PAGES = {'/inbox': 'nav.inbox', '/watch': 'nav.watch', '/attack': 'nav.attack', '/pulse': 'nav.pulse', '/impact': 'im.title',
-                '/noise': 'nav.noise', '/k': 'nav.knowledge', '/audit': 'nav.audit', '/settings': 'set.title'} %}
+                '/noise': 'nav.noise', '/k': 'nav.knowledge', '/k/noise-pack': 'np.title', '/audit': 'nav.audit', '/settings': 'set.title'} %}
 {% set ICON = {
   'overview': 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',
   '/inbox': 'M4 4h16v10h-5l-2 3h-2l-2-3H4zM4 16h4l2 3h4l2-3h4v4H4z',
@@ -95,7 +95,7 @@
     <a href="/{{ ('?env=' ~ cur.id) if cur else '' }}" class="{{ 'on' if path == '/' }}">{{ icon('overview') }}<span>{{ _('nav.overview') }}</span></a>
     {% if cur %}{% for gkey, items in GROUPS %}
     <div class="sgroup">{{ _(gkey) }}</div>
-    {% for sub, key in items %}{% set on = (rest == sub) or (sub == '' and rest is not none and rest.startswith('/r/')) %}
+    {% for sub, key in items %}{% set on = (rest == sub) or (rest is not none and ((sub == '' and rest.startswith('/r/')) or (sub == '/k' and rest.startswith('/k/')))) %}
     <a href="/e/{{ cur.id }}{{ sub }}" class="{{ 'on' if on }}"{% if on %} aria-current="page"{% endif %}>{{ icon(sub) }}<span>{{ _(key) }}</span></a>
     {% endfor %}{% endfor %}{% endif %}
   </nav>

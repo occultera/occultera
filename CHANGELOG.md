@@ -55,6 +55,10 @@ golden report pass unchanged; no configuration change is required. Helm chart 0.
 - `docs/wazuh5-schema.md`: indices, field map, API routes and the Content Manager flow of 5.0.0-rc2, with its
   pitfalls; v4/v5 test matrix and masked lab fixtures.
 
+- **Noise pack** (Knowledge base → Noise pack): eleven groups of routinely noisy standard Wazuh 4.x rules, each
+  with why and what to keep in view, and how often it fired here in the last 7 days. Ticked entries are added as
+  known-noise **proposals** that change nothing until approved; already-known rules are marked. Shipped with the
+  application, nothing sent anywhere; Wazuh 5 after 5.0 GA.
 - **Impact page** (Analysis → Impact, 7/30/90 days): what Occultera did for an environment, from measured numbers
   only — alerts reviewed by the AI rounds and the volume against the period before, SIEM outages noticed, findings
   that needed a person and how many were decided (median time from report to decision), urgent watch events and the

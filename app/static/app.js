@@ -877,3 +877,20 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.disabled = false; btn.textContent = label;
   });
 });
+
+// Knowledge base → Noise pack: add the ticked entries as proposals
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("[data-noise-pack]");
+  if (!form) return;
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const ids = [...form.querySelectorAll("input[name=ids]:checked")].map(x => x.value);
+    const out = form.querySelector("[data-np-out]");
+    if (!ids.length) return;
+    try {
+      const r = await api(form.dataset.noisePack, "POST", { ids });
+      out.textContent = "✓ " + r.added;
+      setTimeout(() => location.reload(), 800);
+    } catch (x) { out.textContent = tr("error") + " " + x.message; }
+  });
+});

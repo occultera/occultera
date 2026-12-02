@@ -696,3 +696,5 @@ article.card.k { padding: 14px 18px; margin-bottom: 8px; }
 .imtile span { color: var(--muted); font-size: 12.5px; }
 .chg { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 4px; vertical-align: middle; }
 .chg.down { color: var(--green); } .chg.up { color: var(--amber); }
+.npack .chkcol { width: 36px; } .npack td details.sub { margin: 4px 0 0; } .npack td p { margin: 4px 0; max-width: 820px; }
+.row.pad { padding: 12px 18px; }

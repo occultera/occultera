@@ -20,7 +20,7 @@ if not os.environ.get("OCC_E2E"):
 pw = pytest.importorskip("playwright.sync_api")
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGES = ["/", "/e/demo/inbox", "/e/demo/watch", "/e/demo", "/e/demo/attack", "/e/demo/pulse", "/e/demo/noise", "/e/demo/impact",
+PAGES = ["/", "/e/demo/inbox", "/e/demo/watch", "/e/demo", "/e/demo/attack", "/e/demo/pulse", "/e/demo/noise", "/e/demo/impact", "/e/demo/k/noise-pack",
          "/e/demo/k", "/e/demo/audit", "/e/demo/settings", "/mcp-access", "/about", "/e/demo5/inbox", "/e/demo5/noise"]
 
 

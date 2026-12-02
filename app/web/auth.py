@@ -120,7 +120,8 @@ def explicit_perm(method: str, path: str) -> str | None:
     if path.endswith("/run") or path.endswith("/check") or path.endswith("/liveness") \
             or path.endswith("/notify-test") or path.endswith("/verify") or path.endswith("/pulse/explain"):
         return authz.RUN
-    if path.endswith("/kb/import") or path.endswith("/kb/export") or "/k/" in path or path.endswith("/k"):
+    if path.endswith("/kb/import") or path.endswith("/kb/export") or "/k/" in path or path.endswith("/k") \
+            or path.endswith("/noise-pack"):
         return authz.KNOWLEDGE
     if "/inbox/" in path or "/f/" in path or "/q/" in path or "/incident" in path:
         return authz.DECIDE

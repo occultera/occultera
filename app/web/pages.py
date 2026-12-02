@@ -274,3 +274,11 @@ async def impact_page(request: Request, env_id: str, days: int = 30):
     v = await _safe(value.build(_rt(request), env_id, days), None, request=request)
     return tpl.TemplateResponse(request, "impact.html", _ctx(request, er=er, env=er.env, v=v, days=days,
                                                              periods=value.PERIODS))
+
+
+@router.get("/e/{env_id}/k/noise-pack", response_class=HTMLResponse)
+async def noise_pack_page(request: Request, env_id: str):
+    from .. import noisepack
+    er = _env(request, env_id)
+    np = await _safe(noisepack.overview(er, ui_lang(request)), None, request=request)
+    return tpl.TemplateResponse(request, "noise_pack.html", _ctx(request, er=er, env=er.env, np=np))

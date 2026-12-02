@@ -228,6 +228,15 @@ events and settings — as a download and optionally to S3 — and imports it wi
 shows whether an index retention policy would delete the application's own indices and raises a critical
 flag when one went missing. Details: [Backup](Backup).
 
+## Noise pack
+
+**Knowledge base → Noise pack** lists standard Wazuh 4.x rules that are routinely noisy (SSH guessing, web scanners,
+sudo, PAM sessions, package installs, netstat, busy FIM paths, rootcheck, Windows logons and application errors,
+vulnerability-detector volume), each with why and what would make it worth a look again, and how often it fired in
+your environment in the last 7 days. Tick the ones that are normal for you: they are added to the knowledge base as
+**proposals** and change nothing until approved there. The pack ships with the application (`app/noisepack`);
+nothing is sent anywhere. Wazuh 5 follows after 5.0 is generally available.
+
 ## Impact
 
 **Analysis → Impact** shows what Occultera did for an environment over 7, 30 or 90 days, from measured numbers

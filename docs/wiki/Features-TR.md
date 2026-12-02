@@ -228,6 +228,16 @@ algılayıcıları kapatılamaz) ve yedekleme. **Yedekleme**, bilgi tabanı, rap
 güvenliği**, bir indeks silme politikasının uygulamanın kendi indekslerini silip silmeyeceğini gösterir ve
 bir indeks kaybolduğunda kritik bayrak kaldırır. Ayrıntı: [Yedekleme](Backup-TR).
 
+## Gürültü paketi
+
+**Bilgi tabanı → Gürültü paketi**, rutin olarak gürültülü olan standart Wazuh 4.x kurallarını listeler (SSH
+denemeleri, web tarayıcıları, sudo, PAM oturumları, paket kurulumları, netstat, yoğun FIM yolları, rootcheck,
+Windows oturumları ve uygulama hataları, zafiyet algılayıcı hacmi). Her birinde neden gürültülü olduğu, hangi
+durumda yeniden bakmaya değeceği ve ortamınızda son 7 günde kaç kez tetiklendiği yazar. Sizde olağan olanları
+işaretleyin: bilgi tabanına **öneri** olarak eklenir ve orada onaylanana kadar hiçbir şeyi değiştirmez. Paket
+uygulamayla gelir (`app/noisepack`); dışarı hiçbir şey gönderilmez. Wazuh 5 için 5.0 genel kullanıma çıktıktan sonra
+gelecek.
+
 ## Etki
 
 **Analiz → Etki**, Occultera'nın bir ortam için 7, 30 ya da 90 günde yaptıklarını yalnız ölçülmüş sayılarla gösterir;

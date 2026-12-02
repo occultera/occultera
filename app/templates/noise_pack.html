@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ _('np.title') }} · {{ env.name }}{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div class="titles"><h1>{{ _('np.title') }}</h1><div class="sub">{{ _('np.intro') }}</div></div>
+  <div class="tools"><a class="btn" href="/e/{{ env.id }}/k?status=proposed">{{ _('np.to_kb') }}</a></div>
+</div>
+{% if not np or not np.rows %}
+<section class="card"><p class="muted">{{ _('np.none_5x') if np and np.major == 5 else _('im.error') }}</p></section>
+{% else %}
+{% if np.error %}<p class="small err">{{ _('np.no_counts', e=np.error) }}</p>{% endif %}
+<form class="card table-card" data-noise-pack="/api/e/{{ env.id }}/noise-pack">
+  <table class="tbl npack">
+    <thead><tr><th></th><th>{{ _('np.col_rule') }}</th><th class="r">{{ _('np.col_count', d=np.days) }}</th><th>{{ _('np.col_status') }}</th></tr></thead>
+    <tbody>
+    {% for r in np.rows %}
+    <tr class="{{ 'muted' if r.known }}">
+      <td class="chkcol">{% if not r.known and can.knowledge %}<input type="checkbox" name="ids" value="{{ r.id }}" aria-label="{{ r.title }}">{% endif %}</td>
+      <td><b>{{ r.title }}</b> <span class="small muted">{{ r.rules|join(', ') }} · {{ _('np.level', l=r.level) }}</span>
+        <details class="sub"><summary class="small">{{ _('np.why') }}</summary>
+          <p class="small">{{ r.why }}</p><p class="small"><b>{{ _('np.keep') }}:</b> {{ r.keep_in_view }}</p></details></td>
+      <td class="r nowrap">{{ r.count|n }}</td>
+      <td>{% if r.known %}<span class="pill {{ 'green' if r.known == 'active' else 'amber' }}">{{ _('np.known_' ~ r.known) }}</span>{% elif r.count %}<span class="pill outline">{{ _('np.seen') }}</span>{% else %}<span class="small muted">{{ _('np.not_seen') }}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if can.knowledge %}<div class="row pad"><button class="btn primary" type="submit">{{ _('np.add') }}</button>
+    <span class="small muted" data-np-out>{{ _('np.add_help') }}</span></div>{% endif %}
+</form>
+<p class="small muted">{{ _('np.source', v=np.version) }}</p>
+{% endif %}
+{% endblock %}
