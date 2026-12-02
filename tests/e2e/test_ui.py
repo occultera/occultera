@@ -164,6 +164,11 @@ def test_phone_width_menu_is_a_drawer(browser, base):
     page.wait_for_timeout(300)
     assert side.bounding_box()["x"] >= 0
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), "horizontal scroll"
+    for width in (360, 320):                            # small phones: the decision buttons wrap, the page does not scroll
+        narrow = browser.new_context(viewport={"width": width, "height": 800}).new_page()
+        narrow.goto(base + "/e/demo/inbox")
+        assert narrow.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), f"horizontal scroll at {width}px"
+        narrow.context.close()
     page.locator(".scrim").click(position={"x": 370, "y": 400})
     page.wait_for_timeout(300)
     assert side.bounding_box()["x"] < 0
