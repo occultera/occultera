@@ -20,7 +20,7 @@ personenbezogene Daten werden maskiert, bevor sie das Modell erreichen.
 [Sicherheitsmodell](https://github.com/occultera/occultera/wiki/Security-Model) ·
 [Änderungsprotokoll](CHANGELOG.md)
 
-![Dashboard](docs/screenshot-dashboard.png)
+![Heute](docs/screenshot-today.png)
 
 | MITRE ATT&CK | Bericht |
 |---|---|
@@ -90,7 +90,7 @@ Ein Befehl, Demodaten aus einer Wazuh-4.x- und einer Wazuh-5.0-Quelle; http://12
 
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 -e WDT_DEMO=true -e WDT_PUBLIC_DEMO=full -e APP_PASSWORD=demo \
-  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:0.20.0
+  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:0.21.0
 ```
 
 Oder aus dem Quellcode:

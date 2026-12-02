@@ -70,11 +70,18 @@ you took before the upgrade.
 
 ## Version notes
 
+### 0.21.0
+
+- **The start page is now Today**; the former overview is under **Analysis → Overview** (`/overview`). Bookmarks of
+  `/?env=…&period=…` still open (Today ignores the period); links to `/overview?…` keep the period.
+- The left sidebar is replaced by a two-row top bar. Nothing to configure: replace the image (Kustomize `newTag` /
+  `?ref=v0.21.0`, Helm chart 0.11.0). The theme choice (light / dark / system) is kept per browser.
+
 ### 0.20.0
 
 - **Check the indexer role.** If reports fail to save with 403, add the cluster permission
   `indices:data/write/bulk` to Occultera's indexer role ([permissions](https://github.com/occultera/occultera/blob/main/docs/permissions.md)).
-- Otherwise no configuration change: replace the image (Kustomize `newTag` / `?ref=v0.20.0`, Helm chart 0.10.0).
+- Otherwise no configuration change: replace the image (Kustomize `newTag` / `?ref=v0.21.0`, Helm chart 0.10.0).
   Indexer health thresholds can now be set per environment under `indexer_health`; the defaults keep 0.19 behaviour.
 
 ### 0.19.0
@@ -83,7 +90,7 @@ you took before the upgrade.
   permission `indices:data/write/bulk` to Occultera's indexer role — the role in earlier versions of
   `docs/permissions.md` lacked it. On Wazuh 5.x the role also needs read on `wazuh-findings-v5-*`,
   `wazuh-events-v5-*`, `wazuh-states-*` and `.ds-wazuh-*` (see the updated guide).
-- **No configuration change is required for Wazuh 4.x.** Replace the image (Kustomize `newTag` / `?ref=v0.20.0`,
+- **No configuration change is required for Wazuh 4.x.** Replace the image (Kustomize `newTag` / `?ref=v0.21.0`,
   Helm chart 0.9.0). 4.x behaves as before; the golden report is unchanged.
 - **Wazuh 5.x in test mode (preview).** `wazuh_version: auto` (the default) detects 5.x per environment; `5` pins
   it. Tested against Wazuh 5.0.0-rc2 — use it on test systems; it is re-checked when Wazuh 5.0 is generally

@@ -28,7 +28,7 @@ The endpoint is **off by default**. Without `MCP_TOKEN` it answers `404`.
 
 ### The easy way: a personal token from the UI (0.19)
 
-Every signed-in user opens **MCP access** in the sidebar, names a token, picks how long it is valid (30 / 90 /
+Every signed-in user opens **Administration → MCP access**, names a token, picks how long it is valid (30 / 90 /
 365 days or no expiry) and presses **Create token**. The page shows the token **once**, with ready configuration
 for Claude Code (`claude mcp add …`), Cursor / Windsurf (JSON), VS Code (`.vscode/mcp.json`), Claude Desktop
 (the bridge script can be downloaded from the same page) and a `curl` test. Nothing changes on the server and no
@@ -119,7 +119,7 @@ no token. Useful for a first look from any MCP client and for MCP directories th
 tools.
 
 ```sh
-docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:0.20.0 python -m app.mcp_stdio
+docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:0.21.0 python -m app.mcp_stdio
 ```
 
 Or build it yourself: `docker build -t occultera .` and use `occultera` as the image name.
@@ -131,7 +131,7 @@ Client configuration (Claude Desktop, Cursor, VS Code … — any client that st
   "mcpServers": {
     "wazuh-demo": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "-e", "WDT_DEMO=true", "ghcr.io/occultera/occultera:0.20.0", "python", "-m", "app.mcp_stdio"]
+      "args": ["run", "-i", "--rm", "-e", "WDT_DEMO=true", "ghcr.io/occultera/occultera:0.21.0", "python", "-m", "app.mcp_stdio"]
     }
   }
 }

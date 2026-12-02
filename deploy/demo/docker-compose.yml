@@ -1,7 +1,7 @@
 # Public read-only demo (see README.md). Needs .env with TUNNEL_TOKEN, APP_PASSWORD, APP_SECRET.
 services:
   occultera-demo:
-    image: ghcr.io/occultera/occultera:latest     # 0.20.0 or later (WDT_PUBLIC_DEMO=full, the 5.x demo source)
+    image: ghcr.io/occultera/occultera:latest     # 0.19.0 or later (WDT_PUBLIC_DEMO=full, the 5.x demo source)
     container_name: occultera-demo
     restart: unless-stopped
     environment:

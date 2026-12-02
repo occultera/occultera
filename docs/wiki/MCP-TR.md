@@ -28,7 +28,7 @@ Uç nokta **varsayılan olarak kapalıdır**. `MCP_TOKEN` yoksa `404` döner.
 
 ### Kolay yol: arayüzden kişisel token (0.19)
 
-Giriş yapan her kullanıcı kenar menüden **MCP erişimi**'ni açar, token'a bir ad verir, geçerlilik süresini seçer
+Giriş yapan her kullanıcı **Yönetim → MCP erişimi**'ni açar, token'a bir ad verir, geçerlilik süresini seçer
 (30 / 90 / 365 gün ya da süresiz) ve **Token oluştur**'a basar. Sayfa token'ı **bir kez** gösterir; yanında
 Claude Code (`claude mcp add …`), Cursor / Windsurf (JSON), VS Code (`.vscode/mcp.json`), Claude Desktop (köprü
 betiği aynı sayfadan indirilir) için hazır yapılandırma ve bir `curl` denemesi vardır. Sunucuda hiçbir şey
@@ -119,7 +119,7 @@ gerekmez. Herhangi bir MCP istemcisinden ilk bakış ve sunucuyu başlatıp ara�
 için kullanışlıdır.
 
 ```sh
-docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:0.20.0 python -m app.mcp_stdio
+docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:0.21.0 python -m app.mcp_stdio
 ```
 
 Ya da kendiniz build edin: `docker build -t occultera .` ve imaj adı olarak `occultera` kullanın.
@@ -131,7 +131,7 @@ Ya da kendiniz build edin: `docker build -t occultera .` ve imaj adı olarak `oc
   "mcpServers": {
     "wazuh-demo": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "-e", "WDT_DEMO=true", "ghcr.io/occultera/occultera:0.20.0", "python", "-m", "app.mcp_stdio"]
+      "args": ["run", "-i", "--rm", "-e", "WDT_DEMO=true", "ghcr.io/occultera/occultera:0.21.0", "python", "-m", "app.mcp_stdio"]
     }
   }
 }

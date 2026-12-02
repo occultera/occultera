@@ -4,13 +4,28 @@
 ([Başlangıç](Getting-Started-TR)). Her bölüm aynı sırayı izler: amaç, nerede, nasıl kullanılır, ne beklenir,
 güvenlik etkisi, çalışmazsa neye bakılır.
 
-## Pano (dashboard)
+## Bugün
+
+**Amaç.** Girişten sonraki ilk sayfa: seçili ortamda bugün sizi neyin beklediği.
+
+**Nerede.** Üst çubukta **Bugün**. Sol üstteki ortam seçici ortamı belirler; üst çubuğun ikinci satırında dört
+bölüm — **Bugün** (Bugün, İş listesi, Nöbet), **Raporlar**, **Analiz** (Genel bakış, ATT&CK, Küme nabzı,
+Gürültü haritası, Etki) ve **Yönetim** (Bilgi tabanı, Denetim, Ayarlar, MCP erişimi, Hakkında) — ve bulunduğunuz
+bölümün sekmeleri yer alır. Ay menüsü açık, koyu ve sistem teması arasında geçiş yapar.
+
+![Bugün](images/today.png)
+
+**Ne gösterir.** Üç sayı (acil, karar bekleyen, soru); önce **acil** işler (kritik ya da yüksek önem, gerçek
+olaylar, tespit boşlukları), sonra diğerleri, her satırın başında önem derecesi; asistanın cevap bekleyen
+soruları ve cevap kutusu; ve **Wazuh sağlığı** — son raporun sağlık uyarıları yalnız orada, iş listesinde
+tekrar etmeden. Uyarının yanındaki **Karar ver** onu iş listesinde açar.
+
+## Genel bakış (pano)
 
 **Amaç.** SIEM'in sağlıklı olup olmadığını, alarmların nasıl göründüğünü ve sizi neyin beklediğini tek sayfada
 göstermek.
 
-**Nerede.** Kenar çubuğunun en üstündeki **Genel bakış**; girişten sonraki ilk sayfadır. Kenar çubuğu
-ortamlarınızı listeler; birini seçtiğinizde altındaki menü o ortamın sayfalarını açar.
+**Nerede.** **Analiz → Genel bakış**.
 
 ![Pano](images/dashboard.png)
 

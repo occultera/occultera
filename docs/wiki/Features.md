@@ -3,7 +3,7 @@
 Everything below is configured per environment in `environments.yaml` (see [Configuration](Configuration)).
 Defaults are shown; omit a key to keep the default.
 
-The **About** page (bottom of the sidebar) shows, per environment, which of these features are on, with links here.
+The **About** page (**Administration → About**) shows, per environment, which of these features are on, with links here.
 
 ![About page: features per environment](images/about.png)
 

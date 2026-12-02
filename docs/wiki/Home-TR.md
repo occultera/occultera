@@ -22,9 +22,9 @@ açıklar ve neyin ayarlanması gerektiğini önerir. Kararı siz verirsiniz; on
 > ve kaynak IP başına hız sınırıyla. "Dün gece webserver'da ne oldu?" diye sorun, cevabı canlı veriden alın.
 > → [MCP sunucusu](MCP-TR)
 
-![Genel bakış](images/dashboard.png)
+![Bugün](images/today.png)
 
-**Sürüm:** 0.20.0 · **Lisans:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x test modunda (önizleme) · tam destek 1.0'da ([Wazuh 5](Wazuh-5-TR))
+**Sürüm:** 0.21.0 · **Lisans:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x test modunda (önizleme) · tam destek 1.0'da ([Wazuh 5](Wazuh-5-TR))
 
 ## Nedir, ne değildir
 
@@ -126,7 +126,7 @@ docker compose up -d --build
 ```
 
 <http://127.0.0.1:8080> adresini açın ve `demo-password-change-me` ile (`.env.demo` içindeki `APP_PASSWORD`) giriş
-yapın. Arayüz dilini kenar çubuğunun en altından TR seçerek değiştirebilirsiniz. Demo sentetik veri
+yapın. Arayüz dilini üst çubuğun sağındaki dil menüsünden TR seçerek değiştirebilirsiniz. Demo sentetik veri
 kullanır (Jenkins brute force, SSH denemeleri, bağlantısı kopmuş ajan, zafiyet patlaması) ve `mock` sağlayıcısı
 model çağırmadan yer tutucu bir rapor yazar. Demo tamamlanmış bir raporla, AI hükmü verilmiş nöbet olaylarıyla
 ve bekleyen önerilerle açılır; her sayfada görülecek bir şey vardır.

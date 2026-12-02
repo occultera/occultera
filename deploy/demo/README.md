@@ -5,7 +5,7 @@ An Occultera with synthetic data that anyone can open without a password, with t
 UUIDs, severities), read through the real 5.x adapter. The 5.x source adds a stock rule that fires every hour on
 the anacron cron line (known noise) and `sudo cat /etc/shadow` that no rule reports: the AI drafts a Sigma-style
 rule for it, and "Approve and deploy" takes it through an in-memory Content Manager (draft → test → logtest →
-live); the live rule finds the event. Two sources and `WDT_PUBLIC_DEMO=full` need 0.20.0 or later; read-only
+live); the live rule finds the event. Two sources and `WDT_PUBLIC_DEMO=full` need 0.19.0 or later; read-only
 (`WDT_PUBLIC_DEMO=true`) works from 0.16.0.
 
 What makes it safe to publish:

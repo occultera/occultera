@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.0] — 2026-12-02
+
+A calmer, task-first interface: the start page shows what needs you today, navigation moves to a two-row top bar,
+and the interface gets colour and a light / dark / system theme choice. No configuration change. Helm chart 0.11.0.
+
 ### Changed
 - **Today is the landing page.** `/` answers "what needs me today" for one environment: counts of urgent items,
   items waiting for a decision and open questions; the urgent list (critical/high, real incidents, detection gaps)

@@ -60,7 +60,7 @@ TRUSTED_PROXIES=10.42.0.0/16          # your ingress controller's pod CIDR
 - An administrator group wins over a viewer group.
 - The role is decided on every request; a group change in the identity provider applies as soon as the proxy
   forwards it (for oauth2-proxy: at the next session refresh).
-- The sidebar shows the user name and the role; viewers see a **read-only** badge, and the same permission matrix
+- The account menu in the top bar shows the user name and the role; viewers see a **read-only** badge, and the same permission matrix
   as [Viewer mode](Viewer-Mode) applies on the server.
 
 > **Upgrading from 0.10:** before 0.11 every SSO user was an administrator. Now an SSO user without an
@@ -178,7 +178,7 @@ SSO_ADMIN_GROUPS=wazuh-admins         # Keycloak group names, with or without th
 SSO_VIEWER_GROUPS=soc
 ```
 
-Restart, then log out of Keycloak and back in: the sidebar shows your name and role.
+Restart, then log out of Keycloak and back in: the account menu in the top bar shows your name and role.
 
 ## Option 2 — Authentik forward auth (Traefik)
 

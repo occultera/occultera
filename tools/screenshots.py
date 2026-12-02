@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # (file name, path, height) — what the README (1366 px wide) and the wiki (1920 px wide) show
 DOCS = [
-    ("dashboard", "/?env=demo", 1000),
+    ("today", "/?env=demo", 1000),
+    ("dashboard", "/overview?env=demo", 1000),
     ("inbox", "/e/demo/inbox", 1000),
     ("report", "/e/demo/r/latest", 1000),
     ("attack", "/e/demo/attack", 1000),
@@ -32,7 +33,7 @@ DOCS = [
 WIKI = [(n, p, 1350) for n, p, _ in DOCS] + [("pulse", "/e/demo/pulse", 1350), ("about", "/about", 1350)]
 # pictures for documentation: no public-demo badge, no blinking caret
 DOC_CSS = "[data-demo-note], [data-demo-strip] { display: none !important; } * { caret-color: transparent; }"
-REVIEW = [("overview", "/"), ("inbox", "/e/demo/inbox"), ("watch", "/e/demo/watch"), ("reports", "/e/demo"),
+REVIEW = [("today", "/"), ("overview", "/overview"), ("inbox", "/e/demo/inbox"), ("watch", "/e/demo/watch"), ("reports", "/e/demo"),
           ("report", "/e/demo/r/latest"), ("attack", "/e/demo/attack"), ("pulse", "/e/demo/pulse"),
           ("noise", "/e/demo/noise"), ("impact", "/e/demo/impact"), ("knowledge", "/e/demo/k"), ("audit", "/e/demo/audit"),
           ("settings", "/e/demo/settings"), ("mcp", "/mcp-access"), ("about", "/about"),

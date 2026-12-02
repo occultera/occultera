@@ -24,9 +24,9 @@ Wazuh sans votre accord.
 > même masquage et une limite de débit par IP source. Demandez « que s'est-il passé cette nuit sur le serveur web ? »
 > et obtenez des réponses issues des données en direct. → [MCP server](MCP) (en anglais)
 
-![Tableau de veille](images/dashboard.png)
+![Aujourd’hui](images/today.png)
 
-**Version :** 0.20.0 · **Licence :** AGPL-3.0-only · **Python :** 3.11–3.15 · **Wazuh :** 4.x · 5.x en mode test (aperçu) · support complet avec la 1.0 ([Wazuh 5](Wazuh-5))
+**Version :** 0.21.0 · **Licence :** AGPL-3.0-only · **Python :** 3.11–3.15 · **Wazuh :** 4.x · 5.x en mode test (aperçu) · support complet avec la 1.0 ([Wazuh 5](Wazuh-5))
 
 ## Ce que c'est, et ce que ce n'est pas
 

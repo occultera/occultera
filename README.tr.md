@@ -14,14 +14,14 @@ onayı olmadan Wazuh'ta hiçbir şey değişmez.
 MCP sunucusunu demo verisiyle tek satırda deneyin — Wazuh gerekmez:
 
 ```sh
-docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:0.20.0 python -m app.mcp_stdio
+docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:0.21.0 python -m app.mcp_stdio
 ```
 
 Ya da web arayüzünü Wazuh 4.x ve Wazuh 5.0 kaynaklı demo verisiyle açın; http://127.0.0.1:8080, giriş gerekmez:
 
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 -e WDT_DEMO=true -e WDT_PUBLIC_DEMO=full -e APP_PASSWORD=demo \
-  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:0.20.0
+  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:0.21.0
 ```
 
 **[Wazuh](https://wazuh.com) SIEM için nöbet yardımcısı.** Kural tabanlı nöbet, acil bir durum olduğunda
@@ -42,7 +42,7 @@ maskelenir.
 Uygulama arayüzü İngilizce, Türkçe, İspanyolca ve Almanca kullanılabilir. Wiki ana sayfaları İngilizce,
 Türkçe, İspanyolca ve Fransızcadır; wiki Almancaya bütünüyle çevrilmemiştir.
 
-![Pano](docs/screenshot-dashboard-tr.png)
+![Bugün](docs/screenshot-today-tr.png)
 
 | MITRE ATT&CK | Rapor |
 |---|---|

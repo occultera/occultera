@@ -61,7 +61,7 @@ TRUSTED_PROXIES=10.42.0.0/16          # ingress denetleyicisinin pod CIDR'ı
 - Yönetici grubu, görüntüleyici grubuna üstün gelir.
 - Rol her istekte yeniden belirlenir; kimlik sağlayıcıdaki grup değişikliği vekil onu ilettiği anda geçerli olur
   (oauth2-proxy'de: bir sonraki oturum yenilemesinde).
-- Kenar çubuğu kullanıcı adını ve rolü gösterir; görüntüleyiciler **salt okunur** etiketi görür ve sunucuda
+- Üst çubuktaki kullanıcı menüsü adı ve rolü gösterir; görüntüleyiciler **salt okunur** etiketi görür ve sunucuda
   [Görüntüleyici modu](Viewer-Mode-TR) ile aynı yetki matrisi uygulanır.
 
 > **0.10'dan yükseltirken:** 0.11 öncesinde her SSO kullanıcısı yöneticiydi. Artık yönetici grubunda olmayan SSO
@@ -177,7 +177,7 @@ SSO_ADMIN_GROUPS=wazuh-admins         # Keycloak grup adları, baştaki / ile ya
 SSO_VIEWER_GROUPS=soc
 ```
 
-Yeniden başlatın, Keycloak oturumunu kapatıp yeniden açın: kenar çubuğu adınızı ve rolünüzü gösterir.
+Yeniden başlatın, Keycloak oturumunu kapatıp yeniden açın: üst çubuktaki kullanıcı menüsü adınızı ve rolünüzü gösterir.
 
 ## Seçenek 2 — Authentik forward auth (Traefik)
 

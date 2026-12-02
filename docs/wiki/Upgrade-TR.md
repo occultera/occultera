@@ -72,11 +72,18 @@ etkisizdir. Eski sürüm yeni veriyle düzgün çalışmazsa yükseltmeden önce
 
 ## Sürüm notları
 
+### 0.21.0
+
+- **Açılış sayfası artık Bugün**; eski genel bakış **Analiz → Genel bakış** altında (`/overview`). `/?env=…&period=…`
+  yer imleri açılmaya devam eder (Bugün dönemi kullanmaz); `/overview?…` bağlantıları dönemi korur.
+- Sol menünün yerini iki satırlı üst çubuk aldı. Yapılandırma gerekmez: imajı değiştirin (Kustomize `newTag` /
+  `?ref=v0.21.0`, Helm chart 0.11.0). Tema seçimi (açık / koyu / sistem) tarayıcı başına saklanır.
+
 ### 0.20.0
 
 - **İndexer rolünü kontrol edin.** Raporlar 403 ile kaydedilemiyorsa Occultera'nın indexer rolüne
   `indices:data/write/bulk` cluster yetkisini ekleyin ([yetkiler](https://github.com/occultera/occultera/blob/main/docs/permissions.md)).
-- Bunun dışında yapılandırma değişikliği gerekmez: imajı değiştirin (Kustomize `newTag` / `?ref=v0.20.0`, Helm chart 0.10.0).
+- Bunun dışında yapılandırma değişikliği gerekmez: imajı değiştirin (Kustomize `newTag` / `?ref=v0.21.0`, Helm chart 0.10.0).
   İndexer sağlık eşikleri artık ortam bazında `indexer_health` altında ayarlanabilir; varsayılanlar 0.19 davranışını korur.
 
 ### 0.19.0
@@ -85,7 +92,7 @@ etkisizdir. Eski sürüm yeni veriyle düzgün çalışmazsa yükseltmeden önce
   indexer rolüne küme yetkisi `indices:data/write/bulk` ekleyin — `docs/permissions.md`'nin önceki sürümlerindeki rolde
   bu yoktu. Wazuh 5.x'te rolün ayrıca `wazuh-findings-v5-*`, `wazuh-events-v5-*`, `wazuh-states-*` ve `.ds-wazuh-*`
   üzerinde okuma yetkisi olmalı (güncel rehbere bakın).
-- **Wazuh 4.x için yapılandırma değişikliği gerekmez.** İmajı değiştirin (Kustomize `newTag` / `?ref=v0.20.0`,
+- **Wazuh 4.x için yapılandırma değişikliği gerekmez.** İmajı değiştirin (Kustomize `newTag` / `?ref=v0.21.0`,
   Helm chart 0.9.0). 4.x eskisi gibi çalışır; altın rapor değişmedi.
 - **Wazuh 5.x test modunda (önizleme).** `wazuh_version: auto` (varsayılan) 5.x'i ortam bazında algılar; `5`
   sabitler. Wazuh 5.0.0-rc2'ye karşı test edildi — test sistemlerinde kullanın; Wazuh 5.0 genel kullanıma çıkınca

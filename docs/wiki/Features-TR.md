@@ -3,7 +3,7 @@
 Aşağıdakilerin hepsi `environments.yaml` içinde ortam bazında ayarlanır (bkz. [Yapılandırma](Configuration-TR)).
 Gösterilen değerler varsayılandır; bir anahtarı yazmazsanız varsayılan geçerli olur.
 
-Kenar çubuğunun altındaki **Hakkında** sayfası, bu özelliklerden hangisinin hangi ortamda açık olduğunu buraya bağlantılarla gösterir.
+**Yönetim → Hakkında** sayfası, bu özelliklerden hangisinin hangi ortamda açık olduğunu buraya bağlantılarla gösterir.
 
 ![Hakkında sayfası: ortamlara göre özellikler](images/about.png)
 

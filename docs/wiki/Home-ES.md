@@ -22,9 +22,9 @@ lo explica y propone qué ajustar. Usted decide; nada cambia en Wazuh sin su apr
 > mismos límites de consulta, el mismo enmascaramiento y un límite de peticiones por IP de origen. Pregunte «¿qué pasó
 > anoche en el servidor web?» y obtenga respuestas con datos en vivo. → [MCP server](MCP) (en inglés)
 
-![Panel de guardia](images/dashboard.png)
+![Hoy](images/today.png)
 
-**Versión:** 0.20.0 · **Licencia:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x en modo de prueba (vista previa) · soporte completo en la 1.0 ([Wazuh 5](Wazuh-5))
+**Versión:** 0.21.0 · **Licencia:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x en modo de prueba (vista previa) · soporte completo en la 1.0 ([Wazuh 5](Wazuh-5))
 
 ## Qué es y qué no es
 

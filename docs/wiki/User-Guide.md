@@ -4,13 +4,29 @@
 ([Getting started](Getting-Started)). Each section follows the same order: purpose, where to find it, how to use
 it, what to expect, security effect, what to check when it does not work.
 
-## The dashboard
+## Today
+
+**Purpose.** The start page after sign-in: what needs you today in the chosen environment.
+
+**Where.** **Today** in the top bar. The environment switcher at the top left picks the environment; the second
+row of the top bar holds the four sections — **Today** (Today, Work list, Watch), **Reports**, **Analysis**
+(Overview, ATT&CK, Cluster pulse, Noise map, Impact) and **Administration** (Knowledge base, Audit, Settings,
+MCP access, About) — and the tabs of the section you are in. The moon menu switches between light, dark and the
+system theme.
+
+![Today](images/today.png)
+
+**What it shows.** Three counts (urgent, waiting for a decision, questions); the **urgent** items (critical or
+high severity, real incidents, detection gaps) and then the rest, each row starting with its severity; the
+assistant's open questions with an answer box; and **Wazuh health** — the health flags of the last report, shown
+once there and not repeated as work items. **Decide** next to a flag opens it in the work list.
+
+## The overview
 
 **Purpose.** One page that tells you whether the SIEM is healthy, what the alerts look like, and what is
 waiting for you.
 
-**Where.** **Overview** at the top of the sidebar; it is the start page after sign-in. The sidebar lists your
-environments; pick one, and the menu below it opens that environment's pages.
+**Where.** **Analysis → Overview**.
 
 ![Dashboard](images/dashboard.png)
 

@@ -19,9 +19,9 @@ entscheiden; ohne Ihre Freigabe ändert sich nichts in Wazuh.
 > Cursor, VS Code und anderen dieselben lesenden Werkzeuge wie der KI — Alarmsuche, Zeitverläufe, IP-Profile, Agenten,
 > Regelinfos, logtest, Berichte — mit denselben Grenzen und derselben Maskierung. → [MCP-Server](MCP)
 
-![Wachboard](images/dashboard.png)
+![Heute](images/today.png)
 
-**Aktuelle Version:** 0.20.0 · **Lizenz:** AGPL-3.0-only · **Wazuh:** 4.x · 5.x im Testmodus (Vorschau) · volle Unterstützung mit 1.0 ([Wazuh 5](Wazuh-5))
+**Aktuelle Version:** 0.21.0 · **Lizenz:** AGPL-3.0-only · **Wazuh:** 4.x · 5.x im Testmodus (Vorschau) · volle Unterstützung mit 1.0 ([Wazuh 5](Wazuh-5))
 
 ## Was es ist, und was nicht
 

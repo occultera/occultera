@@ -49,7 +49,7 @@ it to `false`; check that you did not change it.
 
 ## Step 3 — Start a run on the demo data
 
-Press **Run check now** on the dashboard (top right) or on the environment's **Reports** page in the sidebar.
+Press **Run check now** on **Analysis → Overview** (top right) or on the **Reports** page in the top bar.
 
 **Expected:** the button shows *Running…*, then *Done — open report*. The demo uses the `mock` provider: it
 writes a placeholder report without calling a model, so the run takes seconds and costs nothing.
@@ -144,7 +144,7 @@ knowledge base. The next run reads them.
 - Urgent alerts between AI rounds: [Watch](Watch).
 - More than one Wazuh: [Installation](Installation) (A3) and [Configuration](Configuration).
 
-*Applies to 0.20.0 · demo steps 2–4 run on the 0.19.0 code (step 1 on 0.15.0), steps 5–8 checked against the 0.18.0 code · 2026-11-30*
+*Applies to 0.21.0 · demo steps 2–4 run on the 0.19.0 code (step 1 on 0.15.0), steps 5–8 checked against the 0.18.0 code · 2026-11-30*
 
 ---
 

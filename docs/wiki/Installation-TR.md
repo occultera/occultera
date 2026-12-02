@@ -105,7 +105,7 @@ Bildirimlerin kendi **Bildirim testi** düğmesi vardır.
 > parçası sayar.
 
 > **Üretimde imajı sabitleyin.** `docker-compose.yml` demoyu kolaylaştırmak için `:latest` kullanır. Üretimde
-> `ghcr.io/occultera/occultera:0.20.0` (veya kendi digest'inizi) yazın; böylece yükseltme bilinçli
+> `ghcr.io/occultera/occultera:0.21.0` (veya kendi digest'inizi) yazın; böylece yükseltme bilinçli
 > bir adım olur.
 
 ### A3. Birden çok Wazuh ortamı
@@ -188,7 +188,7 @@ Depodan doğrudan: `helm install occultera ./deploy/helm/occultera -f my-values.
 cp -r deploy/kubernetes/example ~/triage-overlay
 cd ~/triage-overlay
 # depo dışında göreli "../base" çözülmez — sürümü sabitlenmiş uzak base'i gösterin:
-sed -i 's#^  - ../base.*#  - https://github.com/occultera/occultera//deploy/kubernetes/base?ref=v0.20.0#' kustomization.yaml
+sed -i 's#^  - ../base.*#  - https://github.com/occultera/occultera//deploy/kubernetes/base?ref=v0.21.0#' kustomization.yaml
 cp secret.env.example secret.env
 vi secret.env environments.yaml context.md
 kubectl apply -k .
@@ -274,7 +274,7 @@ curl -fsS http://127.0.0.1:8080/metrics     # admin oturumu veya METRICS_TOKEN g
 
 Ardından:
 
-1. Kenar çubuğundan ortamın **Raporlar** sayfasını açıp **Test connections** düğmesine basın.
+1. Üst menüden **Raporlar** sayfasını açıp **Test connections** düğmesine basın.
 2. **Run check now** ile (veya zamanlamayı bekleyerek) bir raporun oluştuğunu doğrulayın.
 3. Bir bulguyu onaylayın veya reddedin; **Knowledge base** sayfasında kararın saklandığını görün.
 4. Denetim kaydında kararı kontrol edin (`docker compose exec occultera tail logs/audit.jsonl`).

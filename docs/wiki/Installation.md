@@ -105,7 +105,7 @@ run. Notifications have their own **Test notifications** button.
 > part of the value.
 
 > **Pin the image for production.** `docker-compose.yml` uses `:latest` so the demo always works. Replace it with
-> `ghcr.io/occultera/occultera:0.20.0` (or your own digest) so an upgrade is a deliberate change.
+> `ghcr.io/occultera/occultera:0.21.0` (or your own digest) so an upgrade is a deliberate change.
 
 ### A3. Several Wazuh environments
 
@@ -187,7 +187,7 @@ placeholders.
 cp -r deploy/kubernetes/example ~/triage-overlay
 cd ~/triage-overlay
 # outside the repository the relative "../base" no longer resolves — point it at the pinned remote base:
-sed -i 's#^  - ../base.*#  - https://github.com/occultera/occultera//deploy/kubernetes/base?ref=v0.20.0#' kustomization.yaml
+sed -i 's#^  - ../base.*#  - https://github.com/occultera/occultera//deploy/kubernetes/base?ref=v0.21.0#' kustomization.yaml
 cp secret.env.example secret.env
 vi secret.env environments.yaml context.md
 kubectl apply -k .
@@ -272,7 +272,7 @@ curl -fsS http://127.0.0.1:8080/metrics     # needs an admin session or METRICS_
 
 Then:
 
-1. Open the environment's **Reports** page (sidebar) and press **Test connections**.
+1. Open the **Reports** page (top bar) and press **Test connections**.
 2. Press **Run check now** (or wait for the schedule) and confirm a report appears.
 3. Approve or reject one finding; open **Knowledge base** and confirm the decision is stored.
 4. Check the audit trail (`docker compose exec occultera tail logs/audit.jsonl`) for the decision.

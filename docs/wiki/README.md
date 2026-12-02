@@ -38,7 +38,8 @@ taken from a running 0.11.0 demo instance.
 | File | Page | Shows |
 |---|---|---|
 | `images/login.png` | Home, Installation | the sign-in page, including the viewer hint |
-| `images/dashboard.png` | Home, User guide | the dashboard: key figures, alert volume, severity, ATT&CK tactic strip, top lists |
+| `images/today.png` | Home, User guide | Today: urgent items, decisions, questions, Wazuh health |
+| `images/dashboard.png` | User guide | Analysis → Overview: key figures, alert volume, severity, ATT&CK tactic strip, top lists |
 | `images/attack.png` | User guide | the MITRE ATT&CK matrix |
 | `images/report.png` | Home, MCP | a daily report with findings and evidence |
 | `images/inbox.png` | — | the recommendation inbox |
