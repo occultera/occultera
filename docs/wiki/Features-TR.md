@@ -228,6 +228,15 @@ algılayıcıları kapatılamaz) ve yedekleme. **Yedekleme**, bilgi tabanı, rap
 güvenliği**, bir indeks silme politikasının uygulamanın kendi indekslerini silip silmeyeceğini gösterir ve
 bir indeks kaybolduğunda kritik bayrak kaldırır. Ayrıntı: [Yedekleme](Backup-TR).
 
+## Etki
+
+**Analiz → Etki**, Occultera'nın bir ortam için 7, 30 ya da 90 günde yaptıklarını yalnız ölçülmüş sayılarla gösterir;
+tahmin ve yapay zekâ yoktur: yapay zekâ turlarının incelediği alarmlar ve önceki döneme göre alarm hacmi; canlılık
+denetiminin fark ettiği SIEM kesintileri; bir kişi gerektiren bulgular, kaçının karara bağlandığı ve rapordan karara
+ortanca süre; acil nöbet olayları, kaçının bildirildiği ve alarmdan mesaja ortanca dakika; bilinen gürültü kayıtları
+ve ölçülen etkileriyle kural değişiklikleri (değişiklikten önce ve sonra günlük seviye N+ alarm); bilgi tabanının
+kazandıkları. Kararlar 0.19.0'dan itibaren zamanlanır.
+
 ## Aylık denetim raporu
 
 `/e/<ortam>/audit` LLM kullanmadan deterministik bir rapor üretir: hacim, koşular, bulgular ve kararlar, kural

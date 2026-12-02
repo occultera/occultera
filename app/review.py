@@ -360,6 +360,8 @@ class ReviewMixin:
                     continue
                 for f in run.get("findings") or []:
                     if f.get("id") in fids:
+                        if f.get("user_status", "new") != status:
+                            f["user_status_at"] = iso(datetime.now(UTC))
                         f["user_status"] = status
                         if note:
                             f["user_note"] = note[:2000]

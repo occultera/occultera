@@ -34,7 +34,7 @@ WIKI = [(n, p, 1350) for n, p, _ in DOCS] + [("pulse", "/e/demo/pulse", 1350), (
 DOC_CSS = "[data-demo-note], [data-demo-strip] { display: none !important; } * { caret-color: transparent; }"
 REVIEW = [("overview", "/"), ("inbox", "/e/demo/inbox"), ("watch", "/e/demo/watch"), ("reports", "/e/demo"),
           ("report", "/e/demo/r/latest"), ("attack", "/e/demo/attack"), ("pulse", "/e/demo/pulse"),
-          ("noise", "/e/demo/noise"), ("knowledge", "/e/demo/k"), ("audit", "/e/demo/audit"),
+          ("noise", "/e/demo/noise"), ("impact", "/e/demo/impact"), ("knowledge", "/e/demo/k"), ("audit", "/e/demo/audit"),
           ("settings", "/e/demo/settings"), ("mcp", "/mcp-access"), ("about", "/about"),
           ("inbox5", "/e/demo5/inbox"), ("noise5", "/e/demo5/noise")]
 

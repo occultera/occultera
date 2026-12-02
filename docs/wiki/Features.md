@@ -228,6 +228,15 @@ events and settings — as a download and optionally to S3 — and imports it wi
 shows whether an index retention policy would delete the application's own indices and raises a critical
 flag when one went missing. Details: [Backup](Backup).
 
+## Impact
+
+**Analysis → Impact** shows what Occultera did for an environment over 7, 30 or 90 days, from measured numbers
+only — no estimates and no AI: alerts the AI rounds reviewed and the alert volume against the period before; SIEM
+outages the liveness check noticed; findings that needed a person, how many were decided and the median time from
+the report to the decision; urgent watch events, how many were notified and the median minutes from the alert to
+the message; known-noise entries and rule changes with their measured effect (level-N+ alerts per day before and
+after); and what the knowledge base gained. Decisions are timed from 0.19.0 on.
+
 ## Monthly audit report
 
 `/e/<env>/audit` produces a deterministic report with no LLM involved: volume, runs, findings and decisions, rule

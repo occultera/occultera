@@ -36,7 +36,7 @@
 {% if not cur and envs %}{% set lid = request.cookies.get('occ_env') if request is defined else none %}{% set cur = (envs|selectattr('id', 'equalto', lid)|first) or envs[0] %}{% endif %}
 {% set base_ = ('/e/' ~ cur.id) if cur else none %}
 {% set rest = path[base_|length:] if (base_ and (path == base_ or path.startswith(base_ ~ '/'))) else none %}
-{% set PAGES = {'/inbox': 'nav.inbox', '/watch': 'nav.watch', '/attack': 'nav.attack', '/pulse': 'nav.pulse',
+{% set PAGES = {'/inbox': 'nav.inbox', '/watch': 'nav.watch', '/attack': 'nav.attack', '/pulse': 'nav.pulse', '/impact': 'im.title',
                 '/noise': 'nav.noise', '/k': 'nav.knowledge', '/audit': 'nav.audit', '/settings': 'set.title'} %}
 {% set ICON = {
   'overview': 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',
@@ -45,6 +45,7 @@
   '/attack': 'M3 3h5v5H3zM10 3h4v5h-4zM16 3h5v5h-5zM3 10h5v4H3zM10 10h4v4h-4zM16 10h5v4h-5zM3 16h5v5H3zM10 16h4v5h-4zM16 16h5v5h-5z',
   '/pulse': 'M2 12h4l3-8 4 16 3-8h6',
   '/noise': 'M4 20V10M9 20V4M14 20v-7M19 20v-11',
+  '/impact': 'M3 17l6-6 4 4 8-8M15 7h6v6',
   '/watch': 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   '/k': 'M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2zM5 17a2 2 0 0 1 2-2h12',
   '/audit': 'M9 3h6v3H9zM6 5h12v16H6zM9 11l2 2 4-4M9 17h6',
@@ -53,7 +54,7 @@
   'about': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5'} %}
 {% set GROUPS = [
   ('nav.g_daily', [('/inbox', 'nav.inbox'), ('/watch', 'nav.watch'), ('', 'nav.reports')]),
-  ('nav.g_analysis', [('/attack', 'nav.attack')] + ([('/pulse', 'nav.pulse')] if cur and cur.id in pulse_ids else []) + [('/noise', 'nav.noise')]),
+  ('nav.g_analysis', [('/attack', 'nav.attack')] + ([('/pulse', 'nav.pulse')] if cur and cur.id in pulse_ids else []) + [('/noise', 'nav.noise'), ('/impact', 'im.title')]),
   ('nav.g_manage', [('/k', 'nav.knowledge'), ('/audit', 'nav.audit')] + ([('/settings', 'set.title')] if can.admin else []))] %}
 {% if path == '/' %}{% set page = 'nav.overview' %}
 {% elif rest == '' %}{% set page = 'nav.reports' %}

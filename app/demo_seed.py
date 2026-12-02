@@ -72,8 +72,15 @@ async def seed_demo(rt) -> dict:
         frm = now - timedelta(hours=24)
         events, disconnected = await Scanner(er.env, er.ix, er.api, st.watch, rt.lang(er.env)).scan(frm, now, set())
         stamp = now_iso()
+        every = timedelta(minutes=int(getattr(st.watch, "interval_minutes", 5) or 5))
         for e in events:
-            e["status"], e["notified_at"] = "notified", stamp
+            # as if the watch had been running all day: each event announced at the next scan after its alert
+            try:
+                at = min(now, datetime.fromisoformat(str(e.get("first_seen")).replace("Z", "+00:00")) + every)
+                e["notified_at"] = at.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+            except (TypeError, ValueError):
+                e["notified_at"] = stamp
+            e["status"] = "notified"
             await er.repo.save_event(e)
         await er.repo.put_state("watch", {
             "cursor": now.strftime("%Y-%m-%dT%H:%M:%S.000Z"), "disconnected": sorted(disconnected or []),

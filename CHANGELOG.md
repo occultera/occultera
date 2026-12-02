@@ -55,6 +55,11 @@ golden report pass unchanged; no configuration change is required. Helm chart 0.
 - `docs/wazuh5-schema.md`: indices, field map, API routes and the Content Manager flow of 5.0.0-rc2, with its
   pitfalls; v4/v5 test matrix and masked lab fixtures.
 
+- **Impact page** (Analysis → Impact, 7/30/90 days): what Occultera did for an environment, from measured numbers
+  only — alerts reviewed by the AI rounds and the volume against the period before, SIEM outages noticed, findings
+  that needed a person and how many were decided (median time from report to decision), urgent watch events and the
+  median minutes from alert to message, known-noise entries and rule changes with their measured effect, knowledge
+  added. Decisions now record when they were taken (`user_status_at`); earlier ones are counted but not timed.
 - **Add an environment from the interface** (Settings → Add environment, administrators). Tests a Wazuh
   connection with the credentials typed in before any file changes: indexer, which account (an administrator account
   is flagged), version, alerts and vulnerabilities readable, results indices, server API and its role, the Wazuh 5
