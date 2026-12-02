@@ -264,3 +264,21 @@ async def noise_page(request: Request, env_id: str, days: int = 7):
     peak = max((s["total"] for s in (nm or {}).get("series", [])), default=0)
     return tpl.TemplateResponse(request, "noise.html", _ctx(request, er=er, env=er.env, nm=nm, days=days, peak=peak,
                                                             xml_rules=schema_for(er.env).can("rule_simulate")))
+
+
+@router.get("/e/{env_id}/impact", response_class=HTMLResponse)
+async def impact_page(request: Request, env_id: str, days: int = 30):
+    from .. import value
+    er = _env(request, env_id)
+    days = days if days in value.PERIODS else 30
+    v = await _safe(value.build(_rt(request), env_id, days), None, request=request)
+    return tpl.TemplateResponse(request, "impact.html", _ctx(request, er=er, env=er.env, v=v, days=days,
+                                                             periods=value.PERIODS))
+
+
+@router.get("/e/{env_id}/k/noise-pack", response_class=HTMLResponse)
+async def noise_pack_page(request: Request, env_id: str):
+    from .. import noisepack
+    er = _env(request, env_id)
+    np = await _safe(noisepack.overview(er, ui_lang(request)), None, request=request)
+    return tpl.TemplateResponse(request, "noise_pack.html", _ctx(request, er=er, env=er.env, np=np))

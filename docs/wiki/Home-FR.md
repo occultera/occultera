@@ -118,11 +118,11 @@ flowchart LR
 
 ## Documentation
 
-Les pages détaillées du wiki sont en anglais et en turc.
+Les pages détaillées du wiki sont en anglais et en turc ; le guide [Premiers pas](Getting-Started-FR) existe aussi en français.
 
-| Je veux… | Page (en anglais) |
+| Je veux… | Page |
 |---|---|
-| Aller de la démo à un premier rapport réel, pas à pas | [Getting started](Getting-Started) |
+| Aller de la démo à un premier rapport réel, pas à pas | [Premiers pas](Getting-Started-FR) |
 | Installer et configurer | [Installation](Installation), [Kubernetes](Kubernetes), [Configuration](Configuration) |
 | L'utiliser au quotidien | [User guide](User-Guide), [Rule lifecycle](Rule-Lifecycle), [Watch](Watch), [MCP](MCP), [Features](Features) |
 | Savoir ce qu'il peut faire et où vont les données | [Security model](Security-Model), [Privacy](Privacy), [Security checklist](Security-Checklist) |
@@ -135,4 +135,4 @@ Questions et anomalies : [GitHub issues](https://github.com/occultera/occultera/
 
 ---
 
-[English](Home) · [Türkçe](Home-TR) · [Español](Home-ES) · [Français](Home-FR)
+[English](Home) · [Türkçe](Home-TR) · [Español](Home-ES) · [Français](Home-FR) · [Deutsch](Home-DE)

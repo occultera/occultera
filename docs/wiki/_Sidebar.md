@@ -86,6 +86,13 @@
 
 ---
 
+**Español · Français · Deutsch**
+- [Primeros pasos](Getting-Started-ES)
+- [Premiers pas](Getting-Started-FR)
+- [Erste Schritte](Getting-Started-DE)
+
+---
+
 [Source code](https://github.com/occultera/occultera) ·
 [CHANGELOG](https://github.com/occultera/occultera/blob/main/CHANGELOG.md) ·
 [AGPL-3.0](https://github.com/occultera/occultera/blob/main/LICENSE)

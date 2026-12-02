@@ -107,7 +107,7 @@ async def zammad_ticket(cfg: ZammadCfg, title: str, body_md: str, transport=None
     async with httpx.AsyncClient(base_url=cfg.url.rstrip("/"), verify=cfg.verify_tls, timeout=30,
                                  headers={"Authorization": f"Token token={cfg.token}"}, transport=transport) as c:
         r = await c.post("/api/v1/tickets", json={
-            "title": title[:250], "group": cfg.group, "customer": cfg.customer or "guess:wazuh-daily-triage@localhost",
+            "title": title[:250], "group": cfg.group, "customer": cfg.customer or "guess:occultera@localhost",
             "article": {"subject": title[:250], "body": body_md, "type": "note", "internal": True,
                         "content_type": "text/plain"}})
         if r.status_code >= 400:

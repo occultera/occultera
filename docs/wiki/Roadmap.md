@@ -18,7 +18,7 @@ Current release: **0.19.0** · Updated 2026-11-30
 | **Helm, Kustomize, Docker Compose; signed images** | One container, no extra database, read-only file system; release images signed with cosign, SBOM per build. |
 | **Internal groundwork for Wazuh 5 (0.17)** | A schema layer between Occultera and Wazuh; 4.x queries unchanged, checked against a golden report. |
 | **AI round without an API key** | Run the daily review in an MCP client (daily_review prompt) or paste a masked brief into Gemini, ChatGPT or Claude and upload the answer. |
-| **Indexer health with advice** | Heap, circuit breaker (“Data too large”), shards per GB of heap, unassigned shards — with what to do. |
+| **Indexer health with advice** | Heap, circuit breaker (“Data too large”), shards per GB of heap, unassigned shards, disk watermark, slow and rejected searches — with what to do; thresholds per environment (`indexer_health`). |
 | **Wazuh version detection** | The connection test shows the Wazuh version; a 5.x server is recognised and explained. |
 | **Error reports and anonymous usage data** | On by default, switch off in Settings; structured data only, never alert or log content; open-source collector. |
 | **Public demo with a 4.x and a 5.x source** | demo.occultera.dev: the same synthetic story as Wazuh 4.x and as Wazuh 5.0 (preview), side by side — no install, nothing stored. |

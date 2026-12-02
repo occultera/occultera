@@ -33,6 +33,33 @@ jobs:
           path: coverage.xml
           retention-days: 14
 
+  e2e:
+    # The web interface in a real browser (Chromium): every page without script errors, environment switch,
+    # report findings, settings tabs, an inbox decision, an MCP token, the phone drawer and dark mode.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt "playwright==1.65.3"
+      - run: python -m playwright install --with-deps chromium
+      - run: OCC_E2E=1 pytest -q tests/e2e
+      - name: Screenshots of every page (for review)
+        if: always()
+        run: |
+          WDT_DEMO=true WDT_PUBLIC_DEMO=full APP_PASSWORD=x LLM_PROVIDER=mock ENVIRONMENT=development TELEMETRY=off \
+            uvicorn app.main:app --port 8099 > /tmp/app.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8099/ > /dev/null && break; sleep 1; done
+          python tools/screenshots.py --base http://127.0.0.1:8099 --review shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ui-screenshots
+          path: shots/
+          retention-days: 14
+
   dependencies:
     runs-on: ubuntu-latest
     steps:

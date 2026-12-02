@@ -1,0 +1,21 @@
+# Model configurations for `python -m app.eval cases.yaml --compare config/eval/models.yaml --report eval.md`.
+# Every entry runs the same cases. Fields left out come from the environment's llm settings.
+# Prices are per million tokens (input / output) and only fill the "cost / run" column.
+- name: hosted-large
+  provider: anthropic
+  model: claude-sonnet-5-5
+  api_key_env: ANTHROPIC_API_KEY
+  price_in: 3.0
+  price_out: 15.0
+- name: hosted-small
+  provider: anthropic
+  model: claude-haiku-5-5
+  api_key_env: ANTHROPIC_API_KEY
+  price_in: 1.0
+  price_out: 5.0
+- name: local-ollama
+  provider: openai
+  base_url: http://ollama:11434/v1
+  model: qwen3:32b
+  price_in: 0
+  price_out: 0

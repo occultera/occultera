@@ -66,6 +66,14 @@ Wazuh 4.x stays fully supported; 4.x and 5.x environments can run side by side i
 5. **Not on 5.x:** the what-if replay of XML rules and the 4.x logtest/rule lookup tools (the server API no
    longer has them).
 
+## When Wazuh changes a field
+
+Occultera keeps the list of 5.x fields it reads as they were in 5.0.0-rc2 and checks your indexer against it. If a
+later Wazuh release renames or drops one, the connection test shows it in the **Wazuh 5 fields** step and the daily
+report raises a health flag naming the field and its likely new name (for example `wazuh.rule.title →
+wazuh.rule.name?`), instead of reports quietly going empty. Update Occultera when that happens; the fix is a
+field map change.
+
 ## Migration tool for custom 4.x rules
 
 Usable inside Occultera or alone, without the rest of the application.
@@ -85,7 +93,7 @@ rules, regex dialect differences. Custom decoders are reported, not converted, i
 ### Try the preview (0.18)
 
 ```sh
-docker run --rm -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:0.19.0 \
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:0.19.0 \
   python -m app.migrate /w/local_rules.xml --events /w/alerts.jsonl --out /w/migrate-out --json
 ```
 

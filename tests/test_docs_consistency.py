@@ -31,7 +31,10 @@ def _docs():
 
 def test_getting_started_is_labelled_for_this_minor_version():
     for name, pat in (("Getting-Started.md", rf"Applies to {re.escape(MINOR)}\.\d+"),
-                      ("Getting-Started-TR.md", rf"{re.escape(MINOR)}\.\d+ için geçerlidir")):
+                      ("Getting-Started-TR.md", rf"{re.escape(MINOR)}\.\d+ için geçerlidir"),
+                      ("Getting-Started-ES.md", rf"Aplica a {re.escape(MINOR)}\.\d+"),
+                      ("Getting-Started-FR.md", rf"S’applique à {re.escape(MINOR)}\.\d+"),
+                      ("Getting-Started-DE.md", rf"Gilt für {re.escape(MINOR)}\.\d+")):
         text = (WIKI / name).read_text(encoding="utf-8")
         assert re.search(pat, text), f"{name}: re-check the guide on {VERSION} and update its label"
 

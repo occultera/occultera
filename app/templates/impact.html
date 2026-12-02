@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ _('im.title') }} · {{ env.name }}{% endblock %}
+{% macro chg(x) %}{% if x is not none %}<span class="chg {{ 'up' if x > 0 else 'down' if x < 0 else '' }}">{{ '+' if x > 0 }}{{ x }} %</span>{% endif %}{% endmacro %}
+{% block body %}
+<div class="page-head">
+  <div class="titles"><h1>{{ _('im.title') }}</h1><div class="sub">{{ _('im.intro') }}</div></div>
+  <div class="tools"><div class="seg" role="group" aria-label="{{ _('dash.period') }}">
+    {% for d in periods %}<a class="{{ 'on' if d == days }}" href="?days={{ d }}">{{ _('im.days', d=d) }}</a>{% endfor %}</div></div>
+</div>
+{% if not v %}<div class="card"><p class="bad">{{ _('im.error') }}</p></div>{% else %}
+
+<section class="imsec">
+  <h2>{{ _('im.s_oversight') }}</h2>
+  <div class="imgrid">
+    <div class="imtile"><b>{{ v.rounds.reviewed|n }}</b><span>{{ _('im.reviewed', n=v.rounds.done) }}</span></div>
+    {% if v.alerts %}<div class="imtile"><b>{{ v.alerts.total|n }} {{ chg(v.alerts.total_change) }}</b><span>{{ _('im.alerts', d=days) }}</span></div>
+    <div class="imtile"><b>{{ v.alerts.high|n }} {{ chg(v.alerts.high_change) }}</b><span>{{ _('im.high', l=v.high_level) }}</span></div>{% endif %}
+    <div class="imtile"><b>{{ v.liveness.outages }}</b><span>{% if v.liveness.enabled %}{{ _('im.outages', m=v.liveness.minutes, i=v.liveness.interval) }}{% else %}{{ _('im.liveness_off') }}{% endif %}</span></div>
+  </div>
+</section>
+
+<section class="imsec">
+  <h2>{{ _('im.s_decisions') }}</h2>
+  <div class="imgrid">
+    <div class="imtile"><b>{{ v.decisions.needed }}</b><span>{{ _('im.needed') }}</span></div>
+    <div class="imtile"><b>{{ v.decisions.decided }}{% if v.decisions.decided_pct is not none %} <small>({{ v.decisions.decided_pct }} %)</small>{% endif %}</b><span>{{ _('im.decided') }}</span></div>
+    <div class="imtile"><b>{% if v.decisions.median_hours is not none %}{{ v.decisions.median_hours }} {{ _('im.h') }}{% else %}—{% endif %}</b>
+      <span>{{ _('im.to_decision', n=v.decisions.timed) }}</span></div>
+    <div class="imtile"><b>{{ v.decisions.labels.get('real_incident', 0) }}</b><span>{{ _('im.real') }}</span></div>
+  </div>
+  {% if v.decisions.labels %}<p class="small muted">{% for k, n in v.decisions.labels|dictsort %}{{ _('label.' ~ k) }} {{ n }}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+</section>
+
+<section class="imsec">
+  <h2>{{ _('im.s_watch') }}</h2>
+  <div class="imgrid">
+    <div class="imtile"><b>{{ v.watch.events }}</b><span>{{ _('im.events') }}</span></div>
+    <div class="imtile"><b>{{ v.watch.notified }}</b><span>{{ _('im.notified') }}</span></div>
+    <div class="imtile"><b>{% if v.watch.median_minutes is not none %}{{ v.watch.median_minutes }} {{ _('im.min') }}{% else %}—{% endif %}</b><span>{{ _('im.notify_delay') }}</span></div>
+  </div>
+  {% if v.watch.verdicts %}<p class="small muted">{{ _('im.ai_verdicts') }}: {% for k, n in v.watch.verdicts|dictsort %}{{ _('watch.verdict.' ~ k) }} {{ n }}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+</section>
+
+<section class="imsec">
+  <h2>{{ _('im.s_noise') }}</h2>
+  <div class="imgrid">
+    <div class="imtile"><b>{{ v.noise.baselines }}</b><span>{{ _('im.baselines', n=v.noise.baselines_new) }}</span></div>
+    <div class="imtile"><b>{{ v.noise.effects|length }}</b><span>{{ _('im.rule_changes') }}</span></div>
+    <div class="imtile"><b>{{ v.noise.fewer_per_day }}</b><span>{{ _('im.fewer', l=v.high_level) }}</span></div>
+  </div>
+  {% if v.noise.effects %}
+  <div class="card table-card"><table class="tbl compact">
+    <thead><tr><th>{{ _('im.col_rule') }}</th><th>{{ _('im.col_since') }}</th><th class="r">{{ _('im.col_before') }}</th><th class="r">{{ _('im.col_after') }}</th><th class="r">{{ _('im.col_change') }}</th></tr></thead>
+    <tbody>{% for e in v.noise.effects %}<tr><td>{{ e.title }}</td><td class="nowrap">{{ e.since|ts }}</td>
+      <td class="r">{{ e.before }}</td><td class="r">{{ e.after }}</td><td class="r">{{ chg(e.change) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="small muted">{{ _('im.effect_note', l=v.high_level) }}</p>
+  {% endif %}
+</section>
+
+<section class="imsec">
+  <h2>{{ _('im.s_knowledge') }}</h2>
+  <p>{{ _('im.knowledge', a=v.knowledge.answer, d=v.knowledge.decision, b=v.knowledge.baseline, l=v.knowledge.lesson, t=v.knowledge.total) }}</p>
+</section>
+<p class="small muted">{{ _('im.sources') }}</p>
+{% endif %}
+{% endblock %}

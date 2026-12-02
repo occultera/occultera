@@ -82,6 +82,18 @@ class DiagnosticsMixin:
         await step("storage", storage())
         await step("api", api())
         await step("wazuh", wazuh())
+        if S.version == 5:
+            async def schema():
+                from .wazuh import drift
+                found = await drift.check(rt.ix, env)
+                ref = drift.reference()
+                n = sum(len(ref.get(k, [])) for k in ("findings", "vulnerabilities"))
+                if any(x["severity"] == "critical" for x in found):
+                    raise RuntimeError(f"fields Occultera needs are no longer mapped: {drift.summary(found)}")
+                if found:
+                    return f"{len(found)} of {n} fields missing (optional): {drift.summary(found)}"
+                return f"{n} fields as in Wazuh {drift.REFERENCE_RELEASE()}"
+            await step("schema", schema())
         src = rt.sources
         from .services import clusters_of
         many = len(clusters_of(src)) > 1

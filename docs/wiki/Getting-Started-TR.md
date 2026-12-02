@@ -1,5 +1,7 @@
 # Başlangıç: demodan ilk gerçek rapora
 
+[English](Getting-Started) · **Türkçe** · [Español](Getting-Started-ES) · [Français](Getting-Started-FR) · [Deutsch](Getting-Started-DE)
+
 **Kimin için:** aracı ilk kez kuran herkes. **Hedef:** kendi Wazuh'unuzdan alınmış ve alan alan kontrol
 ettiğiniz bir rapor. Demo için 10 dakika, gerçek bağlantı için 30–60 dakika ayırın.
 
@@ -148,4 +150,4 @@ tabanında bulun. Sonraki koşu bunları okur.
 
 ---
 
-[English](Getting-Started) · [Türkçe](Getting-Started-TR)
+[English](Getting-Started) · [Türkçe](Getting-Started-TR) · [Español](Getting-Started-ES) · [Français](Getting-Started-FR) · [Deutsch](Getting-Started-DE)

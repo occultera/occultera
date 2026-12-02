@@ -72,6 +72,10 @@ you took before the upgrade.
 
 ### 0.19.0
 
+- **Indexer role:** if the connection test shows "Results indices writable" as failed (403), add the cluster
+  permission `indices:data/write/bulk` to Occultera's indexer role — the role in earlier versions of
+  `docs/permissions.md` lacked it. On Wazuh 5.x the role also needs read on `wazuh-findings-v5-*`,
+  `wazuh-events-v5-*`, `wazuh-states-*` and `.ds-wazuh-*` (see the updated guide).
 - **No configuration change is required for Wazuh 4.x.** Replace the image (Kustomize `newTag` / `?ref=v0.19.0`,
   Helm chart 0.9.0). 4.x behaves as before; the golden report is unchanged.
 - **Wazuh 5.x in test mode (preview).** `wazuh_version: auto` (the default) detects 5.x per environment; `5` pins

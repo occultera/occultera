@@ -233,6 +233,11 @@ class FakeIndexer:
         return {"cluster_name": "demo-cluster", "status": "green", "number_of_nodes": 1, "active_shards": 42, "unassigned_shards": 0,
                 "active_shards_percent_as_number": 100.0}
 
+    async def field_mapping(self, index, fields):
+        # every named field exists; an object asked as "x.*" answers with one leaf, like OpenSearch
+        return {"demo": {"mappings": {(f[:-2] + ".id" if f.endswith(".*") and not f.startswith("*") else f): {}
+                                      for f in fields if not f.startswith("*")}}}
+
     async def allocation(self):
         return [{"node": "wazuh-indexer-0", "disk.percent": "63", "shards": "42"}]
 

@@ -40,6 +40,18 @@ mypy
 CI ayrıca bağımlılıkları denetler (`pip-audit`), Helm chart'ını lint ve render eder ve bir kind cluster'ına
 kurar. Bir pull request önce yukarıdaki üç komutu yerelde geçmelidir.
 
+**Tarayıcı testleri ve ekran görüntüleri.** `e2e` işi demonun her sayfasını Chromium'da açar (betik hatası yok,
+ortam değiştirme, rapor bulguları, ayar sekmeleri, bir öneri kararı, bir MCP token'ı, telefon çekmecesi, koyu tema)
+ve her sayfanın tam boy ekran görüntüsünü derleme çıktısı olarak saklar. Yerelde:
+
+```sh
+pip install playwright==1.65.3 && python -m playwright install chromium
+OCC_E2E=1 pytest -q tests/e2e
+```
+
+README ve wiki görselleri `tools/screenshots.py` ile üretilir (başındaki açıklamaya bakın); görünür bir değişiklikten
+sonra görselleri elle düzenlemek yerine yeniden üretin.
+
 ## Demo motoru nasıl kullanılır
 
 `app/demo.py` küçük bir OpenSearch sorgu motoru, sahte bir Wazuh API'si ve sentetik alarmlarla bir mock model

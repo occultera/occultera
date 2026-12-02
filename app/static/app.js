@@ -787,8 +787,51 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // findings: "expand all", and a link to #<finding id> opens that finding
+  document.querySelectorAll("[data-expand-all]").forEach(btn => btn.addEventListener("click", () => {
+    const box = document.querySelector(btn.dataset.expandAll);
+    const items = box ? [...box.querySelectorAll("details.fitem")] : [];
+    const open = !items.every(d => d.open);
+    items.forEach(d => { d.open = open; });
+    btn.textContent = open ? btn.dataset.labelClose : btn.dataset.labelOpen;
+  }));
+  const openHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id && document.getElementById(id);
+    if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView({ block: "start" }); }
+  };
+  openHash();
+
   const sub = document.querySelector("[data-subnav]");
-  if (sub && "IntersectionObserver" in window) {
+  if (sub && sub.hasAttribute("data-tabs")) {
+    // one section at a time; the address keeps the open tab (#watch), so links and reloads land on it
+    const links = [...sub.querySelectorAll("a[href^='#']")];
+    const ids = links.map(a => a.getAttribute("href").slice(1));
+    const owner = id => {          // a tab id, or the tab whose section contains the element with this id
+      if (ids.includes(id)) return id;
+      const el = id && document.getElementById(id);
+      const sec = el && el.closest(ids.map(x => "#" + CSS.escape(x)).join(","));
+      return sec ? sec.id : null;
+    };
+    const show = (id, scroll) => {
+      const tab = owner(id) || ids[0];
+      ids.forEach(x => { const el = document.getElementById(x); if (el) el.hidden = x !== tab; });
+      links.forEach(a => { const on = a.getAttribute("href") === "#" + tab; a.classList.toggle("on", on);
+                           a.setAttribute("aria-selected", on ? "true" : "false"); });
+      if (scroll) {
+        const target = (id && document.getElementById(id)) || sub;
+        target.scrollIntoView({ block: "start" });
+      }
+    };
+    sub.setAttribute("role", "tablist");
+    links.forEach(a => { a.setAttribute("role", "tab"); a.addEventListener("click", e => {
+      e.preventDefault(); const id = a.getAttribute("href").slice(1);
+      history.replaceState(null, "", "#" + id); show(id, false);
+    }); });
+    window.addEventListener("hashchange", () => show(location.hash.slice(1), true));
+    const h0 = location.hash.slice(1);
+    show(h0, !!h0 && !ids.includes(h0));       // a tab name opens it in place; an anchor inside a tab scrolls to it
+  } else if (sub && "IntersectionObserver" in window) {
     const links = new Map([...sub.querySelectorAll("a[href^='#']")].map(a => [a.getAttribute("href").slice(1), a]));
     const seen = new Map();
     const io = new IntersectionObserver(entries => {
@@ -800,4 +843,54 @@ document.addEventListener("DOMContentLoaded", () => {
     }, { rootMargin: "-110px 0px -55% 0px" });
     links.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
   }
+});
+
+// Settings → Add an environment: run the connection test, show each check and the configuration to paste
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("[data-wizard]");
+  if (!form) return;
+  const out = document.querySelector("[data-wiz-out]"), err = form.querySelector("[data-wiz-error]");
+  const btn = form.querySelector("button[type=submit]");
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = new FormData(form), body = {};
+    for (const [k, v] of f.entries()) body[k] = typeof v === "string" ? v.trim() : v;
+    body.verify_tls = form.querySelector("[name=verify_tls]").checked;
+    err.hidden = true; out.hidden = true;
+    const label = btn.textContent; btn.disabled = true; btn.textContent = btn.dataset.busy;
+    try {
+      const r = await fetch(form.dataset.wizard, { method: "POST", headers: { "Content-Type": "application/json" },
+                                                   body: JSON.stringify(body), credentials: "same-origin" });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.detail || r.status);
+      const ul = out.querySelector("[data-wiz-steps]");
+      ul.innerHTML = j.steps.map(s => `<li class="st-${escapeHtml(s.status)}"><span class="stdot" aria-hidden="true"></span>
+        <div><b>${escapeHtml(s.label)}</b> <span class="small muted">${escapeHtml(s.detail)}</span>
+        ${s.advice ? `<div class="small adv">${escapeHtml(s.advice)}</div>` : ""}</div></li>`).join("");
+      out.querySelectorAll("[data-snip]").forEach(p => { p.textContent = (j.config || {})[p.dataset.snip] || ""; });
+      out.querySelector("[data-wiz-ca]").hidden = !(j.config || {}).ca;
+      out.querySelector("[data-wiz-taken]").hidden = !j.id_taken;
+      out.querySelector("[data-wiz-config]").hidden = !j.ok;
+      out.hidden = false;
+      out.scrollIntoView({ block: "start" });
+    } catch (x) { err.textContent = tr("error") + " " + x.message; err.hidden = false; }
+    btn.disabled = false; btn.textContent = label;
+  });
+});
+
+// Knowledge base → Noise pack: add the ticked entries as proposals
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("[data-noise-pack]");
+  if (!form) return;
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const ids = [...form.querySelectorAll("input[name=ids]:checked")].map(x => x.value);
+    const out = form.querySelector("[data-np-out]");
+    if (!ids.length) return;
+    try {
+      const r = await api(form.dataset.noisePack, "POST", { ids });
+      out.textContent = "✓ " + r.added;
+      setTimeout(() => location.reload(), 800);
+    } catch (x) { out.textContent = tr("error") + " " + x.message; }
+  });
 });

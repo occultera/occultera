@@ -16,9 +16,12 @@
 </div>
 {% if c %}<div class="runstate small" data-runstate="{{ c.env.id }}" {% if c.running %}data-poll="{{ c.running }}"{% endif %}></div>{% endif %}
 
-{% if c and c.setup and can.admin %}
-<details class="card setup" open>
-  <summary><b>{{ _('setup.title') }}</b> <span class="pill outline">{{ c.setup|selectattr(1)|list|length }} / {{ c.setup|length }}</span></summary>
+{% if c and c.setup and can.admin %}{% set sdone = c.setup|selectattr(1)|list|length %}
+<details class="card setup">
+  <summary><b>{{ _('setup.title') }}</b>
+    <span class="sprog" aria-hidden="true"><span data-w="{{ (sdone * 100 / c.setup|length)|round|int }}"></span></span>
+    <span class="small muted">{{ sdone }} / {{ c.setup|length }}</span>
+    {% for key, done, href in c.setup if not done %}{% if loop.first %}<span class="small snext">{{ _('setup.next') }}: {{ _('setup.' ~ key) }}</span>{% endif %}{% endfor %}</summary>
   <ol class="setup-list">{% for key, done, href in c.setup %}
     <li class="{{ 'done' if done }}"><span aria-hidden="true">{{ '✓' if done else '○' }}</span>
       {% if done %}{{ _('setup.' ~ key) }}{% else %}<a href="{{ href }}"{% if href.startswith('http') %} rel="noopener" target="_blank"{% endif %}>{{ _('setup.' ~ key) }}</a>{% endif %}</li>{% endfor %}
@@ -152,20 +155,16 @@
       <div class="bsec">
         <div class="bhead"><h3>{{ _('dash.waiting_title') }}</h3><span class="count">{{ c.inbox }}</span><span class="spacer"></span>
           <a class="small" href="/e/{{ c.env.id }}/inbox">{{ _('dash.open_all') }} →</a></div>
-        {% for it in c.top %}{% set f = it.finding %}
-        <div class="brow sev-{{ f.severity }}">
-          <div class="row">
+        <ul class="qlist">
+        {% for it in c.top[:6] %}{% set f = it.finding %}
+          <li class="sev-{{ f.severity }}"><a href="/e/{{ c.env.id }}/inbox?i={{ it.idx }}">
             <span class="pill {{ LABEL_COLORS.get(f.label, 'gray') }}">{{ _('label.' ~ f.label) }}</span>
-            <span class="pill outline">{{ _('sev.' ~ f.severity) }}</span>
-            <a class="bt" href="/e/{{ c.env.id }}/inbox?i={{ it.idx }}">{{ f.title }}</a>
+            <span class="qt">{{ f.title }}</span>
             {% if it.seen > 1 %}<span class="muted small">×{{ it.seen }}</span>{% endif %}
-            <span class="spacer"></span>
-            <button class="btn small" data-copy-text="{{ ftext(f, context=_('rep.context', env=c.env.name, when=it.run_started|ts)) }}">{{ _('rep.copy') }}</button>
-          </div>
-          {% if f.detail %}<div class="bd">{{ (f.detail|md|striptags)|truncate(260) }}</div>{% endif %}
-          {% if f.manual_checks %}<div class="small muted">{{ _('dash.has_checks', n=f.manual_checks|length) }}</div>{% endif %}
-        </div>
-        {% else %}<div class="bempty">{{ _('inbox.empty') }}</div>{% endfor %}
+            <span class="sev sev-{{ f.severity }}">{{ _('sev.' ~ f.severity) }}</span></a></li>
+        {% else %}<li class="bempty">{{ _('inbox.empty') }}</li>{% endfor %}
+        </ul>
+        {% if c.top|length > 6 %}<a class="small qmore" href="/e/{{ c.env.id }}/inbox">+{{ c.top|length - 6 }} · {{ _('dash.open_all') }} →</a>{% endif %}
       </div>
     </div>
 

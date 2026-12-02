@@ -68,6 +68,16 @@ class QueryLimitsCfg(BaseModel):
         return v
 
 
+class IndexerHealthCfg(BaseModel):
+    """Thresholds of the indexer health findings (report, liveness). Defaults follow the OpenSearch sizing guidance."""
+    heap_warn_percent: int = Field(85, ge=1, le=100)
+    heap_crit_percent: int = Field(95, ge=1, le=100)
+    shards_per_heap_gb: int = Field(20, ge=1)       # at most ~20 shards per GB of heap
+    disk_crit_percent: int = Field(90, ge=1, le=100)  # OpenSearch high watermark (shards move away from the node)
+    slow_query_ms: int = Field(1000, ge=0)          # average search query time since the node started; 0 = off
+    min_queries: int = Field(1000, ge=0)            # judge the average only after this many queries
+
+
 class PrivacyCfg(BaseModel):
     """Personal data (GDPR / KVKK). On by default since 0.10.1. ``mode: mask`` pseudonymises personal data in everything sent to the model
     (e-mail, phone, national IDs, IBAN, card, secrets; IPs per ``ips``) and maps it back in tool calls and reports.

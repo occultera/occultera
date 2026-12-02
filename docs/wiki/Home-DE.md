@@ -33,13 +33,13 @@ entscheiden; ohne Ihre Freigabe ändert sich nichts in Wazuh.
 
 ## Wo anfangen
 
-| Ich möchte … | Seite (auf Englisch) |
+| Ich möchte … | Seite |
 |---|---|
-| es in fünf Minuten mit Demodaten ausprobieren | [Getting started](Getting-Started) |
+| es in fünf Minuten mit Demodaten ausprobieren | [Erste Schritte](Getting-Started-DE) |
 | es mit Docker Compose oder Kubernetes installieren | [Installation](Installation) · [Kubernetes](Kubernetes) |
 | verstehen, was die KI sieht und was nicht | [Privacy](Privacy) · [Security model](Security-Model) |
 | Claude Desktop oder Cursor anbinden | [MCP server](MCP) |
 | dringende Alarme ohne KI erhalten | [Watch](Watch) |
 | wissen, was als Nächstes kommt | [Roadmap](Roadmap) · [Wazuh 5](Wazuh-5) |
 
-Die Oberfläche gibt es auf Deutsch; die ausführliche Dokumentation ist auf Englisch und Türkisch.
+Die Oberfläche gibt es auf Deutsch; die ausführliche Dokumentation ist auf Englisch und Türkisch. [Erste Schritte](Getting-Started-DE) gibt es auch auf Deutsch, die übrigen Seiten der Tabelle sind auf Englisch.

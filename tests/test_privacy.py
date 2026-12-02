@@ -19,7 +19,7 @@ def test_validators():
 
 
 def test_run_ids_and_timestamps_untouched():
-    t = "run rosca-20261028073001-712bbf at 2026-10-28T07:30:01.000+0000 ts=1730100000000 v4.14.8 port 55000"
+    t = "run lab-20261028073001-712bbf at 2026-10-28T07:30:01.000+0000 ts=1730100000000 v4.14.8 port 55000"
     assert Masker().mask(t) == t
     assert redact(t) == t
 

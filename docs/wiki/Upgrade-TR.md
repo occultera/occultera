@@ -74,6 +74,10 @@ etkisizdir. Eski sürüm yeni veriyle düzgün çalışmazsa yükseltmeden önce
 
 ### 0.19.0
 
+- **Indexer rolü:** bağlantı testi "Sonuç indeksleri yazılabilir" adımını başarısız (403) gösteriyorsa Occultera'nın
+  indexer rolüne küme yetkisi `indices:data/write/bulk` ekleyin — `docs/permissions.md`'nin önceki sürümlerindeki rolde
+  bu yoktu. Wazuh 5.x'te rolün ayrıca `wazuh-findings-v5-*`, `wazuh-events-v5-*`, `wazuh-states-*` ve `.ds-wazuh-*`
+  üzerinde okuma yetkisi olmalı (güncel rehbere bakın).
 - **Wazuh 4.x için yapılandırma değişikliği gerekmez.** İmajı değiştirin (Kustomize `newTag` / `?ref=v0.19.0`,
   Helm chart 0.9.0). 4.x eskisi gibi çalışır; altın rapor değişmedi.
 - **Wazuh 5.x test modunda (önizleme).** `wazuh_version: auto` (varsayılan) 5.x'i ortam bazında algılar; `5`

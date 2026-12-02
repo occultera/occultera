@@ -3,6 +3,8 @@
 """Evaluation: replay past windows and compare the AI's findings with what a human concluded.
 
     python -m app.eval cases.yaml                         # current model
+    python -m app.eval cases.yaml --compare models.yaml --report eval.md   # several models, one table
+    python -m app.eval --cases-from-history prod --days 30 > cases.yaml   # cases from your own decisions
     python -m app.eval cases.yaml --model deepseek-flash  # compare models / prompts
     kubectl exec -i deploy/occultera -- python -m app.eval - --model deepseek-v4-pro < cases.yaml
 
@@ -136,33 +138,49 @@ async def run_case(rt: Runtime, case: dict, llm, llm_cfg) -> dict:
 
 
 async def _main(a) -> int:
+    from . import eval_compare as EC
     cfg_path = os.environ.get("WDT_CONFIG") or ("config/demo.yaml" if demo_enabled() else "config/environments.yaml")
     settings = load_settings(cfg_path)
     rt = Runtime(settings, demo=demo_enabled())
     await rt.resolve_wazuh_versions()          # wazuh_version: auto (as the web app does at start-up)
+    if a.cases_from_history:
+        try:
+            await rt.load_all_settings()
+            cases = await EC.cases_from_history(rt, a.cases_from_history, a.days)
+        finally:
+            await rt.close()
+        sys.stdout.write(yaml.safe_dump(cases, sort_keys=False, allow_unicode=True))
+        print(f"# {len(cases)} case(s) from decisions in the last {a.days} days", file=sys.stderr)
+        return 0
+    if not a.cases:
+        print("cases file required (or --cases-from-history ENV)", file=sys.stderr)
+        return 2
     text = sys.stdin.read() if a.cases == "-" else open(a.cases, encoding="utf-8").read()
     cases = yaml.safe_load(text) or []
+    models = EC.load_models(open(a.compare, encoding="utf-8").read()) if a.compare else [{"name": "default"}]
     out = []
     try:
-        for case in cases:
-            er = rt.get(case["env"]) if case.get("env") else next(iter(rt.envs.values()))
-            llm_cfg = rt.llm_cfg(er.env).model_copy(update={k: v for k, v in (
-                ("model", a.model), ("base_url", a.base_url), ("provider", a.provider)) if v})
-            if a.max_steps:
-                llm_cfg = llm_cfg.model_copy(update={"max_tool_steps": a.max_steps})
-            llm = make_llm(llm_cfg)
-            from .privacy import MaskingLLM, masker_for
-            mk = masker_for(er.env)
-            if mk:
-                llm = MaskingLLM(llm, mk)
-            for i in range(a.repeat):
-                try:
-                    r = await run_case(rt, case, llm, llm_cfg)
-                except Exception as e:  # noqa: BLE001
-                    r = {"name": case.get("name"), "error": f"{type(e).__name__}: {e}"}
-                r["try"] = i + 1
-                out.append(r)
-                _print(r)
+        for m in models:
+            for case in cases:
+                er = rt.get(case["env"]) if case.get("env") else next(iter(rt.envs.values()))
+                up = {k: v for k, v in (("model", a.model), ("base_url", a.base_url), ("provider", a.provider)) if v}
+                up.update(EC.llm_update(m))
+                llm_cfg = rt.llm_cfg(er.env).model_copy(update=up)
+                if a.max_steps:
+                    llm_cfg = llm_cfg.model_copy(update={"max_tool_steps": a.max_steps})
+                llm = make_llm(llm_cfg)
+                from .privacy import MaskingLLM, masker_for
+                mk = masker_for(er.env)
+                if mk:
+                    llm = MaskingLLM(llm, mk)
+                for i in range(a.repeat):
+                    try:
+                        r = await run_case(rt, case, llm, llm_cfg)
+                    except Exception as e:  # noqa: BLE001
+                        r = {"name": case.get("name"), "error": f"{type(e).__name__}: {e}"}
+                    r["try"], r["config"] = i + 1, m["name"]
+                    out.append(r)
+                    _print(r)
     finally:
         await rt.close()
     ok = [r for r in out if "error" not in r]
@@ -171,9 +189,17 @@ async def _main(a) -> int:
         print(f"\n== {len(ok)} run(s) · mean recall {sum(rec) / len(rec):.2f} · noise violations "
               f"{sum(len(r['noise_violations']) for r in ok)} · tokens in {sum(r['input_tokens'] for r in ok):,} "
               f"out {sum(r['output_tokens'] for r in ok):,}" if rec else "")
+    rows = EC.summarize(out, models)
+    if a.compare or a.report:
+        md = EC.markdown(rows, len(cases), a.repeat)
+        print("\n" + md)
+        if a.report:
+            with open(a.report, "w", encoding="utf-8") as f:
+                f.write(md)
     if a.out:
         with open(a.out, "w", encoding="utf-8") as f:
-            json.dump({"at": datetime.now().isoformat(), "results": out}, f, ensure_ascii=False, indent=1)
+            json.dump({"at": datetime.now().isoformat(), "results": out, "summary": rows}, f, ensure_ascii=False,
+                      indent=1)
     return 0 if all("error" not in r for r in out) else 1
 
 
@@ -194,13 +220,18 @@ def _print(r: dict):
 
 def main():
     p = argparse.ArgumentParser(prog="python -m app.eval", description="Replay past windows and score the findings")
-    p.add_argument("cases", help="YAML file with cases, or - for stdin")
+    p.add_argument("cases", nargs="?", help="YAML file with cases, or - for stdin")
     p.add_argument("--model")
     p.add_argument("--base-url")
     p.add_argument("--provider")
     p.add_argument("--max-steps", type=int)
     p.add_argument("--repeat", type=int, default=1)
     p.add_argument("--out", help="write all results as JSON")
+    p.add_argument("--compare", help="YAML list of model configurations to compare on the same cases")
+    p.add_argument("--report", help="write the comparison table as Markdown")
+    p.add_argument("--cases-from-history", metavar="ENV",
+                   help="print cases built from the decisions on past reports of ENV (rule ids only) and exit")
+    p.add_argument("--days", type=int, default=30, help="with --cases-from-history: how far back (default 30)")
     sys.exit(asyncio.run(_main(p.parse_args())))
 
 

@@ -17,6 +17,13 @@ MCP sunucusunu demo verisiyle tek satırda deneyin — Wazuh gerekmez:
 docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:0.19.0 python -m app.mcp_stdio
 ```
 
+Ya da web arayüzünü Wazuh 4.x ve Wazuh 5.0 kaynaklı demo verisiyle açın; http://127.0.0.1:8080, giriş gerekmez:
+
+```sh
+docker run --rm -p 127.0.0.1:8080:8080 -e WDT_DEMO=true -e WDT_PUBLIC_DEMO=full -e APP_PASSWORD=demo \
+  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:0.19.0
+```
+
 **[Wazuh](https://wazuh.com) SIEM için nöbet yardımcısı.** Kural tabanlı nöbet, acil bir durum olduğunda
 dakikalar içinde ve yapay zekâ çağırmadan haber verir. Günde bir ya da iki kez çalışan AI turu ise SIEM'in
 gerçekten ayakta olduğunu denetler, gerçek riski bilinen gürültüden ayırır, kısa bir raporu kendi Wazuh

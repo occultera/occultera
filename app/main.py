@@ -134,3 +134,7 @@ async def prometheus_metrics(request: Request):
     elif not authz.permitted(role(request), authz.ADMINISTER):
         raise HTTPException(403, "admin only")
     return Response(metrics.render(), media_type="text/plain; version=0.0.4; charset=utf-8")
+
+from .web.setup_page import router as setup_router  # noqa: E402
+
+app.include_router(setup_router)

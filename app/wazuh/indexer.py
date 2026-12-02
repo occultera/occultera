@@ -84,12 +84,19 @@ class Indexer:
         return await self.request("GET", "/_cluster/health")
 
     async def node_stats(self) -> dict:
-        return await self.request("GET", "/_nodes/stats/jvm,breaker",
-                                  params={"filter_path": "nodes.*.name,nodes.*.jvm.mem,nodes.*.breakers.parent"})
+        return await self.request("GET", "/_nodes/stats/jvm,breaker,indices,thread_pool", params={
+            "filter_path": "nodes.*.name,nodes.*.jvm.mem,nodes.*.breakers.parent,nodes.*.indices.search.query_total,"
+                           "nodes.*.indices.search.query_time_in_millis,nodes.*.thread_pool.search.rejected"})
 
     async def shards(self) -> list:
         return await self.request("GET", "/_cat/shards",
                                   params={"format": "json", "h": "index,shard,prirep,state,unassigned.reason"})
+
+    async def field_mapping(self, index: str, fields: list[str]) -> dict:
+        """Which of ``fields`` (wildcards allowed) the indices behind ``index`` map: ``{index: {mappings: {field: …}}}``.
+        Asks for the named fields only, not the whole mapping (a 5.x findings mapping is megabytes)."""
+        return await self.request("GET", f"/{index}/_mapping/field/{','.join(fields)}",
+                                  params={"ignore_unavailable": "true", "allow_no_indices": "true"}, ok_404=True) or {}
 
     async def allocation(self) -> list:
         return await self.request("GET", "/_cat/allocation", params={"format": "json", "bytes": "b"})

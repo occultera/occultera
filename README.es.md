@@ -85,6 +85,15 @@ La interfaz de la aplicación también está disponible en alemán; el wiki no e
 
 ### Pruebe la demo (sin Wazuh ni modelo)
 
+Un comando, datos de demostración de una fuente Wazuh 4.x y otra Wazuh 5.0; abra http://127.0.0.1:8080, sin iniciar sesión:
+
+```sh
+docker run --rm -p 127.0.0.1:8080:8080 -e WDT_DEMO=true -e WDT_PUBLIC_DEMO=full -e APP_PASSWORD=demo \
+  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:0.19.0
+```
+
+O desde el código fuente:
+
 ```sh
 git clone https://github.com/occultera/occultera.git && cd occultera
 cp .env.demo .env

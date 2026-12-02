@@ -1,0 +1,7 @@
+# Artifact Hub repository metadata, published next to index.yaml on gh-pages by release-chart.yml.
+# After the repository is added on artifacthub.io (Control Panel -> Add repository, kind Helm charts,
+# URL https://occultera.github.io/occultera), copy the repository ID it shows into a line
+# "repositoryID: ..." at the top of this file to get the "Verified publisher" badge.
+owners:
+  - name: Rüstem Duru
+    email: hello@occultera.dev

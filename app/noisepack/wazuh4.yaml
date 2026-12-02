@@ -1,0 +1,122 @@
+# Occultera noise pack — Wazuh 4.x default ruleset.
+#
+# Rules of the standard Wazuh ruleset that are routinely high-volume in normal operation. Each entry says why, and
+# what would make the same rule worth a look again (keep_in_view): a known-noise entry is a statement about normal
+# behaviour, not a blanket mute. Nothing here is applied automatically; an administrator adds entries as
+# proposals to the knowledge base and approves them there.
+#
+# Maintained by hand. Add an entry only with a rule id from the Wazuh 4.x default ruleset, its level there, and a
+# reason seen in practice. Every entry has an English and a Turkish text (other UI languages show the English one).
+version: 1
+ruleset: wazuh-4.x
+entries:
+  - id: ssh-invalid-user
+    rules: ["5710", "5712"]
+    level: "5 / 10"
+    title: {en: "SSH attempts with non-existent users", tr: "Var olmayan kullanıcılarla SSH denemeleri"}
+    why:
+      en: "Internet-facing SSH servers receive constant guessing of common user names (admin, test, oracle …). 5712 is the burst version of 5710 from one source."
+      tr: "İnternete açık SSH sunucuları sürekli yaygın kullanıcı adı denemeleri alır (admin, test, oracle …). 5712, 5710'un tek kaynaktan gelen yoğun hâlidir."
+    keep_in_view:
+      en: "A successful login from the same source after the attempts (the watch reports it), attempts on internal-only servers, or attempts with real user names."
+      tr: "Denemelerden sonra aynı kaynaktan başarılı giriş (nöbet bunu bildirir), yalnız iç ağdaki sunuculara denemeler ya da gerçek kullanıcı adlarıyla denemeler."
+  - id: web-4xx-scanners
+    rules: ["31101", "31151"]
+    level: "5 / 10"
+    title: {en: "Web server 400 errors from scanners", tr: "Tarayıcılardan gelen web sunucusu 400 hataları"}
+    why:
+      en: "Vulnerability scanners and bots probe paths such as /.env, /.git/config and /wp-login.php all day; 31151 is the many-errors-from-one-source version."
+      tr: "Zafiyet tarayıcıları ve botlar gün boyu /.env, /.git/config, /wp-login.php gibi yolları dener; 31151 tek kaynaktan çok hata hâlidir."
+    keep_in_view:
+      en: "A 200 answer to one of those paths, the same source reaching application URLs that exist, or 4xx bursts against an internal-only server."
+      tr: "Bu yollardan birine 200 yanıtı, aynı kaynağın var olan uygulama adreslerine ulaşması ya da yalnız iç ağdaki bir sunucuya 4xx yağmuru."
+  - id: sudo-root
+    rules: ["5402"]
+    level: "3"
+    title: {en: "Successful sudo to root", tr: "Başarılı root sudo"}
+    why:
+      en: "Administrators and automation (configuration management, backups, monitoring agents) use sudo many times a day."
+      tr: "Yöneticiler ve otomasyon (yapılandırma yönetimi, yedekleme, izleme ajanları) günde birçok kez sudo kullanır."
+    keep_in_view:
+      en: "sudo by an account that never used it before, at an unusual hour, or running a shell or an editor on sensitive files."
+      tr: "Daha önce hiç kullanmamış bir hesabın, olağandışı bir saatte ya da hassas dosyalarda kabuk veya editör çalıştıran sudo kullanımı."
+  - id: pam-sessions
+    rules: ["5501", "5502"]
+    level: "3"
+    title: {en: "PAM login sessions opened and closed", tr: "PAM oturum açılışı ve kapanışı"}
+    why:
+      en: "Every cron job, sudo call and interactive login opens and closes a PAM session."
+      tr: "Her cron işi, sudo çağrısı ve etkileşimli giriş bir PAM oturumu açıp kapatır."
+    keep_in_view:
+      en: "Sessions for service accounts that should never log in interactively."
+      tr: "Hiç etkileşimli giriş yapmaması gereken servis hesaplarının oturumları."
+  - id: dpkg-installs
+    rules: ["2902"]
+    level: "7"
+    title: {en: "New Debian packages installed", tr: "Yeni Debian paketi kuruldu"}
+    why:
+      en: "Unattended upgrades and planned maintenance install packages regularly; level 7 puts them among the high-level alerts."
+      tr: "Otomatik güncellemeler ve planlı bakım düzenli olarak paket kurar; seviye 7 olduğu için yüksek seviyeli alarmlar arasına girer."
+    keep_in_view:
+      en: "Packages outside a maintenance window, on servers that are not updated automatically, or tools such as netcat, nmap or compilers on production servers."
+      tr: "Bakım penceresi dışındaki, otomatik güncellenmeyen sunuculardaki kurulumlar ya da üretim sunucularına netcat, nmap veya derleyici gibi araçlar."
+  - id: netstat-ports
+    rules: ["533"]
+    level: "7"
+    title: {en: "Listening ports changed (netstat)", tr: "Dinlenen portlar değişti (netstat)"}
+    why:
+      en: "Services that restart, containers and ephemeral listeners change the netstat output after every deployment."
+      tr: "Yeniden başlayan servisler, konteynerler ve geçici dinleyiciler her dağıtımdan sonra netstat çıktısını değiştirir."
+    keep_in_view:
+      en: "A new listening port on a server without a deployment, especially a high port bound to all interfaces."
+      tr: "Dağıtım olmayan bir sunucuda yeni dinlenen port, özellikle tüm arayüzlere bağlı yüksek bir port."
+  - id: fim-churn
+    rules: ["550", "554"]
+    level: "7 / 5"
+    title: {en: "File integrity changes in busy directories", tr: "Yoğun klasörlerde dosya bütünlüğü değişiklikleri"}
+    why:
+      en: "Monitored directories that applications write to (logs, caches, package managers) change all the time; better solved with ignore entries in the FIM configuration for those paths."
+      tr: "Uygulamaların yazdığı izlenen klasörler (log, önbellek, paket yöneticileri) sürekli değişir; bu yollar için FIM yapılandırmasında ignore ile çözmek daha doğrudur."
+    keep_in_view:
+      en: "Changes to /etc/passwd, /etc/shadow, sudoers, SSH keys, cron files or binaries in /bin and /usr/bin."
+      tr: "/etc/passwd, /etc/shadow, sudoers, SSH anahtarları, cron dosyaları ya da /bin ve /usr/bin altındaki çalıştırılabilir dosyalardaki değişiklikler."
+  - id: rootcheck-anomaly
+    rules: ["510"]
+    level: "7"
+    title: {en: "Rootcheck anomaly findings", tr: "Rootcheck anomali bulguları"}
+    why:
+      en: "Rootcheck reports the same known findings (hidden files in /dev, files owned by root with write permission for others) on every scan."
+      tr: "Rootcheck her taramada aynı bilinen bulguları (/dev içinde gizli dosyalar, başkalarına yazma izni olan root dosyaları) bildirir."
+    keep_in_view:
+      en: "A finding that is new on that agent, or anything mentioning a trojaned binary or a hidden process."
+      tr: "O ajanda yeni olan bir bulgu ya da truva atlı ikili dosya veya gizli süreçten söz eden her şey."
+  - id: windows-logon-success
+    rules: ["60106"]
+    level: "3"
+    title: {en: "Windows logon success", tr: "Windows başarılı oturum açma"}
+    why:
+      en: "Every service, scheduled task and network logon produces a success event."
+      tr: "Her servis, zamanlanmış görev ve ağ oturumu bir başarılı oturum olayı üretir."
+    keep_in_view:
+      en: "Interactive or RDP logons (logon type 2 or 10) by accounts that do not normally use them, or right after failed attempts."
+      tr: "Normalde kullanmayan hesapların etkileşimli ya da RDP oturumları (oturum türü 2 veya 10) ya da başarısız denemelerin hemen ardından gelen oturumlar."
+  - id: windows-app-errors
+    rules: ["60602"]
+    level: "9"
+    title: {en: "Windows application error events", tr: "Windows uygulama hatası olayları"}
+    why:
+      en: "Crashing desktop applications and updaters write application errors; level 9 makes them look important."
+      tr: "Çöken masaüstü uygulamaları ve güncelleyiciler uygulama hatası yazar; seviye 9 onları önemli gösterir."
+    keep_in_view:
+      en: "Errors from security software, from lsass or other system processes, or a sudden burst on one machine."
+      tr: "Güvenlik yazılımlarından, lsass ya da diğer sistem süreçlerinden gelen hatalar veya tek makinede ani artış."
+  - id: vuln-detector-volume
+    rules: ["23505"]
+    level: "10"
+    title: {en: "Vulnerability detector: high-severity CVE per package and agent", tr: "Zafiyet algılayıcı: paket ve ajan başına yüksek önemli CVE"}
+    why:
+      en: "One CVE in a common package produces an alert on every agent and again after each scan; the vulnerability state is better read from the vulnerability view than from alerts."
+      tr: "Yaygın bir paketteki tek bir CVE her ajanda ve her taramadan sonra yeniden alarm üretir; zafiyet durumu alarmlardan değil zafiyet görünümünden okunmalıdır."
+    keep_in_view:
+      en: "CVEs on internet-facing servers, known-exploited CVEs, and anything past its SLA (the vulnerability view and the SLA flag show these)."
+      tr: "İnternete açık sunuculardaki CVE'ler, aktif istismar edilenler ve SLA'sını aşanlar (zafiyet görünümü ve SLA bayrağı bunları gösterir)."

@@ -41,7 +41,7 @@ VECTORS = [
     ("address", "teslimat: Atatürk Cd. No:12 Kadıköy İstanbul", "Atatürk Cd. No:12", "miss"),
     ("plate", "otopark giris 34 ABC 123", "34 ABC 123", "miss"),
     # things that must not be touched
-    ("noise", "run rosca-20261028073001-712bbf v4.14.8 port 55000", "rosca-20261028073001-712bbf", "kept"),
+    ("noise", "run lab-20261028073001-712bbf v4.14.8 port 55000", "lab-20261028073001-712bbf", "kept"),
     ("noise", "rule 100213 level 12 agent 007", "100213", "kept"),
 ]
 

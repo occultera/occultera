@@ -30,6 +30,11 @@ class HealthMixin:
         ns = await self._safe("indexer_nodes", self.ix.node_stats())
         if ns:
             h["indexer_nodes"] = IH.nodes(ns, alloc)
+        if S.version == 5:          # Wazuh 5 fields Occultera reads that a newer release no longer maps
+            from ..wazuh import drift
+            found = await self._safe("schema_drift", drift.check(self.ix, self.env))
+            if found:
+                h["schema_drift"] = found
         if ch and (ch.get("unassigned_shards") or ch.get("initializing_shards")):
             rows = await self._safe("indexer_shards", self.ix.shards())
             if rows is not None:
@@ -108,13 +113,13 @@ class HealthMixin:
         try:
             for a in await self.ix.allocation() or []:
                 pc = _int(a.get("disk.percent"))
-                if a.get("node") and pc is not None and pc >= 90:
+                if a.get("node") and pc is not None and pc >= self.env.indexer_health.disk_crit_percent:
                     p[f"indexer_disk:{a['node']}"] = t(L, "flag.indexer_disk", node=a["node"], p=pc)
         except Exception:  # noqa: BLE001
             pass
         try:
             for n in IH.nodes(await self.ix.node_stats()):
-                if (n.get("heap_percent") or 0) >= IH.HEAP_CRIT:
+                if (n.get("heap_percent") or 0) >= self.env.indexer_health.heap_crit_percent:
                     p[f"indexer_heap:{n['node']}"] = t(L, "flag.indexer_heap", node=n["node"], p=n["heap_percent"],
                                                        g=n.get("heap_max_gb"))
         except Exception:  # noqa: BLE001

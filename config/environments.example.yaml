@@ -73,6 +73,13 @@ environments:
     max_silence_minutes: 60     # last alert older than this → "SIEM may be down"
     liveness: {enabled: true, interval_minutes: 10}   # quick check without AI; notifies problem + recovery
     disk_warn_percent: 75
+    # indexer_health:           # thresholds of the indexer findings (defaults shown)
+    #   heap_warn_percent: 85
+    #   heap_crit_percent: 95
+    #   shards_per_heap_gb: 20
+    #   disk_crit_percent: 90   # OpenSearch high watermark
+    #   slow_query_ms: 1000     # average search time since the node started; 0 = off
+    #   min_queries: 1000
     # health_accept: [vuln_overdue]   # warning flags you know about: shown as "accepted", health stays "ok"
     #                                 # (critical flags — silence, daemons, red indexer — are never downgraded)
     # ignore_agents: [old-web01, "*-laptop"]   # left out of the "agents not active" flag (fnmatch patterns)

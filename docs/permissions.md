@@ -13,9 +13,15 @@ environment scoping, audit trail, metrics).
 
 | Permission | Scope | Why |
 |---|---|---|
-| `cluster_composite_ops_ro`, `cluster_monitor` | cluster | search, `_cluster/health`, `_cat/allocation` |
-| `read` | `wazuh-alerts-*`, `wazuh-states-vulnerabilities-*` | alert and vulnerability queries |
+| `cluster_composite_ops_ro`, `cluster_monitor` | cluster | search, `_cluster/health`, `_cat/allocation`, node statistics |
+| `indices:data/write/bulk` | cluster | writing its own documents: OpenSearch checks every write, also a single one, against this **cluster** permission — without it saving a report fails with 403 even with `indices_all` below |
+| `read` | Wazuh 4.x: `wazuh-alerts-*`, `wazuh-states-vulnerabilities-*` · Wazuh 5.x: `wazuh-findings-v5-*`, `wazuh-events-v5-*`, `wazuh-states-*` and their data-stream backing indices `.ds-wazuh-*` | alert, event and vulnerability queries |
 | `indices_all` | `daily-triage-*` | reports and knowledge base (including index creation) |
+| `indices:monitor/stats` (optional) | `*` | the list of unassigned shards in the indexer health check (metadata only, no documents) |
+
+Checked on Wazuh 5.0.0-rc2: with this role writes to Wazuh's own indices and reads of the security index are
+refused, and every check of the connection test passes. **Settings → Add environment** tests an account before you
+use it.
 
 With the Security REST API (once, as an admin):
 
@@ -24,10 +30,13 @@ IX=https://wazuh-indexer:9200
 AUTH='admin:ADMIN_PASSWORD'
 
 curl -sk -u "$AUTH" -X PUT "$IX/_plugins/_security/api/roles/daily_triage" -H 'Content-Type: application/json' -d '{
-  "cluster_permissions": ["cluster_composite_ops_ro", "cluster_monitor"],
+  "cluster_permissions": ["cluster_composite_ops_ro", "cluster_monitor", "indices:data/write/bulk"],
   "index_permissions": [
-    {"index_patterns": ["wazuh-alerts-*", "wazuh-states-vulnerabilities-*"], "allowed_actions": ["read"]},
-    {"index_patterns": ["daily-triage-*"], "allowed_actions": ["indices_all"]}
+    {"index_patterns": ["wazuh-alerts-*", "wazuh-states-vulnerabilities*",
+                        "wazuh-findings-v5-*", "wazuh-events-v5-*", "wazuh-states-*", ".ds-wazuh-*"],
+     "allowed_actions": ["read"]},
+    {"index_patterns": ["daily-triage-*"], "allowed_actions": ["indices_all"]},
+    {"index_patterns": ["*"], "allowed_actions": ["indices:monitor/stats"]}
   ]}'
 
 curl -sk -u "$AUTH" -X PUT "$IX/_plugins/_security/api/internalusers/daily-triage" -H 'Content-Type: application/json' \
@@ -36,7 +45,7 @@ curl -sk -u "$AUTH" -X PUT "$IX/_plugins/_security/api/internalusers/daily-triag
 curl -sk -u "$AUTH" -X PUT "$IX/_plugins/_security/api/rolesmapping/daily_triage" -H 'Content-Type: application/json' \
   -d '{"users": ["daily-triage"]}'
 
-# verify
+# verify (Wazuh 4.x: wazuh-alerts-*; Wazuh 5.x: wazuh-findings-v5-*)
 curl -sk -u 'daily-triage:A_STRONG_PASSWORD' "$IX/wazuh-alerts-*/_count"
 ```
 

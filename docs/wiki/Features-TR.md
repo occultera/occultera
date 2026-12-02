@@ -202,6 +202,7 @@ Diğer ortam anahtarları:
 | Anahtar | Varsayılan |
 |---|---|
 | `disk_warn_percent` | `75` |
+| `indexer_health` | heap %85/%95, GB heap başına 20 shard, disk kritik %90, yavaş arama 1000 ms (1000 aramadan sonra; 0 = kapalı) |
 | `required_daemons` | beş temel daemon |
 | `max_silence_minutes` | `60` |
 | `watch_rules` / `watch_groups` | — |
@@ -226,6 +227,25 @@ algılayıcıları kapatılamaz) ve yedekleme. **Yedekleme**, bilgi tabanı, rap
 şifreli arşivini indirir, isterseniz S3'e de gönderir; içe aktarımda önce önizleme gösterir. **Depolama
 güvenliği**, bir indeks silme politikasının uygulamanın kendi indekslerini silip silmeyeceğini gösterir ve
 bir indeks kaybolduğunda kritik bayrak kaldırır. Ayrıntı: [Yedekleme](Backup-TR).
+
+## Gürültü paketi
+
+**Bilgi tabanı → Gürültü paketi**, rutin olarak gürültülü olan standart Wazuh 4.x kurallarını listeler (SSH
+denemeleri, web tarayıcıları, sudo, PAM oturumları, paket kurulumları, netstat, yoğun FIM yolları, rootcheck,
+Windows oturumları ve uygulama hataları, zafiyet algılayıcı hacmi). Her birinde neden gürültülü olduğu, hangi
+durumda yeniden bakmaya değeceği ve ortamınızda son 7 günde kaç kez tetiklendiği yazar. Sizde olağan olanları
+işaretleyin: bilgi tabanına **öneri** olarak eklenir ve orada onaylanana kadar hiçbir şeyi değiştirmez. Paket
+uygulamayla gelir (`app/noisepack`); dışarı hiçbir şey gönderilmez. Wazuh 5 için 5.0 genel kullanıma çıktıktan sonra
+gelecek.
+
+## Etki
+
+**Analiz → Etki**, Occultera'nın bir ortam için 7, 30 ya da 90 günde yaptıklarını yalnız ölçülmüş sayılarla gösterir;
+tahmin ve yapay zekâ yoktur: yapay zekâ turlarının incelediği alarmlar ve önceki döneme göre alarm hacmi; canlılık
+denetiminin fark ettiği SIEM kesintileri; bir kişi gerektiren bulgular, kaçının karara bağlandığı ve rapordan karara
+ortanca süre; acil nöbet olayları, kaçının bildirildiği ve alarmdan mesaja ortanca dakika; bilinen gürültü kayıtları
+ve ölçülen etkileriyle kural değişiklikleri (değişiklikten önce ve sonra günlük seviye N+ alarm); bilgi tabanının
+kazandıkları. Kararlar 0.19.0'dan itibaren zamanlanır.
 
 ## Aylık denetim raporu
 

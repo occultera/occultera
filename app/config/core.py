@@ -19,6 +19,7 @@ from .models import (
     ComplianceCfg,
     Endpoint,
     IncidentCfg,
+    IndexerHealthCfg,
     LivenessCfg,
     LLMConfig,
     MailCfg,
@@ -69,6 +70,7 @@ class Environment(BaseModel):
     high_level: int = 7
     max_silence_minutes: int = 60
     disk_warn_percent: int = 75
+    indexer_health: IndexerHealthCfg = Field(default_factory=IndexerHealthCfg)
     # Known, accepted warning flags (e.g. vuln_overdue while a patch plan runs): still listed, shown as "accepted"
     # and no longer turn the run's health into "warn". Critical flags (silence, daemons, red indexer) are never
     # downgraded.

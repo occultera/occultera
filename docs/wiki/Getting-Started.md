@@ -1,5 +1,7 @@
 # Getting started: from the demo to your first real report
 
+**English** · [Türkçe](Getting-Started-TR) · [Español](Getting-Started-ES) · [Français](Getting-Started-FR) · [Deutsch](Getting-Started-DE)
+
 **For:** anyone installing the tool for the first time. **Goal:** a report from your own Wazuh that you have
 checked field by field. Allow 10 minutes for the demo and 30–60 minutes for the real connection.
 
@@ -146,4 +148,4 @@ knowledge base. The next run reads them.
 
 ---
 
-[English](Getting-Started) · [Türkçe](Getting-Started-TR)
+[English](Getting-Started) · [Türkçe](Getting-Started-TR) · [Español](Getting-Started-ES) · [Français](Getting-Started-FR) · [Deutsch](Getting-Started-DE)

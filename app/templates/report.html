@@ -50,8 +50,9 @@
 {% if run.error %}<div class="card err"><b>{{ _('rep.failed') }}</b> {{ run.error }}</div>{% endif %}
 
 {% if run.flags %}
-<section class="flags">
-  {% for f in run.flags %}<div class="flag {{ 'red' if f.severity == 'critical' else 'amber' if f.severity == 'warn' else 'gray' }}">{{ f.message }}{% if f.accepted %} <span class="small muted">· {{ _('flag.accepted_tag') }}</span>{% endif %}</div>{% endfor %}
+<section class="card flaglist" aria-label="{{ _('rep.flags') }}">
+  <div class="flhead"><h2>{{ _('rep.flags') }}</h2><span class="count">{{ run.flags|length }}</span></div>
+  <ul>{% for f in run.flags %}<li class="fl-{{ f.severity }}"><span class="fdot" aria-hidden="true"></span><span>{{ f.message }}{% if f.accepted %} <span class="small muted">· {{ _('flag.accepted_tag') }}</span>{% endif %}</span></li>{% endfor %}</ul>
 </section>
 {% endif %}
 
@@ -65,42 +66,54 @@
 
 {% if run.findings %}
 <section id="findings">
-  <div class="section-title"><h2>{{ _('rep.findings') }}</h2><span class="count">{{ run.findings|length }}</span></div>
+  <div class="section-title"><h2>{{ _('rep.findings') }}</h2><span class="count">{{ run.findings|length }}</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn small ghost" data-expand-all="#findings" data-label-open="{{ _('rep.expand_all') }}" data-label-close="{{ _('rep.collapse_all') }}">{{ _('rep.expand_all') }}</button></div>
+  <div class="flist">
   {% for f in run.findings %}
-  <article class="card finding sev-{{ f.severity }}" id="{{ f.id }}">
-    <div class="row">
+  <details class="fitem finding sev-{{ f.severity }}" id="{{ f.id }}"{% if run.findings|length <= 2 %} open{% endif %}>
+    <summary>
       <span class="pill {{ LABEL_COLORS.get(f.label, 'gray') }}">{{ _('label.' ~ f.label) }}</span>
-      <span class="pill outline">{{ _('sev.' ~ f.severity) }}</span>
-      <span class="spacer"></span>
-      <button class="btn small" data-copy-text="{{ ftext(f, context=ctxt) }}">{{ _('rep.copy') }}</button>
-    </div>
-    <h3 class="ftitle">{{ f.title }}</h3>
+      <span class="ftitle">{{ f.title }}</span>
+      <span class="fside">
+        {% if f.user_status and f.user_status != 'new' %}<span class="pill outline">{{ _('us.' ~ f.user_status) }}</span>{% endif %}
+        <span class="sev sev-{{ f.severity }}">{{ _('sev.' ~ f.severity) }}</span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+      </span>
+    </summary>
+    <div class="fbody">
     <div class="detail">{{ f.detail|md }}</div>
     {% if f.evidence %}<ul class="evidence">{% for e in f.evidence %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
-{% if f.mitre %}<div class="ttags">{% for x in f.mitre %}<a class="ttag" href="{{ attack_url(x) }}" rel="noopener" target="_blank" title="MITRE ATT&amp;CK">{{ x }}</a>{% endfor %}{% for t in f.mitre_tactics or [] %}<span class="ttag tac">{{ t }}</span>{% endfor %}</div>{% endif %}
+    {% if f.mitre %}<div class="ttags">{% for x in f.mitre %}<a class="ttag" href="{{ attack_url(x) }}" rel="noopener" target="_blank" title="MITRE ATT&amp;CK">{{ x }}</a>{% endfor %}{% for t in f.mitre_tactics or [] %}<span class="ttag tac">{{ t }}</span>{% endfor %}</div>{% endif %}
     <div class="meta">{% if f.rule_ids %}<span>{{ _('rep.rules') }}: {{ f.rule_ids|join(', ') }}</span>{% endif %}
       {% if f.agents %}<span>{{ _('rep.agents') }}: {{ f.agents|join(', ') }}</span>{% endif %}</div>
     {% if f.recommendation %}<div class="reco"><b>{{ _('rep.recommendation') }}</b> {{ f.recommendation|md }}</div>{% endif %}
-    {% if f.manual_checks %}<details open><summary>{{ _('rep.manual_checks') }} ({{ f.manual_checks|length }})</summary>
+    {% if f.manual_checks %}<details class="sub"><summary>{{ _('rep.manual_checks') }} ({{ f.manual_checks|length }})</summary>
       {% for c in f.manual_checks %}<div class="check"><div class="small"><code>{{ c.host }}</code> {{ c.purpose }}</div>
         <pre class="code">{{ c.command }}</pre><button class="btn small" data-copy-prev>{{ _('rep.copy') }}</button></div>{% endfor %}
     </details>{% endif %}
-    {% if f.rule_draft_xml %}<details><summary>{{ _('rep.rule_draft') }}</summary>
+    {% if f.rule_draft_xml %}<details class="sub"><summary>{{ _('rep.rule_draft') }}</summary>
       <pre class="code">{{ f.rule_draft_xml }}</pre>
       <button class="btn small" data-copy-prev>{{ _('rep.copy') }}</button>
       <p class="small muted">{{ _('rep.rule_draft_note') }}</p>
     </details>{% endif %}
-    <div class="row fb" data-finding="/api/e/{{ env.id }}/r/{{ run.run_id }}/f/{{ f.id }}">
-      <select data-k="user_status" aria-label="{{ _('rep.status') }}">
-        {% for k in USER_STATUSES %}<option value="{{ k }}" {{ 'selected' if f.user_status == k }}>{{ _('us.' ~ k) }}</option>{% endfor %}
-      </select>
-      <input data-k="user_note" placeholder="{{ _('rep.note_ph') }}" value="{{ f.user_note or '' }}">
-      <button class="btn small" data-save>{{ _('rep.save') }}</button><span class="saved small muted"></span>
-      <span class="spacer"></span>
+    <div class="factions">
+      <div class="row fb" data-finding="/api/e/{{ env.id }}/r/{{ run.run_id }}/f/{{ f.id }}">
+        <select data-k="user_status" aria-label="{{ _('rep.status') }}">
+          {% for k in USER_STATUSES %}<option value="{{ k }}" {{ 'selected' if f.user_status == k }}>{{ _('us.' ~ k) }}</option>{% endfor %}
+        </select>
+        <input data-k="user_note" placeholder="{{ _('rep.note_ph') }}" value="{{ f.user_note or '' }}" aria-label="{{ _('rep.note_ph') }}">
+        <button class="btn small primary" data-save>{{ _('rep.save') }}</button><span class="saved small muted"></span>
+      </div>
+      <div class="row fextra">
+        <button class="btn small ghost" data-copy-text="{{ ftext(f, context=ctxt) }}">{{ _('rep.copy') }}</button>
+        {% set run_id = run.run_id %}{% include "_incident.html" %}
+      </div>
     </div>
-    {% set run_id = run.run_id %}{% include "_incident.html" %}
-  </article>
+    </div>
+  </details>
   {% endfor %}
+  </div>
 </section>
 {% endif %}
 

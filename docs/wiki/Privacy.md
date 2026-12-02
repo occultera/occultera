@@ -107,7 +107,7 @@ The default profile (`mode: mask`, `ips: keep`) on the vectors in
 | username | `sshd: Invalid user mehmet.kaya from 198.51.100.4` | `sshd: Invalid user mehmet.kaya from 198.51.100.4` | **not detected** (known gap) |
 | address | `teslimat: Atatürk Cd. No:12 Kadıköy İstanbul` | `teslimat: Atatürk Cd. No:12 Kadıköy İstanbul` | **not detected** (known gap) |
 | plate | `otopark giris 34 ABC 123` | `otopark giris 34 ABC 123` | **not detected** (known gap) |
-| noise | `run rosca-20261028073001-712bbf v4.14.8 port 55000` | `run rosca-20261028073001-712bbf v4.14.8 port 55000` | kept (correct) |
+| noise | `run lab-20261028073001-712bbf v4.14.8 port 55000` | `run lab-20261028073001-712bbf v4.14.8 port 55000` | kept (correct) |
 | noise | `rule 100213 level 12 agent 007` | `rule 100213 level 12 agent 007` | kept (correct) |
 
 Personal data masked: 14/18 · false positives: 0/7

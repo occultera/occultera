@@ -202,6 +202,7 @@ Other per-environment keys:
 | Key | Default |
 |---|---|
 | `disk_warn_percent` | `75` |
+| `indexer_health` | heap 85/95 %, 20 shards per GB heap, disk critical 90 %, slow search 1000 ms (after 1000 queries; 0 = off) |
 | `required_daemons` | five core daemons |
 | `max_silence_minutes` | `60` |
 | `watch_rules` / `watch_groups` | — |
@@ -226,6 +227,24 @@ be switched off) and backup. **Backup** exports an encrypted archive of the know
 events and settings — as a download and optionally to S3 — and imports it with a preview. **Storage safety**
 shows whether an index retention policy would delete the application's own indices and raises a critical
 flag when one went missing. Details: [Backup](Backup).
+
+## Noise pack
+
+**Knowledge base → Noise pack** lists standard Wazuh 4.x rules that are routinely noisy (SSH guessing, web scanners,
+sudo, PAM sessions, package installs, netstat, busy FIM paths, rootcheck, Windows logons and application errors,
+vulnerability-detector volume), each with why and what would make it worth a look again, and how often it fired in
+your environment in the last 7 days. Tick the ones that are normal for you: they are added to the knowledge base as
+**proposals** and change nothing until approved there. The pack ships with the application (`app/noisepack`);
+nothing is sent anywhere. Wazuh 5 follows after 5.0 is generally available.
+
+## Impact
+
+**Analysis → Impact** shows what Occultera did for an environment over 7, 30 or 90 days, from measured numbers
+only — no estimates and no AI: alerts the AI rounds reviewed and the alert volume against the period before; SIEM
+outages the liveness check noticed; findings that needed a person, how many were decided and the median time from
+the report to the decision; urgent watch events, how many were notified and the median minutes from the alert to
+the message; known-noise entries and rule changes with their measured effect (level-N+ alerts per day before and
+after); and what the knowledge base gained. Decisions are timed from 0.19.0 on.
 
 ## Monthly audit report
 

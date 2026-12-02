@@ -147,6 +147,8 @@ async def api_finding(request: Request, env_id: str, run_id: str, fid: str, body
         if body.user_status:
             if body.user_status not in USER_STATUSES:
                 raise HTTPException(400, t(ui_lang(request), "err.bad_status"))
+            if f.get("user_status", "new") != body.user_status:
+                f["user_status_at"] = now_iso()      # time to decision (Impact page)
             f["user_status"] = body.user_status
         if body.user_note is not None:
             f["user_note"] = body.user_note.strip()[:2000]
