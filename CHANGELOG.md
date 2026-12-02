@@ -120,6 +120,13 @@ golden report pass unchanged; no configuration change is required. Helm chart 0.
   customer uses `guess:occultera@localhost` (both carried the project's old name).
 
 ### Fixed
+- **`docs/permissions.md`: the documented indexer role could not save reports.** OpenSearch checks every write,
+  also a single document, against the cluster permission `indices:data/write/bulk`; the role now has it (with
+  `indices_all` alone the results indices answered 403). The role also covers the Wazuh 5.x indices
+  (`wazuh-findings-v5-*`, `wazuh-events-v5-*`, `wazuh-states-*`, their `.ds-` backing indices) and, optionally,
+  `indices:monitor/stats` for the unassigned-shard list. Checked on the 5.0 lab with a dedicated account; the
+  connection test passes and writes to Wazuh's indices stay refused. **Upgrade:** add the cluster permission to an
+  existing role if reports fail to save.
 - The `docker run` example of the rule migration tool (wiki Wazuh 5) failed with "Permission denied" on the
   mounted directory; it now runs as the calling user (`--user "$(id -u):$(id -g)"`).
 - The `daily_review` MCP prompt no longer assumes XML rules.
