@@ -55,6 +55,20 @@ golden report pass unchanged; no configuration change is required. Helm chart 0.
 - `docs/wazuh5-schema.md`: indices, field map, API routes and the Content Manager flow of 5.0.0-rc2, with its
   pitfalls; v4/v5 test matrix and masked lab fixtures.
 
+- **Indexer health: slow and rejected searches.** The average search time per node (from `_nodes/stats`, judged
+  after 1000 queries) and searches rejected because the search queue was full are reported with advice. All
+  indexer thresholds are now set per environment under `indexer_health` (heap 85/95 %, 20 shards per GB of heap,
+  disk critical 90 %, slow search 1000 ms; `slow_query_ms: 0` turns that check off).
+- **`deploy/opensearch/`:** a 1-shard index template for the daily `wazuh-alerts-4.x-*` / `wazuh-archives-4.x-*`
+  indices and `ism_policy.py`, which prints a delete-after-N-days ISM policy and refuses patterns that would match
+  Occultera's own indices (the only copy of the knowledge base). Files only; nothing is applied by the application.
+- **One-command demo** at the top of the README: `docker run … ghcr.io/occultera/occultera:0.19.0` opens the web
+  interface with the 4.x and 5.0 demo sources, no clone and no sign-in.
+- **Wiki:** Getting started in Spanish, French and German; `docs/telemetry-review.md` with the weekly crash review
+  query (issues are opened by hand, never automatically).
+- **Artifact Hub metadata:** `artifacthub-repo.yml` is published next to the Helm index, and the chart lists its
+  image (`artifacthub.io/images`).
+
 ### Changed
 - **Clearer navigation.** The environment is picked from a switcher at the top of the sidebar (it keeps the current
   page), and the pages are grouped into *Daily work* (Recommendations, Watch, Reports), *Analysis* (ATT&CK, Cluster
@@ -67,8 +81,12 @@ golden report pass unchanged; no configuration change is required. Helm chart 0.
 - Capabilities follow the version: on 5.x there is no XML replay (what-if), no 4.x logtest/rule lookup tools, and
   the noise map offers requests instead of XML skeletons.
 - `tests/test_layering.py` also keeps 5.x field paths inside `app/wazuh`.
+- Rule drafts wrapped by Occultera use the group name `occultera,`, and a Zammad ticket without a configured
+  customer uses `guess:occultera@localhost` (both carried the project's old name).
 
 ### Fixed
+- The `docker run` example of the rule migration tool (wiki Wazuh 5) failed with "Permission denied" on the
+  mounted directory; it now runs as the calling user (`--user "$(id -u):$(id -g)"`).
 - The `daily_review` MCP prompt no longer assumes XML rules.
 
 ## [0.18.1] — 2026-11-29

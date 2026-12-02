@@ -454,6 +454,8 @@ MESSAGES: dict[str, str] = {
     'flag.indexer_primaries': '{n} primäre Shard(s) nicht zugewiesen ({r}) — diese Indizes sind nicht durchsuchbar: {x}. GET _cluster/allocation/explain prüfen',
     'flag.indexer_recovering': 'Der Indexer erholt sich nach einem Neustart: {i} Shard(s) laden, {u} warten ({p}% aktiv) — kein Eingriff nötig, solange es vorangeht',
     'flag.indexer_shards': 'Indexer {node} trägt {s} Shards bei {g} GB Heap (Richtwert höchstens {m}) — number_of_shards: 1 im Alarm-Template setzen und alte Indizes per ISM löschen',
+    'flag.indexer_slow': 'Indexer {node}: Suchen dauern im Schnitt {ms} ms ({q} seit dem Start des Knotens, Schwelle {t} ms) — Search-Slowlog prüfen, Wildcard-/Regex-Abfragen und lange Zeiträume eingrenzen, Shard-Anzahl senken',
+    'flag.indexer_rejected': 'Indexer {node} hat seit dem Start {n} Suche(n) abgelehnt, weil die Suchwarteschlange voll war — parallele Dashboards/Abfragen oder Shards reduzieren oder Heap/CPU erhöhen',
     'flag.indexer_breaker_now': 'Der Indexer hat während dieser Prüfung Abfragen wegen vollem Heap abgelehnt (Circuit Breaker „Data too large“) — Heap erhöhen (OPENSEARCH_JAVA_OPTS) oder Shards reduzieren',
     'flag.indexer_breaker': 'Indexer {node} hat seit dem Start {n} Anfrage(n) wegen vollem Heap abgelehnt (Circuit Breaker „Data too large“, Heap {g} GB) — Heap erhöhen oder Shards reduzieren',
     'flag.indexer_heap': 'Indexer {node} Heap bei {p}% von {g} GB — Heap erhöhen (OPENSEARCH_JAVA_OPTS -Xms/-Xmx, die Hälfte des Container-Speichers) oder Shard-Anzahl senken',

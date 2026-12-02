@@ -202,6 +202,7 @@ Other per-environment keys:
 | Key | Default |
 |---|---|
 | `disk_warn_percent` | `75` |
+| `indexer_health` | heap 85/95 %, 20 shards per GB heap, disk critical 90 %, slow search 1000 ms (after 1000 queries; 0 = off) |
 | `required_daemons` | five core daemons |
 | `max_silence_minutes` | `60` |
 | `watch_rules` / `watch_groups` | — |

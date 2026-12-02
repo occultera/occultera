@@ -18,7 +18,7 @@ Güncel sürüm: **0.19.0** · Güncellendi 2026-11-30
 | **Helm, Kustomize, Docker Compose; imzalı imajlar** | Tek container, ek veritabanı yok, salt okunur dosya sistemi; sürüm imajları cosign ile imzalı, her derlemede SBOM. |
 | **Wazuh 5 için iç hazırlık (0.17)** | Occultera ile Wazuh arasında şema katmanı; 4.x sorguları değişmedi, altın raporla doğrulandı. |
 | **API anahtarı olmadan AI turu** | Günlük incelemeyi bir MCP istemcisinde (daily_review) yapın ya da maskeli brifingi Gemini, ChatGPT veya Claude'a verip cevabı yükleyin. |
-| **Önerili indexer sağlığı** | Heap, circuit breaker (“Data too large”), GB heap başına shard, atanmamış shard — ne yapılacağıyla birlikte. |
+| **Önerili indexer sağlığı** | Heap, circuit breaker (“Data too large”), GB heap başına shard, atanmamış shard, disk watermark, yavaş ve reddedilen aramalar — ne yapılacağıyla birlikte; eşikler ortam başına (`indexer_health`). |
 | **Wazuh sürüm algılama** | Bağlantı testi Wazuh sürümünü gösterir; 5.x sunucu tanınır ve açıklanır. |
 | **Hata bildirimi ve anonim kullanım verisi** | Varsayılan açık, Ayarlar'dan kapatılır; yalnız yapısal veri, alarm ya da log içeriği asla; toplayıcı açık kaynak. |
 | **Kural geçiş aracı: özel 4.x XML → Sigma** | Basit kuralları çevirir, kişi gerektirenleri listeler, alanları eşler, örnek olaylarda eşleşmeyi kontrol eder. Tek başına da çalışır. |

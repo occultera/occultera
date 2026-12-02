@@ -454,6 +454,8 @@ MESSAGES: dict[str, str] = {
     'flag.indexer_primaries': '{n} primary shard(s) unassigned ({r}) — those indices cannot be searched: {x}. Check GET _cluster/allocation/explain',
     'flag.indexer_recovering': 'Indexer is recovering after a restart: {i} shard(s) loading, {u} waiting ({p}% active) — no action needed unless it stops progressing',
     'flag.indexer_shards': 'Indexer {node} holds {s} shards for {g} GB heap (guideline at most {m}) — set number_of_shards: 1 in the alerts template and delete old indices with an ISM policy',
+    'flag.indexer_slow': 'Indexer {node}: searches take {ms} ms on average ({q} since the node started, threshold {t} ms) — check the search slow log, narrow wildcard/regex queries and long time ranges, and reduce the shard count',
+    'flag.indexer_rejected': 'Indexer {node} rejected {n} search(es) since it started because the search queue was full — reduce parallel dashboards/queries or the shard count, or add heap/CPU',
     'flag.indexer_breaker_now': 'The indexer refused queries during this check because its heap is full (circuit breaker “Data too large”) — raise the heap (OPENSEARCH_JAVA_OPTS) or reduce the shard count',
     'flag.indexer_breaker': 'Indexer {node} refused {n} request(s) since it started because the heap was full (circuit breaker “Data too large”, heap {g} GB) — raise the heap or reduce the shard count',
     'flag.indexer_heap': 'Indexer {node} heap at {p}% of {g} GB — raise the heap (OPENSEARCH_JAVA_OPTS -Xms/-Xmx, half of the container memory) or reduce the shard count',

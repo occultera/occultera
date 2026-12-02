@@ -454,6 +454,8 @@ MESSAGES: dict[str, str] = {
     'flag.indexer_primaries': '{n} birincil shard atanmamış ({r}) — bu indekslerde arama yapılamaz: {x}. GET _cluster/allocation/explain ile sebebe bakın',
     'flag.indexer_recovering': 'Indexer yeniden başlatma sonrası toparlanıyor: {i} shard yükleniyor, {u} sırada (%{p} aktif) — ilerleme durmadıkça işlem gerekmez',
     'flag.indexer_shards': 'Indexer {node} {g} GB heap için {s} shard taşıyor (öneri en fazla {m}) — alarm şablonunda number_of_shards: 1 yapın, eski indeksleri ISM politikasıyla silin',
+    'flag.indexer_slow': "Indexer {node}: aramalar ortalama {ms} ms sürüyor (düğüm açıldığından beri {q} arama, eşik {t} ms) — search slow log'a bakın, joker/regex sorguları ve uzun zaman aralıklarını daraltın, shard sayısını düşürün",
+    'flag.indexer_rejected': 'Indexer {node} açıldığından beri {n} aramayı arama kuyruğu dolduğu için reddetti — eşzamanlı panoları/sorguları ya da shard sayısını azaltın veya heap/CPU ekleyin',
     'flag.indexer_breaker_now': "Indexer bu kontrol sırasında sorguları heap dolu olduğu için reddetti (circuit breaker “Data too large”) — heap'i artırın (OPENSEARCH_JAVA_OPTS) ya da shard sayısını düşürün",
     'flag.indexer_breaker': "Indexer {node} açıldığından beri {n} isteği heap dolduğu için reddetti (circuit breaker “Data too large”, heap {g} GB) — heap'i artırın ya da shard sayısını düşürün",
     'flag.indexer_heap': "Indexer {node} heap %{p} ({g} GB) — heap'i artırın (OPENSEARCH_JAVA_OPTS -Xms/-Xmx, container belleğinin yarısı) ya da shard sayısını düşürün",

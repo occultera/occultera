@@ -48,7 +48,7 @@ def _normalise(xml: str) -> str:
     """Rules must sit inside <group>; wrap bare <rule> elements."""
     if xml.lstrip().startswith("<group"):
         return xml
-    return f'<group name="wazuh-daily-triage,">\n{xml}\n</group>'
+    return f'<group name="occultera,">\n{xml}\n</group>'
 
 
 # ----------------------------------------------------------------------------- analysis

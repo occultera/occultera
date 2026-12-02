@@ -55,7 +55,7 @@ Kubernetes, maskeleme, kural yayılımı, SSO.
 
 `https://telemetry.occultera.dev/v1/events` — Cloudflare Worker ve D1 veritabanı. Yalnız bu iki olay biçimini kabul
 eder, IP adresi ve istek başlığı saklamaz, kayıtları 90 gün sonra siler ve aynı çökmenin tekrarlarını gruplar. Geliştirici
-bunları inceler ve düzeltilmeye değer olanlar için GitHub issue'su (`crash` etiketi) açar. Kaynağı açıktır (`occultera/telemetry`). Kendi toplayıcınızı kullanmak için
+bunları haftada bir inceler ([docs/telemetry-review.md](https://github.com/occultera/occultera/blob/main/docs/telemetry-review.md)) ve düzeltilmeye değer olanlar için GitHub issue'sunu (`crash` etiketi) elle açar; otomatik issue açılmaz. Kaynağı açıktır (`occultera/telemetry`). Kendi toplayıcınızı kullanmak için
 `TELEMETRY_URL` ayarlayın.
 
 ## Sorunu kendiniz bildirin

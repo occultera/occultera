@@ -84,8 +84,9 @@ class Indexer:
         return await self.request("GET", "/_cluster/health")
 
     async def node_stats(self) -> dict:
-        return await self.request("GET", "/_nodes/stats/jvm,breaker",
-                                  params={"filter_path": "nodes.*.name,nodes.*.jvm.mem,nodes.*.breakers.parent"})
+        return await self.request("GET", "/_nodes/stats/jvm,breaker,indices,thread_pool", params={
+            "filter_path": "nodes.*.name,nodes.*.jvm.mem,nodes.*.breakers.parent,nodes.*.indices.search.query_total,"
+                           "nodes.*.indices.search.query_time_in_millis,nodes.*.thread_pool.search.rejected"})
 
     async def shards(self) -> list:
         return await self.request("GET", "/_cat/shards",

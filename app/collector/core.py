@@ -233,8 +233,9 @@ class Collector(HealthMixin, ExtrasMixin):
         for disk in h.get("indexer_disk") or []:
             p = disk.get("percent")
             if p is not None and p >= self.env.disk_warn_percent:
-                add("critical" if p >= 90 else "warn", "indexer_disk", node=disk["node"], p=p)
-        for x in IH.findings(ix, h.get("indexer_nodes") or [], h.get("indexer_shards")):
+                add("critical" if p >= self.env.indexer_health.disk_crit_percent else "warn", "indexer_disk",
+                    node=disk["node"], p=p)
+        for x in IH.findings(ix, h.get("indexer_nodes") or [], h.get("indexer_shards"), cfg=self.env.indexer_health):
             add(x.pop("severity"), x.pop("code"), **x)
         if any("circuit_breaking_exception" in e or "out of heap memory" in e for e in self.errors) and not any(
                 x["code"] in ("indexer_heap", "indexer_breaker") for x in f):

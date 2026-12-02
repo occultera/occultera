@@ -46,6 +46,7 @@ jobs:
             git rm -rf . --quiet || true
           fi
           cp /tmp/pkg/*.tgz .
+          git show "$GITHUB_SHA:deploy/helm/artifacthub-repo.yml" > artifacthub-repo.yml   # Artifact Hub metadata
           helm repo index . --url "$PAGES_URL"
           git add .
           git commit -m "helm: publish $NAME $VERSION" || { echo "nothing new to publish"; exit 0; }

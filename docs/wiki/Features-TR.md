@@ -202,6 +202,7 @@ Diğer ortam anahtarları:
 | Anahtar | Varsayılan |
 |---|---|
 | `disk_warn_percent` | `75` |
+| `indexer_health` | heap %85/%95, GB heap başına 20 shard, disk kritik %90, yavaş arama 1000 ms (1000 aramadan sonra; 0 = kapalı) |
 | `required_daemons` | beş temel daemon |
 | `max_silence_minutes` | `60` |
 | `watch_rules` / `watch_groups` | — |
