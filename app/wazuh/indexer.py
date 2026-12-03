@@ -37,7 +37,7 @@ class Indexer:
         await self._client.aclose()
 
     async def request(self, method: str, path: str, body: Any = None, params: dict | None = None,
-                      ok_404: bool = False) -> Any:
+                      ok_404: bool = False, ok_409: bool = False) -> Any:
         try:
             async with self._sem:
                 r = await self._client.request(
@@ -50,6 +50,8 @@ class Indexer:
             raise IndexerError(f"cannot reach indexer ({self.ep.url}): {e}") from e
         if r.status_code == 404 and ok_404:
             return None
+        if r.status_code == 409 and ok_409:
+            return {"_conflict": True}
         if r.status_code in (401, 403):
             raise IndexerError(f"indexer authorization error {r.status_code} {path}: {r.text[:300]}")
         if r.status_code == 429:
@@ -119,6 +121,11 @@ class Indexer:
     async def put_doc(self, index: str, doc_id: str, doc: dict, refresh: bool = True):
         return await self.request("PUT", f"/{index}/_doc/{doc_id}", doc,
                                   params={"refresh": "true" if refresh else "false"})
+
+    async def create_doc(self, index: str, doc_id: str, doc: dict) -> bool:
+        """Write a document only if no document with that id exists (atomic in the cluster); False if one does."""
+        r = await self.request("PUT", f"/{index}/_create/{doc_id}", doc, params={"refresh": "true"}, ok_409=True)
+        return not (r or {}).get("_conflict")
 
     async def get_doc(self, index: str, doc_id: str) -> dict | None:
         r = await self.request("GET", f"/{index}/_doc/{doc_id}", ok_404=True)

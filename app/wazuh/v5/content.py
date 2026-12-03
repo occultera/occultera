@@ -49,6 +49,11 @@ class ContentManager:
     def __init__(self, ix: Any, integration: str = INTEGRATION):
         self.ix = ix
         self.integration_title = integration
+        self.own: set[str] = set()     # content ids this client wrote or deploys (its integration, its rule)
+
+    def claim(self, *ids: str | None) -> None:
+        """Mark content ids as this deployment's own: only they are ever promoted."""
+        self.own.update(str(i) for i in ids if i)
 
     async def _cm(self, method: str, path: str, body: Any = None, params: dict | None = None) -> Any:
         r = await self.ix.request(method, CM + path, body, params=params)
@@ -105,15 +110,18 @@ class ContentManager:
     async def ensure_integration(self) -> str:
         iid = await self.integration_id()
         if iid:
+            self.claim(iid)
             return iid
         r = await self._cm("POST", "/integrations", {"resource": {
             "metadata": {"title": self.integration_title, "author": "Occultera", "references": [], "documentation": "",
                          "description": "Custom detection rules approved in Occultera"},
             "category": "system-activity", "enabled": True}})
+        self.claim(str(r["message"]))
         return str(r["message"])
 
     async def create_rule(self, integration: str, resource: dict) -> str:
         r = await self._cm("POST", "/rules", {"integration": integration, "resource": resource})
+        self.claim(str(r["message"]))
         return str(r["message"])
 
     async def update_rule(self, rule_id: str, integration: str, resource: dict) -> None:
@@ -128,14 +136,44 @@ class ContentManager:
             await self._cm("DELETE", f"/integrations/{iid}")
 
     # ------------------------------------------------------------ promote and test
+    async def _own_ids(self) -> set[str]:
+        """This integration's ids in every space, the rules listed in it, and what was claimed."""
+        ids = set(self.own)
+        r = await self.ix.search(INTEGRATIONS_INDEX, {"size": 10, "query": {"bool": {"filter": [
+            {"term": {"document.metadata.title": self.integration_title}}]}}, "_source": ["document.id", "document.rules"]})
+        for h in r["hits"]["hits"]:
+            doc = h["_source"].get("document") or {}
+            ids.add(str(doc.get("id") or ""))
+            ids.update(str(x) for x in doc.get("rules") or [])
+        ids.discard("")
+        return ids
+
+    @staticmethod
+    def _split(changes: dict, own: set[str]) -> tuple[dict, list[str]]:
+        mine = {k: [c for c in (v or []) if str(c.get("id")) in own] for k, v in changes.items()}
+        foreign = [f"{k[:-1] if k.endswith('s') else k} {c.get('id')} ({c.get('operation', '?')})"
+                   for k, v in changes.items() for c in (v or []) if str(c.get("id")) not in own]
+        return mine, foreign
+
+    async def foreign_pending(self, spaces: tuple[str, ...] = ("draft", "test")) -> list[str]:
+        """Pending changes in ``spaces`` that are not this deployment's (someone else's draft in the Dashboard,
+        another Occultera environment on the same indexer). A promote must never carry them live."""
+        own = await self._own_ids()
+        out = []
+        for sp in spaces:
+            prev = await self._cm("GET", "/promote", params={"space": sp})
+            out += [f"{sp}: {x}" for x in self._split((prev or {}).get("changes") or {}, own)[1]]
+        return out
+
     async def promote(self, space: str) -> int:
-        """Promote ``space`` to the next one until nothing is left to promote; returns the rounds needed."""
+        """Promote this deployment's own changes in ``space`` to the next one until none is left; returns the
+        rounds needed. Changes of other content are left where they are (never sent with the promote)."""
         for n in range(PROMOTE_ROUNDS):
             prev = await self._cm("GET", "/promote", params={"space": space})
-            changes = (prev or {}).get("changes") or {}
-            if not any(changes.values()):
+            mine, _ = self._split((prev or {}).get("changes") or {}, await self._own_ids())
+            if not any(mine.values()):
                 return n
-            await self._cm("POST", "/promote", {"space": space, "changes": changes})
+            await self._cm("POST", "/promote", {"space": space, "changes": mine})
         raise ContentError(f"promote of the {space} space still has changes after {PROMOTE_ROUNDS} rounds")
 
     async def logtest(self, integration: str, event: dict, space: str = "test") -> dict:

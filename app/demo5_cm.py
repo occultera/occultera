@@ -164,7 +164,14 @@ class FakeContentManager:
             used = {r for det in self.detectors.values() for r in self._detector_rules(det)}
             if space == "test" and used - set(self.spaces["test"]["rules"]):
                 return self._err("a detector would be left without its rules")
-            self.spaces[NEXT[space]] = deepcopy(self.spaces[space])
+            src, dst = self.spaces[space], self.spaces[NEXT[space]]
+            for kind in ("integrations", "rules"):     # only what the request lists, as the real endpoint
+                for c in (body.get("changes") or {}).get(kind) or []:
+                    k = c.get("id")
+                    if c.get("operation") == "remove":
+                        dst[kind].pop(k, None)
+                    elif k in src[kind]:
+                        dst[kind][k] = deepcopy(src[kind][k])
             return {"status": 200, "message": "Promotion completed successfully"}
         if path == CM + "/logtest/detection":
             sp = self.spaces[body.get("space", "test")]

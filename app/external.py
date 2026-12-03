@@ -19,9 +19,11 @@ from __future__ import annotations
 
 import json
 import logging
+import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from .agent.prompts import untrusted
 from .agent.specs import SPECS
 from .agent.tools import ToolBox
 from .collector import _parse, iso
@@ -114,13 +116,15 @@ async def prefetch(rt, collected: dict, frm: datetime, to: datetime, high_level:
     tb = ToolBox(rt.env, rt.ix, rt.api, rt.repo, mode="triage", sources=rt.sources)
     hours = max(1, (to - frm).total_seconds() / 3600)
     interval = "1h" if hours <= 48 else "6h"
+    nonce = secrets.token_hex(6)
     out = ["", "# Drill-down, pre-fetched (you have no tools: this is what you would have asked for first)", ""]
     for r in rules:
         args = {"rule_ids": [str(r["id"])], "from": iso(frm), "to": iso(to)}
         tl = await tb.call("rule_timeline", {**args, "interval": interval})
         ev = await tb.call("search_alerts", {**args, "size": 3})
         out += [f"## Rule {r['id']} (level {r.get('level')}, {r.get('count')} alerts): {r.get('desc', '')}",
-                "Timeline:", "```json", tl[:4000], "```", "Sample events:", "```json", ev[:6000], "```", ""]
+                "Timeline:", untrusted("timeline", tl[:4000], nonce),
+                "Sample events:", untrusted("sample_events", ev[:6000], nonce), ""]
     return "\n".join(out)
 
 

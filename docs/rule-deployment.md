@@ -168,6 +168,10 @@ Technical details and the release-candidate pitfalls: [wazuh5-schema.md](wazuh5-
 
 **What "Approve and deploy" does on 5.x**
 
+0. **Nothing else pending** — if draft or test hold changes that are not this rule's (a draft a Dashboard user
+   has not promoted yet, another Occultera environment on the same indexer), the deployment stops before writing
+   anything: promote or discard those in the Dashboard first. Every promote then sends only this rule's own
+   integration and rule ids, never the whole space.
 1. **Checks the draft** — valid YAML, a title, a detection with a condition naming defined selections, a
    severity level (`informational` … `critical`), dotted tags only, Wazuh Common Schema field names (4.x names
    such as `data.srcip` are refused).
@@ -182,6 +186,13 @@ Technical details and the release-candidate pitfalls: [wazuh5-schema.md](wazuh5-
    over `wazuh-events-v5-*`); findings go to `wazuh-findings-v5-*` like the standard ones.
 6. **Rollback** — any failure before step 5 removes the new rule again (or restores the previous version of an
    updated one); a rollback is itself checked and reported as failed when it did not take.
+
+**One deployment per target.** On 4.x and 5.x a deployment holds a lock document in the shared settings index
+(`<storage_prefix>-settings`, created atomically), keyed by the target — the manager API URL on 4.x, the indexer
+(Content Manager) URL on 5.x. A second replica, or another environment pointing at the same manager or indexer,
+gets "another deployment to the same target is in progress" (HTTP 409) instead of deploying at the same time. A
+lock left by a crashed process expires after 30 minutes. Environments with different `storage_prefix` values do
+not share the lock.
 
 **Noisy standard rules.** The standard ruleset cannot be changed from Occultera, and 5.0.0-rc2 has no supported
 way to tune one standard rule: the user overrides of the standard space cover only whole integrations (on/off,

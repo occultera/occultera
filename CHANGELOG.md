@@ -5,6 +5,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+- **Wazuh 5: a deployment never promotes someone else's content.** Every promote sends only the rule's own
+  integration and rule ids instead of the whole draft / test space, and a deployment does not start while changes
+  that are not its own are pending there (a Dashboard user's unfinished draft would otherwise have gone live with
+  it, and a rollback could have taken it along).
+- **Deployments are serialised across processes.** A lock document in the shared settings index, keyed by the
+  manager API (4.x) or indexer (5.x) URL, stops two replicas or two environments on the same target from
+  deploying at once (HTTP 409); it expires after 30 minutes if its holder crashed.
+- **The model's verdict alone no longer closes a watch event that matters.** A held event keeps `held` (and is
+  still delivered after the quiet hours), and a critical/high event judged `noise` / `expected` keeps its status
+  with "AI verdict only — needs a human look". Log contents are attacker-controlled; a prompt injection could
+  otherwise have silenced exactly these.
+- **Attacker-influenced text reaches the model only inside a data boundary.** The collected summary, watch events,
+  the drill-down of the file channel and — new — the earlier reports (model output written from log data, before
+  outside any block) are wrapped in `<untrusted_data id=…>` tags with a random id per message that the text cannot
+  close; the system prompt treats instructions found there as a possible injection finding.
+- **Backups scrub secrets from log contents.** Passwords, tokens and keys that appear in collected samples of runs
+  and watch events are replaced irreversibly before export (the application's own credentials were never in it).
+
 ## [0.21.0] — 2026-12-02
 
 A calmer, task-first interface: the start page shows what needs you today, navigation moves to a two-row top bar,

@@ -81,7 +81,18 @@ async def apply(cm: ContentManager, kid: str, resource: dict | None, tests: list
         e.steps, e.rollback = steps, rollback
         return e
 
+    cm.claim(rule_id)
     existed = bool(rule_id) and await cm.has_rule(str(rule_id), "draft")
+
+    # A promote carries a whole space on some builds: never start while content that is not this rule's waits
+    # in draft or test (a Dashboard user's unfinished draft, another environment on the same indexer).
+    foreign = await cm.foreign_pending()
+    if foreign:
+        step("pending content of others", False, "; ".join(foreign[:8]) + (" …" if len(foreign) > 8 else ""))
+        step("nothing was changed", True, "draft, test and custom spaces are untouched")
+        raise fail("the Content Manager has pending changes that are not this rule's (" + ", ".join(foreign[:3])
+                   + (" …" if len(foreign) > 3 else "") + ") — promote or discard them in the Dashboard first, "
+                   "otherwise they could go live together with this rule")
 
     if remove:
         if not existed and not await cm.has_integration("draft"):

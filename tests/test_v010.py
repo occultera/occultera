@@ -322,7 +322,9 @@ async def test_ai_round_judges_all_events_and_admin_applies_suggestion():
     run = await rt.run_triage(er, "demo-w1")                                     # mock model, one call per round
     assert run["status"] == "done" and run["watch"]["events"] == len(pending) == run["watch"]["judged"]
     events = await er.repo.list_events()
-    assert all(e["status"] == "judged" and e["verdict"] for e in events)
+    assert all(e["verdict"] for e in events)
+    # the verdict alone closes only what is neither held nor a critical/high "noise"/"expected" (security review)
+    assert all(e["status"] == "judged" or e.get("verdict_review") for e in events)
     assert await rt.watch_pending(er) == []                                      # handed over exactly once
     noisy = next(e for e in events if e["trigger"] == "groups")
     assert noisy["verdict"] == "noise" and noisy["suggestion"] == {"type": "mute", "why": "(demo) known scanner noise",

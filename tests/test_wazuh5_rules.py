@@ -105,6 +105,12 @@ class FakeCM:
         self.spaces["draft"].pop(rid, None)
         self.calls.append(("delete", rid))
 
+    def claim(self, *ids):
+        pass
+
+    async def foreign_pending(self, spaces=("draft", "test")):
+        return list(getattr(self, "foreign", []))
+
     async def promote(self, space):
         nxt = {"draft": "test", "test": "custom"}[space]
         self.calls.append(("promote", space))
@@ -239,3 +245,41 @@ async def test_security_analytics_id_is_the_copy_of_the_requested_space():
     assert await cm.sa_rule_id("r1", "custom") == "sa-custom"
     assert await cm.sa_rule_id("r1", "test") == "sa-test"
     assert await cm.sa_rule_id("r3", "custom") is None
+
+
+async def test_pending_content_of_others_stops_the_deployment_before_any_write():
+    """A Dashboard user's unfinished draft must never go live because Occultera promoted the space."""
+    cm = FakeCM()
+    cm.foreign = ["draft: rule x9 (add)"]
+    with pytest.raises(DeployError) as e:
+        await apply(cm, "k1", resource(), [POS])
+    assert "pending changes that are not this rule's" in str(e.value) and e.value.rollback == "not_needed"
+    assert not [c for c in cm.calls if c[0] in ("create", "update", "promote")]
+
+
+async def test_promote_sends_only_this_rules_changes():
+    """The real client filters the promote diff to its own integration and rule ids."""
+    from app.wazuh.v5.content import ContentManager
+    sent = []
+
+    class Ix:
+        def __init__(self):
+            self.pending = {"integrations": [{"operation": "add", "id": "i-own"}, {"operation": "add", "id": "i-x"}],
+                            "rules": [{"operation": "add", "id": "r-own"}, {"operation": "update", "id": "r-x"}]}
+
+        async def search(self, index, body):
+            return {"hits": {"hits": [{"_source": {"document": {"id": "i-own", "rules": ["r-own"]}}}]}}
+
+        async def request(self, method, path, body=None, params=None):
+            if method == "GET":
+                return {"changes": self.pending}
+            sent.append(body)
+            ids = {c["id"] for v in body["changes"].values() for c in v}
+            self.pending = {k: [c for c in v if c["id"] not in ids] for k, v in self.pending.items()}
+            return {"status": 200, "message": "ok"}
+
+    cm = ContentManager(Ix(), "occultera-custom-k1")
+    assert await cm.promote("draft") == 1
+    assert sent == [{"space": "draft", "changes": {"integrations": [{"operation": "add", "id": "i-own"}],
+                                                   "rules": [{"operation": "add", "id": "r-own"}]}}]
+    assert await cm.foreign_pending(("draft",)) == ["draft: integration i-x (add)", "draft: rule r-x (update)"]

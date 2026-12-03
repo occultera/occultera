@@ -257,6 +257,12 @@ class FakeIndexer:
     async def put_doc(self, index, doc_id, doc, refresh=True):
         self.docs.setdefault(index, {})[doc_id] = deepcopy(doc)
 
+    async def create_doc(self, index, doc_id, doc):
+        if doc_id in self.docs.setdefault(index, {}):
+            return False
+        self.docs[index][doc_id] = deepcopy(doc)
+        return True
+
     async def get_doc(self, index, doc_id):
         d = self.docs.get(index, {}).get(doc_id)
         return deepcopy(d) if d else None

@@ -76,8 +76,10 @@ class MockLLM:
     @staticmethod
     def _collected(messages):
         for m in messages:
-            if m["role"] == "user" and "```json" in (m.get("content") or ""):
-                return json.loads(re.search(r"```json\n(.*?)\n```", m["content"], re.S).group(1))
+            hit = re.search(r'<untrusted_data id="(\w+)" kind="collected">\n(.*?)\n</untrusted_data id="\1">',
+                            m.get("content") or "", re.S) if m["role"] == "user" else None
+            if hit:
+                return json.loads(hit.group(2))
         return {}
 
     @staticmethod
@@ -106,8 +108,10 @@ class MockLLM:
     @staticmethod
     def _watch_events(messages):
         for m in messages:
-            if m["role"] == "user" and "```watch-events" in (m.get("content") or ""):
-                return json.loads(re.search(r"```watch-events\n(.*?)\n```", m["content"], re.S).group(1))
+            hit = re.search(r'<untrusted_data id="(\w+)" kind="watch_events">\n(.*?)\n</untrusted_data id="\1">',
+                            m.get("content") or "", re.S) if m["role"] == "user" else None
+            if hit:
+                return json.loads(hit.group(2))
         return []
 
     def _triage(self, L, messages, tool_msgs, names, tools=()):

@@ -168,8 +168,15 @@ class WatchMixin:
             ev = await rt.repo.get_event(v["event_id"])
             if not ev:
                 continue
-            ev.update(verdict=v["verdict"], reason=v["reason"], status="judged", judged_at=now_iso(),
-                      judged_run=run_id)
+            ev.update(verdict=v["verdict"], reason=v["reason"], judged_at=now_iso(), judged_run=run_id)
+            # The model reads attacker-controlled log text, so its verdict alone never closes what matters: a held
+            # event is still delivered after the quiet hours, and a critical/high one judged "noise"/"expected"
+            # keeps its status until a human looks at it (it is not handed to the AI again: it has a verdict).
+            if ev.get("status") == "held" or (ev.get("severity") in ("critical", "high")
+                                              and v["verdict"] in ("noise", "expected")):
+                ev["verdict_review"] = True
+            else:
+                ev["status"] = "judged"
             if v.get("suggestion"):
                 ev["suggestion"] = {**v["suggestion"], "state": "open"}
             await rt.repo.save_event(ev)

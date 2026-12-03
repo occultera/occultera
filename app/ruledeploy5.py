@@ -11,6 +11,7 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any
 
+from . import deploylock
 from .store import now_iso
 from .wazuh.schema import schema_for
 
@@ -84,7 +85,8 @@ class RuleDeploy5Mixin:
         from .wazuh.v5.deploy import apply
         if rt.deploy_lock.locked():
             raise RuntimeError("another deployment is in progress")
-        async with rt.deploy_lock:
+        # in-process lock first (cheap), then the one shared with other replicas / environments on the target
+        async with rt.deploy_lock, deploylock.held(rt.store, f"content-manager:{rt.env.indexer.url}", rt.env.id, kid, actor):
             d = await self._rule_entry(rt, kid)  # type: ignore[attr-defined]
             if rule_text(d) != prep["xml"]:   # edited between the check and the start: check again
                 prep = self.prepare_v5(rt, d, remove)

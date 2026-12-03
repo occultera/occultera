@@ -11,7 +11,9 @@ a cluster rebuild or a mistake removes it:
   *overwrite*. Imported rule drafts lose their approved/deployed state and need approval again: an archive
   must never be a way to get a rule onto a manager.
 
-The archive never contains credentials (they are not in the indices in the first place). It is encrypted
+The archive never contains the application's credentials (they are not in the indices in the first place), and
+secrets that appear in collected log contents (passwords, tokens, keys in runs and watch events) are replaced
+irreversibly before export. It is encrypted
 with a passphrase: scrypt → AES-256-GCM, authenticated, so a tampered or truncated file is refused.
 """
 from __future__ import annotations
@@ -184,6 +186,24 @@ def _same(a: dict, b: dict) -> bool:
     return {k: v for k, v in a.items() if k not in drop} == {k: v for k, v in b.items() if k not in drop}
 
 
+def scrub_secrets(o):
+    """Passwords, tokens, keys and the like replaced irreversibly in every string of ``o`` (walked as data, not as
+    JSON text, so a replacement can never break the document). Log contents land in runs and watch events as they
+    were collected; a backup must not carry the credentials that a log line happened to show."""
+    from .privacy import DETECTORS, Masker
+    m = Masker(kinds=[d.kind for d in DETECTORS if d.secret])
+
+    def walk(x):
+        if isinstance(x, str):
+            return m.mask(x)
+        if isinstance(x, dict):
+            return {k: walk(v) for k, v in x.items()}
+        if isinstance(x, list):
+            return [walk(v) for v in x]
+        return x
+    return walk(o)
+
+
 # ------------------------------------------------------------------ runtime side
 class BackupMixin:
     def backup_cfg(self) -> BackupCfg:
@@ -201,7 +221,7 @@ class BackupMixin:
         return {"format": FORMAT, "version": 1, "app_version": __version__, "env": env_id, "env_name": rt.env.name,
                 "created_at": now_iso(), "storage_prefix": rt.env.storage_prefix,
                 "counts": {"knowledge": len(kn), "runs": len(runs), "events": len(events)},
-                "data": {"knowledge": kn, "runs": runs, "events": events,
+                "data": {"knowledge": kn, "runs": scrub_secrets(runs), "events": scrub_secrets(events),
                          "settings": st.model_dump(exclude={"updated_at", "updated_by"}),
                          "outages": (live or {}).get("events") or []}}
 

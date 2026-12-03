@@ -81,6 +81,7 @@ def new_id(prefix: str = "") -> str:
 class Store(Protocol):
     async def ensure(self) -> None: ...
     async def put(self, kind: str, doc_id: str, doc: dict) -> None: ...
+    async def create(self, kind: str, doc_id: str, doc: dict) -> bool: ...
     async def get(self, kind: str, doc_id: str) -> dict | None: ...
     async def delete(self, kind: str, doc_id: str) -> None: ...
     async def delete_before(self, kind: str, field: str, before: str, filters: dict | None = None) -> int: ...
@@ -174,6 +175,10 @@ class IndexStore:
         await self.ensure()
         await self.ix.put_doc(self._idx(kind), doc_id, doc)
 
+    async def create(self, kind, doc_id, doc):
+        await self.ensure()
+        return await self.ix.create_doc(self._idx(kind), doc_id, doc)
+
     async def get(self, kind, doc_id):
         await self.ensure()
         return await self.ix.get_doc(self._idx(kind), doc_id)
@@ -224,6 +229,12 @@ class MemoryStore:
 
     async def put(self, kind, doc_id, doc):
         self.data[kind][doc_id] = deepcopy(doc)
+
+    async def create(self, kind, doc_id, doc):
+        if doc_id in self.data[kind]:
+            return False
+        self.data[kind][doc_id] = deepcopy(doc)
+        return True
 
     async def get(self, kind, doc_id):
         d = self.data[kind].get(doc_id)

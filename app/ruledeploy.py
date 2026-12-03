@@ -7,6 +7,7 @@ import logging
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from . import deploylock
 from . import rules as rulemod
 from .collector import _parse, iso
 from .config import Environment
@@ -110,7 +111,8 @@ class RuleDeployMixin(RuleDeploy5Mixin):
             raise PermissionError("rule deployment is off for this environment")
         if rt.deploy_lock.locked():
             raise RuntimeError("another deployment is in progress")
-        async with rt.deploy_lock:
+        # in-process lock first (cheap), then the one shared with other replicas / environments on the target
+        async with rt.deploy_lock, deploylock.held(rt.store, f"wazuh-api:{rt.env.api.url}", rt.env.id, kid, actor):
             d = await self._rule_entry(rt, kid)
             xml = rulemod.extract_xml(d)
             if xml != prep["xml"]:   # edited between the check and the start: check again

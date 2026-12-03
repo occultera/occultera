@@ -692,6 +692,7 @@ MESSAGES: dict[str, str] = {
     'watch.c_where': 'Nerede',
     'watch.c_count': 'Adet',
     'watch.c_status': 'Durum',
+    'watch.verdict_review': 'Yalnız AI hükmü — bir insanın bakması gerekiyor',
     'watch.c_verdict': 'AI hükmü',
     'watch.status.new': 'yeni',
     'watch.status.notified': 'bildirildi',
