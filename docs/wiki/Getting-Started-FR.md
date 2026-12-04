@@ -148,7 +148,7 @@ retrouvez les deux dans la base de connaissances. L’exécution suivante les li
 - Alertes urgentes entre deux passes d’IA : [Watch](Watch) (en anglais).
 - Plusieurs Wazuh : [Installation](Installation) (A3) et [Configuration](Configuration) (en anglais).
 
-*S’applique à 0.21.0 · étapes 2 à 4 de la démo exécutées sur le code 0.19.0 (étape 1 sur 0.15.0), étapes 5 à 8 vérifiées par rapport au code 0.18.0 · 2026-11-30*
+*S’applique à 0.21.1 · étapes 2 à 4 de la démo exécutées sur le code 0.19.0 (étape 1 sur 0.15.0), étapes 5 à 8 vérifiées par rapport au code 0.18.0 · 2026-11-30*
 
 ---
 

@@ -72,7 +72,7 @@ async def mcp_access_page(request: Request):
     base = url[: -len("/mcp")]
     return tpl.TemplateResponse(request, "mcp_access.html", _ctx(
         request, tokens=toks, on=on, operator=bool(operator_token()), url=url, owner=owner, is_admin=admin,
-        envs=_envs_for(request, r), expiry=mcp_tokens.EXPIRY_DAYS, max_per_owner=mcp_tokens.MAX_PER_OWNER,
+        token_envs=_envs_for(request, r), expiry=mcp_tokens.EXPIRY_DAYS, max_per_owner=mcp_tokens.MAX_PER_OWNER,
         bridge_url=f"{base}/mcp-access/occultera-mcp.py"))
 
 

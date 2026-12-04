@@ -33,7 +33,7 @@
   <p class="small muted">{{ _('set.sugg_help') }}</p>
   {% for e in suggestions %}
   <div class="sugg" data-suggestion="/api/e/{{ env.id }}/settings/suggestion" data-event="{{ e.id }}">
-    <div><b>{% if e.suggestion.type == 'mute' %}{{ _('set.sugg_mute', name=e.key) }}{% else %}{{ _('set.sugg_param', param=_('set.w.' ~ e.suggestion.param), value=e.suggestion.value|round(1), cur=st.watch[e.suggestion.param]) }}{% endif %}</b></div>
+    <div><b>{% if e.suggestion.type == 'mute' %}{{ _('set.sugg_mute', name=e.key) }}{% else %}{{ _('set.sugg_param', param=_('set.w.' ~ e.suggestion.param), value=e.suggestion.value|round(1), cur=st.watch[e.suggestion.param]) }}{% endif %}</b>{% if e.sugg_count > 1 %} <span class="pill gray">×{{ e.sugg_count }}</span>{% endif %}</div>
     <div class="small muted">{{ e.title }} — {{ _('watch.verdict.' ~ e.verdict) }}{% if e.suggestion.why %}: {{ e.suggestion.why }}{% elif e.reason %}: {{ e.reason }}{% endif %}</div>
     <div class="row"><button class="btn small primary" data-act="apply">{{ _('set.sugg_apply') }}</button>
       <button class="btn small" data-act="dismiss">{{ _('set.sugg_dismiss') }}</button><span class="small saved"></span></div>

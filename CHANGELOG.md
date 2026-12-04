@@ -5,6 +5,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.1] — 2026-12-04
+
+Fixes the repeated AI suggestions on the settings page and the broken menu links on the MCP access page, and
+ships the security review below. No configuration change. Helm chart 0.11.1.
+
+### Fixed
+- **AI suggestions for the watch are shown once.** The same mute (same event key) or the same parameter value
+  proposed on several events is one row with a repeat count (×N). Accepting or dismissing it settles every open copy,
+  and a round no longer proposes what is already in effect (key already muted, parameter already at that value).
+- **Menu links on the MCP access page pointed to `/e//…`** ("unknown environment"): the page's own list of token
+  environments shadowed the environment list the top bar is built from.
+
 ### Security
 - **Wazuh 5: a deployment never promotes someone else's content.** Every promote sends only the rule's own
   integration and rule ids instead of the whole draft / test space, and a deployment does not start while changes

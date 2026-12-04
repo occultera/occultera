@@ -206,4 +206,29 @@ def normalize_verdicts(raw, known_ids: set[str]) -> list[dict]:
     return out
 
 
+def suggestion_sig(ev: dict) -> tuple | None:
+    """Identity of a tuning suggestion: the same mute or the same parameter/value is one suggestion, whatever event carried it."""
+    s = ev.get("suggestion") or {}
+    if s.get("type") == "mute":
+        return ("mute", ev.get("key"))
+    if s.get("type") == "param":
+        return ("param", s.get("param"), round(float(s.get("value", 0)), 2))
+    return None
+
+
+def group_suggestions(events: list[dict]) -> list[dict]:
+    """Open suggestions, one per signature: the newest carrier, with how many events repeated it."""
+    groups: dict[tuple, dict] = {}
+    for e in events:
+        sig = suggestion_sig(e)
+        if not sig or (e.get("suggestion") or {}).get("state") != "open":
+            continue
+        g = groups.get(sig)
+        if g is None or (e.get("created_at") or "") > (g.get("created_at") or ""):
+            groups[sig] = {**e, "sugg_count": (g or {}).get("sugg_count", 0) + 1}
+        else:
+            g["sugg_count"] += 1
+    return list(groups.values())
+
+
 # ------------------------------------------------------------------ runtime side

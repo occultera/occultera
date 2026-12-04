@@ -2,7 +2,7 @@
 
 Occultera bugün ne yapıyor, şu an ne geliştiriliyor, sırada ne var. Wazuh 4.x tam desteklenmeye devam ediyor; Wazuh 5.x 0.19'dan itibaren test modunda (önizleme); tam destek, Wazuh 5.0 genel kullanıma çıktıktan sonra 1.0 ile geliyor.
 
-Güncel sürüm: **0.21.0** · Güncellendi 2026-12-02
+Güncel sürüm: **0.21.1** · Güncellendi 2026-12-02
 
 ## ✅ Yayında
 

@@ -24,7 +24,7 @@ açıklar ve neyin ayarlanması gerektiğini önerir. Kararı siz verirsiniz; on
 
 ![Bugün](images/today.png)
 
-**Sürüm:** 0.21.0 · **Lisans:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x test modunda (önizleme) · tam destek 1.0'da ([Wazuh 5](Wazuh-5-TR))
+**Sürüm:** 0.21.1 · **Lisans:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x test modunda (önizleme) · tam destek 1.0'da ([Wazuh 5](Wazuh-5-TR))
 
 ## Nedir, ne değildir
 

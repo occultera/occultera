@@ -23,7 +23,7 @@
       <select name="days">{% for d in expiry %}<option value="{{ d }}" {{ 'selected' if d == 90 }}>{{ _('mca.days', n=d) if d else _('mca.never') }}</option>{% endfor %}</select></label>
     <button class="btn primary" type="submit">{{ _('mca.create') }}</button>
   </form>
-  <p class="small muted">{{ _('mca.envs') }} {% for e in envs %}<code>{{ e }}</code>{% if not loop.last %} · {% endif %}{% else %}—{% endfor %}
+  <p class="small muted">{{ _('mca.envs') }} {% for e in token_envs %}<code>{{ e }}</code>{% if not loop.last %} · {% endif %}{% else %}—{% endfor %}
     · {{ _('mca.limit', n=max_per_owner) }}{% if not is_admin %} · {{ _('mca.viewer_note') }}{% endif %}</p>
 
   <div class="mca-result" data-mcp-result hidden>

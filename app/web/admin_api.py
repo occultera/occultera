@@ -17,6 +17,7 @@ from ..backup import MIN_PASSPHRASE, BackupError
 from ..privacy import DETECTORS, Masker
 from ..privacy_fields import catalogue
 from ..settingsdoc import CHANNELS, EGRESS_EXCLUDE, SPIKE_EXCLUDE, TRIGGERS, TUNABLE, EnvSettings, MaskProfile
+from ..watch.util import group_suggestions
 from .common import actor
 from .common import ctx as _ctx
 from .common import env as _env
@@ -56,7 +57,7 @@ async def settings_page(request: Request, env_id: str):
     ncfg = rt.settings.notify_for(er.env)
     bcfg = rt.backup_cfg()
     events = await _safe(er.repo.list_events(200), [], request=request)
-    sugg = [e for e in events if (e.get("suggestion") or {}).get("state") == "open"]
+    sugg = group_suggestions(events)
     return tpl.TemplateResponse(request, "settings.html", _ctx(
         request, er=er, env=er.env, st=st, storage=storage, channels=ncfg.channels, all_channels=CHANNELS,
         triggers=TRIGGERS, detectors=_detectors(er.env), suggestions=sugg, tunable=TUNABLE, field_rows=catalogue(),

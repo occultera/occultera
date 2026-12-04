@@ -15,7 +15,7 @@ from ..notify import send as notify_send
 from ..observability import metrics
 from ..store import now_iso
 from .scan import Scanner
-from .util import MAX_WINDOW_MINUTES, PENDING, channels_for, event_line, known_noise, muted, quiet_now
+from .util import MAX_WINDOW_MINUTES, PENDING, channels_for, event_line, known_noise, muted, quiet_now, suggestion_sig
 
 if TYPE_CHECKING:
     from ..services import EnvRuntime
@@ -164,6 +164,7 @@ class WatchMixin:
 
     async def watch_apply_verdicts(self, rt: EnvRuntime, verdicts: list[dict], run_id: str) -> int:
         n = 0
+        watch_now: dict | None = None
         for v in verdicts:
             ev = await rt.repo.get_event(v["event_id"])
             if not ev:
@@ -177,8 +178,14 @@ class WatchMixin:
                 ev["verdict_review"] = True
             else:
                 ev["status"] = "judged"
-            if v.get("suggestion"):
-                ev["suggestion"] = {**v["suggestion"], "state": "open"}
+            sug = v.get("suggestion")
+            if sug and watch_now is None:
+                watch_now = (await self.env_settings(rt)).watch.model_dump()
+            # Do not re-propose what is already in effect (key already muted, parameter already at that value).
+            if sug and not ((sug["type"] == "mute" and ev.get("key") in watch_now.get("mute", []))
+                            or (sug["type"] == "param" and watch_now.get(sug["param"]) is not None
+                                and float(watch_now[sug["param"]]) == float(sug["value"]))):
+                ev["suggestion"] = {**sug, "state": "open"}
             await rt.repo.save_event(ev)
             n += 1
         return n
@@ -201,6 +208,14 @@ class WatchMixin:
             await self.save_settings(env_id, {"watch": watch}, by)
         elif action != "dismiss":
             raise ValueError("action must be apply or dismiss")
-        sug.update(state="applied" if action == "apply" else "dismissed", by=by, at=now_iso())
+        state = "applied" if action == "apply" else "dismissed"
+        sig = suggestion_sig(ev)
+        sug.update(state=state, by=by, at=now_iso())
         await rt.repo.save_event(ev)
+        # The same suggestion repeated on other events is settled by the same decision.
+        for other in await rt.repo.list_events(400):
+            os_ = other.get("suggestion") or {}
+            if other["id"] != ev["id"] and os_.get("state") == "open" and suggestion_sig(other) == sig:
+                os_.update(state=state, by=by, at=now_iso(), via=ev["id"])
+                await rt.repo.save_event(other)
         return ev
