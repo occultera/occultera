@@ -28,7 +28,7 @@
       <td class="small"><b>{{ e.created_at|ts }}</b></td>
       <td><span class="pill {{ 'red' if e.severity == 'critical' else 'amber' }}">{{ _('watch.trigger.' ~ e.trigger) }}</span>
         {{ e.title or e.key }}{% if e.rule_ids and e.rule_ids[0] %} <span class="small muted">· {{ e.rule_ids|join(', ') }}{% if e.level %} (L{{ e.level }}){% endif %}</span>{% endif %}
-        {% if e.sample %}<details class="small"><summary class="muted">{{ _('watch.sample') }}</summary><pre class="code">{{ e.sample }}</pre></details>{% endif %}</td>
+        {% if e.sample %}<details class="small"><summary class="muted">{{ _('watch.sample') }}</summary><pre class="code">{{ e.sample }}</pre><button class="btn small" type="button" data-copy-prev>{{ _('rep.copy') }}</button></details>{% endif %}</td>
       <td class="small">{{ (e.agents or [])[:4]|join(', ') }}{% if e.srcips %}<div class="muted">{{ e.srcips|join(', ') }}</div>{% endif %}</td>
       <td class="r">{{ e.count|n }}</td>
       <td class="small"><span class="pill {{ {'notified': 'blue', 'held': 'purple', 'muted': 'gray', 'judged': 'green'}.get(e.status, 'gray') }}">{{ _('watch.status.' ~ e.status) }}</span>

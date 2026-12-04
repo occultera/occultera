@@ -5,6 +5,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- **Watch: the event sample has a Copy button**, like the other code blocks.
+
 ## [0.21.1] — 2026-12-04
 
 Fixes the repeated AI suggestions on the settings page and the broken menu links on the MCP access page, and
