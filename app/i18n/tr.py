@@ -462,7 +462,7 @@ MESSAGES: dict[str, str] = {
     'flag.daemons': 'Çalışmayan manager süreçleri: {d}',
     'flag.agents': '{n} ajan aktif değil: {a}',
     'flag.cluster': 'Wazuh cluster etkin ama çalışmıyor',
-    'flag.new_high_rules': '{n} yeni (14 günde görülmemiş) seviye {l}+ kural',
+    'flag.new_high_rules': '{n} yeni (14 günde görülmemiş) seviye {l}+ kural: {r}',
     'flag.collector_errors': '{n} toplama bölümü başarısız (kör nokta)',
     # ---- stage
     'stage.collecting': 'veri toplanıyor',

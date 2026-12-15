@@ -462,7 +462,7 @@ MESSAGES: dict[str, str] = {
     'flag.daemons': 'Manager-Daemons laufen nicht: {d}',
     'flag.agents': '{n} Agent(en) nicht aktiv: {a}',
     'flag.cluster': 'Der Wazuh-Cluster ist aktiviert, läuft aber nicht',
-    'flag.new_high_rules': '{n} neue (in 14 Tagen nicht gesehene) Regel(n) ab Stufe {l}+',
+    'flag.new_high_rules': '{n} neue (in 14 Tagen nicht gesehene) Regel(n) ab Stufe {l}+: {r}',
     'flag.collector_errors': '{n} Erfassungsabschnitt(e) fehlgeschlagen (blinder Fleck)',
     # ---- stage
     'stage.collecting': 'sammelt Daten',

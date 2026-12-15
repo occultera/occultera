@@ -257,7 +257,9 @@ class Collector(HealthMixin, ExtrasMixin):
         if d.get("new_rules"):
             hi = [r for r in d["new_rules"] if r["level"] >= self.env.high_level]
             if hi:
-                add("warn", "new_high_rules", n=len(hi), l=self.env.high_level)
+                rl = "; ".join(f"{r['id']} (L{r['level']}, {r['count']}×) {(r.get('desc') or '')[:70]}".rstrip()
+                               for r in hi[:8]) + (f"; +{len(hi) - 8}" if len(hi) > 8 else "")
+                add("warn", "new_high_rules", n=len(hi), l=self.env.high_level, r=rl)
         mp = d.get("mail_pressure") or {}
         if mp.get("saturated_hours"):
             add("warn", "mail_saturated", n=len(mp["saturated_hours"]), m=mp["max_per_hour"],
