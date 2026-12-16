@@ -205,7 +205,7 @@
    },
    {
     "code": "new_high_rules",
-    "message": "5 new (not seen in 14 days) level 7+ rule(s)",
+    "message": "5 new (not seen in 14 days) level 7+ rule(s): 100213 (L12, 80×) Jenkins: Basic Auth brute force from same IP; 23505 (L10, 72×) CVE-2026-0001 affects openssl; 5712 (L10, 6×) sshd: brute force trying to get access to the system. Non existent use; 110014 (L10, 3×) K8s secret changed; 550 (L7, 1×) Integrity checksum changed.",
     "severity": "warn"
    },
    {

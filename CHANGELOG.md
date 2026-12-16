@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- **MCP tokens: the first use after a host start is recorded.** The "last used" throttle compared the clock with
+  zero, and on a host up for less than five minutes the first use of a token was not written.
+- **Wazuh 5.x environments show a neutral "Wazuh 5.x" tag** in the top bar again (the 1.0.0 release had removed
+  the old test-mode badge together with the tag).
 ## [1.0.1] — 2026-12-17
 
 ### Fixed

@@ -191,7 +191,9 @@ async def _touch(rt: Any, t: dict) -> None:
     """Record the last use in its own document, at most every LAST_USED_EVERY seconds per token (best effort;
     a lost update only loses a timestamp, never a token or a revoke)."""
     tid = str(t.get("id"))
-    if time.monotonic() - _used.get(tid, 0.0) < LAST_USED_EVERY:
+    # never compare with 0: monotonic() counts from boot, so on a host up for less than LAST_USED_EVERY the first
+    # use would be skipped (seen on fresh CI runners)
+    if tid in _used and time.monotonic() - _used[tid] < LAST_USED_EVERY:
         return
     _used[tid] = time.monotonic()
     try:

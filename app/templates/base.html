@@ -105,6 +105,7 @@
       <div class="tbadges">
         {% if public_demo %}<button type="button" class="pill amber" data-demo-note title="{{ _('demo.public_full' if public_demo_full else 'demo.public') }}">{{ _('demo.short') }}</button>
         {% elif demo %}<span class="pill amber">DEMO</span>{% endif %}
+        {% if cur and cur.id in v5_envs and (rest is not none or path in ('/', '/overview')) %}<a class="pill gray" href="https://github.com/occultera/occultera/wiki/Wazuh-5" rel="noopener" title="Wazuh 5.x">Wazuh 5.x</a>{% endif %}
         {% if viewer %}<span class="role-badge viewer">{{ _('role.viewer') }}</span>{% endif %}
       </div>
       <details class="abmenu">
