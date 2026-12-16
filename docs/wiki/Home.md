@@ -6,7 +6,7 @@
 
 The application interface also supports German; the wiki is not fully translated into German.
 
-**Open-source MCP server and AI alert triage for Wazuh 4.x** (Wazuh 5.x support in development), with personal data masked before the AI (GDPR / KVKK). An on-call companion: It watches your alerts around the clock and tells you within minutes when
+**Open-source MCP server and AI alert triage for Wazuh 4.x and 5.x**, with personal data masked before the AI (GDPR / KVKK). An on-call companion: It watches your alerts around the clock and tells you within minutes when
 something urgent happens — without asking an AI. Once or twice a day an AI round reviews everything the watch
 saw, explains it and suggests what to tune. You decide; nothing changes in Wazuh without your approval.
 
@@ -24,7 +24,7 @@ saw, explains it and suggests what to tune. You decide; nothing changes in Wazuh
 
 ![Today](images/today.png)
 
-**Current release:** 0.21.1 · **Licence:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x test mode (preview) · full support in 1.0 ([Wazuh 5](Wazuh-5))
+**Current release:** 1.0.0 · **Licence:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x (checked on 5.0.0 GA) ([Wazuh 5](Wazuh-5))
 
 ## What it is, and what it is not
 

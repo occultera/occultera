@@ -119,6 +119,24 @@ async def api_token_revoke(request: Request, tid: str):
     return rec
 
 
+@router.get("/mcp-access/occultera-mcp.md")
+async def guide_markdown(request: Request):
+    """Connection snippets for every client, usage rules for the AI and this installation's tool guide, as one
+    Markdown file (no token in it: a placeholder the user replaces)."""
+    from ..mcp import EXTRA
+    from ..mcp import enabled as mcp_enabled
+    from ..mcp_guide import TOKEN_PLACEHOLDER, guide, markdown, setup_markdown
+    from .common import ui_lang
+    _, r, _ = _who(request)
+    url = mcp_url(request)
+    snips = snippets(url, TOKEN_PLACEHOLDER, url[: -len("/mcp")] + "/mcp-access/occultera-mcp.py")
+    lang = ui_lang(request)
+    envs = _envs_for(request, r)
+    g = markdown(guide(_rt(request), envs, EXTRA, lang), lang) if mcp_enabled() and envs else None
+    return PlainTextResponse(setup_markdown(url, snips, g), media_type="text/markdown; charset=utf-8",
+                             headers={"Content-Disposition": 'attachment; filename="occultera-mcp.md"'})
+
+
 @router.get("/mcp-access/occultera-mcp.py")
 async def bridge_script():
     """The stdio bridge (standard-library Python) for clients that only start local servers."""

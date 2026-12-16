@@ -1,0 +1,26 @@
+title: Rancher üzerinden reddedilen istek
+id: 176cb40d-0c52-5ebe-ac35-7e2bcda7b2d0
+status: experimental
+description: Rancher impersonation ile yapılan istek 401/403 aldı.
+references:
+- 4.x local_rules.xml 110008
+author: Occultera
+date: '2026-12-16'
+modified: '2026-12-16'
+tags:
+- attack.discovery
+- attack.t1613
+logsource:
+  product: custom-kubernetes
+  service: kube-apiserver-audit
+detection:
+  selection:
+    wazuh.integration.name: custom-kubernetes
+    user.effective.name|re: .+
+    http.response.status_code:
+    - 401
+    - 403
+  condition: selection
+falsepositives:
+- Planlı yönetim işlemleri
+level: high

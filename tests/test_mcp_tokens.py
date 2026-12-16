@@ -136,3 +136,15 @@ def test_bridge_script_download(c):
     _login(c, "pw")
     r = c.get("/mcp-access/occultera-mcp.py")
     assert r.status_code == 200 and "WDT_MCP_TOKEN" in r.text and "attachment" in r.headers["content-disposition"]
+
+
+def test_guide_markdown_download(c):
+    _login(c, "pw")
+    page = c.get("/mcp-access").text
+    assert "/mcp-access/occultera-mcp.md" in page
+    r = c.get("/mcp-access/occultera-mcp.md")
+    assert r.status_code == 200 and 'filename="occultera-mcp.md"' in r.headers["content-disposition"]
+    assert r.headers["content-type"].startswith("text/markdown")
+    body = r.text
+    assert "PASTE_YOUR_TOKEN_HERE" in body and "claude mcp add" in body and "Lucene regexp" in body
+    assert "Bearer wdt_" not in body                                  # never a real token

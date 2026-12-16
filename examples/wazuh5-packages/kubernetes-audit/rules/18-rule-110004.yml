@@ -1,0 +1,32 @@
+title: Rancher üzerinden değişiklik
+id: ea91aa42-b696-5086-9b0f-60ef6e93c5b5
+status: experimental
+description: Rancher kullanıcısı (impersonation) başarılı yazma yaptı.
+references:
+- 4.x local_rules.xml 110004
+author: Occultera
+date: '2026-12-16'
+modified: '2026-12-16'
+tags:
+- attack.persistence
+- attack.t1078.004
+logsource:
+  product: custom-kubernetes
+  service: kube-apiserver-audit
+detection:
+  selection:
+    wazuh.integration.name: custom-kubernetes
+    event.outcome: success
+    user.effective.name|re: .+
+    http.request.method:
+    - create
+    - update
+    - patch
+    - delete
+    - deletecollection
+  filter_provisioning:
+    user.effective.id|startswith: system://provisioning/
+  condition: selection and not filter_provisioning
+falsepositives:
+- Planlı yönetim işlemleri
+level: high

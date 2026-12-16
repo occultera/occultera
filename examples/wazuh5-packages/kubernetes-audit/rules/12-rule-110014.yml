@@ -1,0 +1,51 @@
+title: K8s secret değişikliği
+id: 6726e3c6-e368-5c1f-a2d5-352cf5cf3fc5
+status: experimental
+description: Secret üzerinde başarılı yazma işlemi.
+references:
+- 4.x local_rules.xml 110014
+author: Occultera
+date: '2026-12-16'
+modified: '2026-12-16'
+tags:
+- attack.credential_access
+- attack.t1552.007
+logsource:
+  product: custom-kubernetes
+  service: kube-apiserver-audit
+detection:
+  selection:
+    wazuh.integration.name: custom-kubernetes
+    event.outcome: success
+    orchestrator.resource.type: secrets
+    http.request.method:
+    - create
+    - update
+    - patch
+    - delete
+    - deletecollection
+  filter_reconciler:
+    user.name:
+    - system:serviceaccount:cattle-fleet-local-system:fleet-agent
+    - system:serviceaccount:cattle-fleet-system:fleet-controller
+    - system:serviceaccount:cattle-system:rancher-webhook
+    - system:serviceaccount:cattle-turtles-system:rancher-turtles-manager
+    - system:serviceaccount:kube-system:generic-garbage-collector
+    - system:serviceaccount:kube-system:namespace-controller
+    - system:rke2-supervisor
+  filter_monitoring_operator:
+    user.name: system:serviceaccount:cattle-monitoring-system:rancher-monitoring-operator
+    orchestrator.namespace: cattle-monitoring-system
+    http.request.method:
+    - update
+    - patch
+    orchestrator.resource.name|re: (alertmanager|prometheus)-rancher-monitoring-.*
+  filter_rancher_token:
+    user.name: system:serviceaccount:cattle-system:rancher
+    orchestrator.namespace: cattle-tokens
+    http.request.method: patch
+    orchestrator.resource.name|startswith: token-
+  condition: selection and not filter_reconciler and not filter_monitoring_operator and not filter_rancher_token
+falsepositives:
+- Planlı yönetim işlemleri
+level: high

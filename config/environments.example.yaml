@@ -52,7 +52,7 @@ environments:
       username: ${PROD_API_USER}
       password: ${PROD_API_PASSWORD}
       verify_tls: true
-    wazuh_version: auto      # auto | 4 | 5 (auto: detected per environment; 5: preview)
+    wazuh_version: auto      # auto | 4 | 5 (auto: detected per environment; docs/wazuh5-setup.md)
     # severity_bands:        # Wazuh 5.x only: 4.x-style levels per severity (these are the defaults)
     #   informational: [0, 3]
     #   low: [4, 6]

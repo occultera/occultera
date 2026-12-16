@@ -1,0 +1,156 @@
+check: string_eq($_tmp_json.kind, 'Event') AND string_eq($_tmp_json.apiVersion, 'audit.k8s.io/v1') AND exists($_tmp_json.auditID)
+enabled: true
+metadata:
+  title: Kubernetes audit decoder
+  description: 'Stok kubernetes-audit decoder kopyası + 4.x 110xxx kuralları için eksik alanlar: verb, impersonatedUser.'
+  author: Occultera
+  date: '2026-12-16'
+  modified: '2026-12-16'
+  references:
+  - https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/
+  documentation: ''
+  supports: []
+name: decoder/custom-k8s-audit/0
+normalize:
+- map:
+  - event.kind: event
+  - data_stream.type: logs
+  - observer.product: Kubernetes
+  - observer.vendor: CNCF
+  - event.category: array_append(api)
+  - event.id: $_tmp_json.auditID
+  - orchestrator.type: kubernetes
+  - orchestrator.resource.type: $_tmp_json.objectRef.resource
+  - user.name: $_tmp_json.user.username
+  - user_agent.original: $_tmp_json.userAgent
+  - url.path: $_tmp_json.requestURI
+  - event.dataset: custom.kubernetes.audit
+  - data_stream.dataset: custom.kubernetes.audit
+- check: exists($_tmp_json.objectRef.namespace)
+  map:
+  - orchestrator.namespace: $_tmp_json.objectRef.namespace
+- check: exists($_tmp_json.objectRef.name)
+  map:
+  - orchestrator.resource.name: $_tmp_json.objectRef.name
+- check: exists($_tmp_json.objectRef.apiVersion)
+  map:
+  - orchestrator.api_version: $_tmp_json.objectRef.apiVersion
+- check: exists($_tmp_json.user.groups)
+  map:
+  - user.roles: $_tmp_json.user.groups
+- check: exists($_tmp_json.sourceIPs)
+  map:
+  - source.ip: $_tmp_json.sourceIPs.0
+  - related.ip: array_append($_tmp_json.sourceIPs.0)
+- check: exists($_tmp_json.responseStatus.code)
+  map:
+  - http.response.status_code: $_tmp_json.responseStatus.code
+  - _tmp.code_str: concat('', $_tmp_json.responseStatus.code)
+- check: regex_match($_tmp.code_str, '^[45]')
+  map:
+  - event.outcome: failure
+  - event.type: array_append(error)
+  - event.action: api-call-failed
+- check: regex_match($_tmp.code_str, '^[23]')
+  map:
+  - event.outcome: success
+  - event.type: array_append(access)
+  - event.action: api-call
+- check: not_exists($event.outcome)
+  map:
+  - event.outcome: unknown
+  - event.type: array_append(info)
+- check: string_eq($_tmp_json.objectRef.resource, 'secrets') AND string_eq($event.outcome, 'success') AND (string_eq($_tmp_json.verb, 'get') OR string_eq($_tmp_json.verb, 'list') OR string_eq($_tmp_json.verb,
+    'watch'))
+  map:
+  - event.category: array_append(configuration)
+  - event.action: secret-accessed
+- check: string_eq($_tmp_json.objectRef.resource, 'secrets') AND string_eq($event.outcome, 'success') AND string_eq($_tmp_json.verb, 'create')
+  map:
+  - event.category: array_append(configuration)
+  - event.type: array_append(creation)
+  - event.action: secret-created
+- check: string_eq($_tmp_json.objectRef.resource, 'secrets') AND string_eq($event.outcome, 'success') AND string_eq($_tmp_json.verb, 'delete')
+  map:
+  - event.category: array_append(configuration)
+  - event.type: array_append(deletion)
+  - event.action: secret-deleted
+- check: string_eq($_tmp_json.objectRef.resource, 'pods') AND string_eq($_tmp_json.objectRef.subresource, 'exec') AND string_eq($event.outcome, 'success')
+  map:
+  - event.category: array_append(session)
+  - event.type: array_append(start)
+  - event.action: session-started
+- check: string_eq($_tmp_json.objectRef.resource, 'pods') AND not_exists($_tmp_json.objectRef.subresource) AND string_eq($event.outcome, 'success') AND string_eq($_tmp_json.verb, 'create')
+  map:
+  - event.category: array_append(host)
+  - event.type: array_append(creation)
+  - event.action: instance-started
+- check: string_eq($_tmp_json.objectRef.resource, 'pods') AND not_exists($_tmp_json.objectRef.subresource) AND string_eq($event.outcome, 'success') AND string_eq($_tmp_json.verb, 'delete')
+  map:
+  - event.category: array_append(host)
+  - event.type: array_append(deletion)
+  - event.action: instance-terminated
+- check: string_eq($_tmp_json.objectRef.resource, 'serviceaccounts') AND string_eq($event.outcome, 'success') AND string_eq($_tmp_json.verb, 'create')
+  map:
+  - event.category: array_append(iam)
+  - event.type: array_append(creation)
+  - event.action: service-account-created
+- check: string_eq($_tmp_json.objectRef.resource, 'serviceaccounts') AND string_eq($event.outcome, 'success') AND string_eq($_tmp_json.verb, 'delete')
+  map:
+  - event.category: array_append(iam)
+  - event.type: array_append(deletion)
+  - event.action: service-account-deleted
+- check: (string_eq($_tmp_json.objectRef.resource, 'roles') OR string_eq($_tmp_json.objectRef.resource, 'clusterroles')) AND string_eq($event.outcome, 'success') AND string_eq($_tmp_json.verb, 'create')
+  map:
+  - event.category: array_append(iam)
+  - event.type: array_append(creation)
+  - event.action: role-created
+- check: (string_eq($_tmp_json.objectRef.resource, 'roles') OR string_eq($_tmp_json.objectRef.resource, 'clusterroles')) AND string_eq($event.outcome, 'success') AND string_eq($_tmp_json.verb, 'delete')
+  map:
+  - event.category: array_append(iam)
+  - event.type: array_append(deletion)
+  - event.action: role-deleted
+- check: (string_eq($_tmp_json.objectRef.resource, 'rolebindings') OR string_eq($_tmp_json.objectRef.resource, 'clusterrolebindings')) AND string_eq($event.outcome, 'success') AND string_eq($_tmp_json.verb,
+    'create')
+  map:
+  - event.category: array_append(iam)
+  - event.type: array_append(admin)
+  - event.action: role-assigned
+- check: (string_eq($_tmp_json.objectRef.resource, 'rolebindings') OR string_eq($_tmp_json.objectRef.resource, 'clusterrolebindings')) AND string_eq($event.outcome, 'success') AND string_eq($_tmp_json.verb,
+    'delete')
+  map:
+  - event.category: array_append(iam)
+  - event.type: array_append(admin)
+  - event.action: role-unassigned
+- check: string_eq($_tmp_json.objectRef.resource, 'configmaps') AND string_eq($event.outcome, 'success') AND string_eq($_tmp_json.verb, 'create')
+  map:
+  - event.category: array_append(configuration)
+  - event.type: array_append(creation)
+  - event.action: config-created
+- check: string_eq($_tmp_json.objectRef.resource, 'configmaps') AND string_eq($event.outcome, 'success') AND (string_eq($_tmp_json.verb, 'update') OR string_eq($_tmp_json.verb, 'patch'))
+  map:
+  - event.category: array_append(configuration)
+  - event.type: array_append(change)
+  - event.action: config-modified
+- check: string_eq($_tmp_json.objectRef.resource, 'configmaps') AND string_eq($event.outcome, 'success') AND string_eq($_tmp_json.verb, 'delete')
+  map:
+  - event.category: array_append(configuration)
+  - event.type: array_append(deletion)
+  - event.action: config-deleted
+- check: exists($user.name)
+  map:
+  - related.user: array_append_unique($user.name)
+- check: exists($_tmp_json.verb)
+  map:
+  - http.request.method: $_tmp_json.verb
+- check: exists($_tmp_json.impersonatedUser.username)
+  map:
+  - user.effective.name: $_tmp_json.impersonatedUser.username
+- check: exists($_tmp_json.impersonatedUser.extra.principalid)
+  map:
+  - user.effective.id: $_tmp_json.impersonatedUser.extra.principalid.0
+- map:
+  - _tmp: delete()
+  - _tmp_json: delete()
+parents:
+- decoder/core-wazuh-message/0

@@ -1,5 +1,5 @@
 # Used with WDT_DEMO=true: synthetic data, no real connections. Two sources with the same story: a Wazuh 4.x
-# and a Wazuh 5.0 (preview) environment, side by side.
+# and a Wazuh 5.0 environment, side by side.
 app:
   timezone: ${TZ:-UTC}
   language: ${APP_LANGUAGE:-en}
@@ -25,7 +25,7 @@ environments:
     inventory: [web01, db01, jenkins, k8s-cp1, k8s-w1, k8s-w2, laptop-ops, mail01, backup01]
     promote: {mode: host, rules_file: /var/ossec/etc/rules/local_rules.xml}
   - id: demo5
-    name: Demo Wazuh 5.0 (preview)
+    name: Demo Wazuh 5.0
     description: The same synthetic story in the Wazuh 5.0 shape (findings, events, states; rule UUIDs)
     indexer: {url: "https://demo5:9200"}
     api: {url: "https://demo5:55000"}

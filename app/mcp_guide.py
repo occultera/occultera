@@ -79,3 +79,41 @@ def markdown(g: dict, lang: str) -> str:
     out += [f"- {x}" for x in g["examples"]]
     out += ["", f"## {t(lang, 'mg.safety')}"] + [f"- {x}" for x in g["safety"]]
     return "\n".join(out)
+
+
+TOKEN_PLACEHOLDER = "PASTE_YOUR_TOKEN_HERE"
+
+
+def setup_markdown(url: str, snips: dict[str, str], guide_md: str | None) -> str:
+    """One Markdown file a user downloads from the MCP access page: how to connect each client, what an AI
+    connected to Occultera should and should not do, and the tool guide of this installation. The token is
+    never in it (it is shown once, when created): the file has a placeholder to replace."""
+    fence = "```"
+    out = [
+        "# Occultera MCP: connection and usage guide", "",
+        f"Server: `{url}` (Streamable HTTP). Create a personal token on the **MCP access** page and replace "
+        f"`{TOKEN_PLACEHOLDER}` below with it. Keep this file private once the token is in it.", "",
+        "## Connect", "",
+        "### Claude Code", f"{fence}sh", snips["claude_code"], fence, "",
+        "### Clients with an `mcpServers` JSON (Cursor, Windsurf, Claude Desktop with remote servers …)",
+        f"{fence}json", snips["json"], fence, "",
+        "### VS Code (`.vscode/mcp.json`)", f"{fence}json", snips["vscode"], fence, "",
+        "### Clients that only start local servers (stdio bridge, standard-library Python)",
+        f"{fence}sh", snips["bridge"], fence, f"{fence}json", snips["desktop"], fence, "",
+        "### Test from a terminal", f"{fence}sh", snips["test"], fence, "",
+        "## For the AI assistant using this server", "",
+        "- Start with `help` and `list_environments`; every other tool takes an environment id.",
+        "- Answer from tool results only. Name the rule id, agent and time of every alert you rely on.",
+        "- Wazuh 4.x and 5.x use different field names; the tools translate common 4.x names, but rules you "
+        "write for a 5.x environment are Sigma with Wazuh Common Schema fields (`source.ip`, `user.name`, "
+        "`event.outcome`), never `data.*` or `rule.*`.",
+        "- On 5.x, `|re` is a Lucene regexp: it matches the whole value, has no `^`/`$`, and never matches a "
+        "numeric field. Prefer `|contains`, `|startswith`, `|endswith` and lists of numbers.",
+        "- Personal data in results is masked. Do not try to reconstruct it.",
+        "- Nothing you propose goes live by itself: knowledge entries and rule drafts wait for a person to "
+        "approve them in Occultera. Say what you proposed and where it can be reviewed.",
+        "- A read-only token cannot submit reviews or propose drafts; say so instead of retrying.", "",
+    ]
+    if guide_md:
+        out += ["---", "", guide_md.strip(), ""]
+    return "\n".join(out)

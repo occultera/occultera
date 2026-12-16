@@ -1,0 +1,41 @@
+title: K8s kaynak silindi
+id: fb42daac-81f7-55ce-83a3-634a7abcc42c
+status: experimental
+description: Başarılı delete/deletecollection.
+references:
+- 4.x local_rules.xml 110013
+author: Occultera
+date: '2026-12-16'
+modified: '2026-12-16'
+tags:
+- attack.impact
+- attack.t1485
+logsource:
+  product: custom-kubernetes
+  service: kube-apiserver-audit
+detection:
+  selection:
+    wazuh.integration.name: custom-kubernetes
+    event.outcome: success
+    http.request.method:
+    - delete
+    - deletecollection
+  filter_reconciler:
+    user.name:
+    - system:serviceaccount:cattle-fleet-local-system:fleet-agent
+    - system:serviceaccount:cattle-fleet-system:fleet-controller
+    - system:serviceaccount:cattle-system:rancher-webhook
+    - system:serviceaccount:cattle-turtles-system:rancher-turtles-manager
+    - system:serviceaccount:kube-system:generic-garbage-collector
+    - system:serviceaccount:kube-system:namespace-controller
+    - system:rke2-supervisor
+  filter_rancher_routine:
+    user.name: system:serviceaccount:cattle-system:rancher
+    orchestrator.resource.name:
+    - local-kubeconfig
+    - rancher-operator-system
+    - cattle-provisioning-capi-system
+  condition: selection and not filter_reconciler and not filter_rancher_routine
+falsepositives:
+- Planlı yönetim işlemleri
+level: medium

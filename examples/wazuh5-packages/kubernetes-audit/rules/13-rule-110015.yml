@@ -1,0 +1,30 @@
+title: K8s secret okundu (sistem dışı kimlik)
+id: b5bad933-6dbf-5b4c-97b4-16301c280820
+status: experimental
+description: 'system: ile başlamayan bir kimlik secret okudu.'
+references:
+- 4.x local_rules.xml 110015
+author: Occultera
+date: '2026-12-16'
+modified: '2026-12-16'
+tags:
+- attack.credential_access
+- attack.t1552.007
+logsource:
+  product: custom-kubernetes
+  service: kube-apiserver-audit
+detection:
+  selection:
+    wazuh.integration.name: custom-kubernetes
+    event.outcome: success
+    orchestrator.resource.type: secrets
+    http.request.method:
+    - get
+    - list
+    - watch
+  filter_system:
+    user.name|startswith: 'system:'
+  condition: selection and not filter_system
+falsepositives:
+- Planlı yönetim işlemleri
+level: medium

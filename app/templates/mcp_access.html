@@ -11,6 +11,8 @@
   {% if operator %}<p class="small muted">{{ _('mca.operator_note') }}</p>{% endif %}</section>
 {% else %}
 <section class="card">
+  <p><a class="btn" href="/mcp-access/occultera-mcp.md" download>{{ _('mca.md') }}</a>
+    <span class="small muted">{{ _('mca.md_help') }}</span></p>
   <h2>{{ _('mca.new') }}</h2>
   <form class="mca-form" data-mcp-new>
     <label>{{ _('mca.name') }} <input name="name" required maxlength="40" placeholder="{{ _('mca.name_ph') }}"></label>

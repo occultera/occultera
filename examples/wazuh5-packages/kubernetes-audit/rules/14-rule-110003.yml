@@ -1,0 +1,25 @@
+title: K8s yetkisiz erişim denemesi
+id: dc560235-c54d-5fa5-a116-7d32e5804162
+status: experimental
+description: API isteği 401/403 ile reddedildi.
+references:
+- 4.x local_rules.xml 110003
+author: Occultera
+date: '2026-12-16'
+modified: '2026-12-16'
+tags:
+- attack.discovery
+- attack.t1613
+logsource:
+  product: custom-kubernetes
+  service: kube-apiserver-audit
+detection:
+  selection:
+    wazuh.integration.name: custom-kubernetes
+    http.response.status_code:
+    - 401
+    - 403
+  condition: selection
+falsepositives:
+- Planlı yönetim işlemleri
+level: medium

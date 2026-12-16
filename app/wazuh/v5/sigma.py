@@ -9,7 +9,11 @@ A draft is written the way Sigma rules are (``title``, ``description``, ``logsou
 * every tag must be dotted (``attack.t1552.001``): a bare tag crashes Security Analytics rule indexing;
 * the level is a severity name; the system adds the level and the integration title as tags itself;
 * ``logsource.product`` is the integration the rule is filed under (the Security Analytics log type);
-* fields are Wazuh Common Schema names: a 4.x name (``data.srcip``, ``rule.level``) never matches on 5.x.
+* fields are Wazuh Common Schema names: a 4.x name (``data.srcip``, ``rule.level``) never matches on 5.x;
+* ``|re`` becomes a Lucene ``regexp`` query (checked on 5.0.0 GA): it must match the whole value and has no
+  ``^``/``$`` anchors, so ``^2[0-9]{2}$`` or ``/exec(\\?|$)`` never match; on a numeric field (``*.status_code``,
+  ``*.port``, ``*.bytes`` …) it never matches at all — use a list of numbers or ``event.outcome``, and
+  ``|contains`` / ``|startswith`` / ``|endswith`` for text.
 """
 from __future__ import annotations
 
@@ -28,6 +32,55 @@ _TECH = re.compile(r"^attack\.(t\d{4})(?:\.(\d{3}))?$")
 _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_*]*")
 _CONDITION_WORDS = {"and", "or", "not", "of", "all", "them", "1"}
 MAX_YAML = 20000
+# WCS fields that are numbers in the 5.0 event indices: a regexp query on them never matches
+_NUMERIC = re.compile(r"(^|\.)(status_code|port|bytes|packets|pid|ppid|code|size|count|duration)$")
+
+
+def _modified(detection: dict) -> list[tuple[str, list[str], list]]:
+    """``(field, modifiers, values)`` for every field condition in the selections."""
+    out: list[tuple[str, list[str], list]] = []
+
+    def walk(node: Any) -> None:
+        if isinstance(node, dict):
+            for k, v in node.items():
+                parts = str(k).split("|")
+                if isinstance(v, dict):
+                    walk(v)
+                elif isinstance(v, list) and v and all(isinstance(x, dict) for x in v):
+                    walk(v)
+                else:
+                    out.append((parts[0], [m.lower() for m in parts[1:]], v if isinstance(v, list) else [v]))
+        elif isinstance(node, list):
+            for x in node:
+                walk(x)
+
+    for name, sel in detection.items():
+        if name != "condition":
+            walk(sel)
+    return out
+
+
+def regex_problems(detection: dict) -> tuple[list[str], list[str]]:
+    """``(errors, warnings)`` for ``|re`` conditions that the 5.x indexer cannot run as written."""
+    errors: list[str] = []
+    warnings: list[str] = []
+    for field, mods, values in _modified(detection):
+        if "re" not in mods:
+            continue
+        if _NUMERIC.search(field):
+            errors.append(f"{field}|re: a regular expression never matches a numeric field on Wazuh 5 — list the "
+                          "values instead (e.g. [200, 201, 204]) or use event.outcome: success")
+            continue
+        for v in values:
+            sv = str(v)
+            if sv.startswith("^") or (sv.endswith("$") and not sv.endswith("\\$")) or "|$)" in sv:
+                warnings.append(f"{field}|re: {sv!r} — the indexer runs |re as a Lucene regexp, which always "
+                                "matches the whole value and has no ^/$ anchors; drop them and add .* where the "
+                                "value may continue, or use |startswith / |endswith / |contains")
+            elif not sv.startswith(".*") and not sv.endswith(".*") and sv not in (".+", ".*"):
+                warnings.append(f"{field}|re: {sv!r} must match the whole value (Lucene regexp) — add .* before "
+                                "or after it if it is a part of the value, or use |contains")
+    return errors, warnings
 
 
 def parse(text: str) -> dict:
@@ -131,6 +184,9 @@ def analyse(text: str, author: str = "Occultera") -> dict:
             if not names:
                 errors.append("detection needs at least one selection")
         fields = _fields(det)
+        rx_err, rx_warn = regex_problems(det)
+        errors += rx_err
+        warnings += rx_warn
         old = sorted({f for f in fields if f.startswith(_4X_PREFIXES)})
         if old:
             errors.append(f"Wazuh 4.x field names do not exist on 5.x: {', '.join(old)} — use Wazuh Common Schema "

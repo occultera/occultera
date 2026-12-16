@@ -1,13 +1,13 @@
 # Wazuh 5
 
-**Kimin için:** Wazuh kullanan ve 5.x'e geçmeyi planlayan herkes. **Durum:** **Occultera 0.19'dan itibaren test modu (önizleme)**;
-Wazuh **5.0.0-rc2**'ye karşı geliştirildi ve test edildi. Test sistemlerinde kullanın; Wazuh 5.0 genel kullanıma
-çıkınca yeniden doğrulanacak ve Occultera **1.0** ile tam desteğe geçecek. O zamana kadar bir Wazuh sürümüyle alan
-adları ya da Content Manager davranışı değişebilir ve bir yama sürümüyle düzeltilir. Wazuh 4.x tam olarak desteklenmeye devam ediyor; 4.x ve 5.x ortamları aynı kurulumda yan
-yana çalışabilir.
+**Kimin için:** Wazuh kullanan ve 5.x'e geçmeyi planlayan herkes. **Durum:** **Occultera 1.0'dan beri destekleniyor**;
+sürüm adayları üzerinde geliştirildikten sonra, 4.x öncülüyle yan yana çalışan bir Kubernetes kurulumunda Wazuh
+**5.0.0 GA**'ya karşı doğrulandı (Aralık 2026). Wazuh 4.x tam olarak desteklenmeye devam ediyor; 4.x ve 5.x ortamları
+aynı kurulumda yan yana çalışır.
 
-> Wazuh 5.0 sürüm adaylarına (rc1/rc2, Ekim–Kasım 2026) dayanır. Alan adları, API yolları ve Content Manager
-> davranışı 5.0 genel kullanıma çıkınca yeniden denetlenecek. Teknik ayrıntılar:
+> Kurulum: [`docs/wazuh5-setup.md`](https://github.com/occultera/occultera/blob/main/docs/wazuh5-setup.md). Kendi
+> decoder ve kurallarınız: [`docs/wazuh5-content-packages.md`](https://github.com/occultera/occultera/blob/main/docs/wazuh5-content-packages.md).
+> Teknik ayrıntılar ve GA kontrolünün bulguları:
 > [`docs/wazuh5-schema.md`](https://github.com/occultera/occultera/blob/main/docs/wazuh5-schema.md).
 
 ## Wazuh 5.0'da neler değişiyor
@@ -94,7 +94,7 @@ seviyesi taşımayan olaylar üzerinde çalışır), `frequency` / `timeframe`, 
 ### Önizlemeyi deneyin (0.18)
 
 ```sh
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:0.21.1 \
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:1.0.0 \
   python -m app.migrate /w/local_rules.xml --events /w/alerts.jsonl --out /w/migrate-out --json
 ```
 

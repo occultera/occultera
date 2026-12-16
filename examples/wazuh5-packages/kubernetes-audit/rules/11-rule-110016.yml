@@ -1,0 +1,39 @@
+title: K8s RBAC değişikliği
+id: 5003318a-7993-562d-a12d-93a5b6ee4d0d
+status: experimental
+description: rbac.authorization.k8s.io kaynaklarında başarılı create/update/patch/delete.
+references:
+- 4.x local_rules.xml 110016
+author: Occultera
+date: '2026-12-16'
+modified: '2026-12-16'
+tags:
+- attack.privilege_escalation
+- attack.t1098
+logsource:
+  product: custom-kubernetes
+  service: kube-apiserver-audit
+detection:
+  selection:
+    wazuh.integration.name: custom-kubernetes
+    event.outcome: success
+    http.request.method:
+    - create
+    - update
+    - patch
+    - delete
+    - deletecollection
+    url.path|contains: /apis/rbac.authorization.k8s.io/
+  filter_reconciler:
+    user.name:
+    - system:serviceaccount:cattle-fleet-local-system:fleet-agent
+    - system:serviceaccount:cattle-fleet-system:fleet-controller
+    - system:serviceaccount:cattle-system:rancher-webhook
+    - system:serviceaccount:cattle-turtles-system:rancher-turtles-manager
+    - system:serviceaccount:kube-system:generic-garbage-collector
+    - system:serviceaccount:kube-system:namespace-controller
+    - system:rke2-supervisor
+  condition: selection and not filter_reconciler
+falsepositives:
+- Planlı yönetim işlemleri
+level: high

@@ -1,0 +1,24 @@
+# Wazuh 5.x content package: Kubernetes API server audit (webhook or log file), 9 Sigma rules.
+# python -m app.wazuh.v5.package check examples/wazuh5-packages/kubernetes-audit
+root_decoder: decoders/01-decoder-core-wazuh-message.yml
+integrations:
+  - key: k8s
+    title: custom-kubernetes
+    category: cloud-services
+    author: Occultera
+    description: Kubernetes / Rancher audit events with the fields the 4.x rules used (verb, impersonated user)
+    decoders: [decoders/02-decoder-k8s-audit.yml]
+    rules:
+      - rules/11-rule-110016.yml
+      - rules/12-rule-110014.yml
+      - rules/13-rule-110015.yml
+      - rules/14-rule-110003.yml
+      - rules/15-rule-110012.yml
+      - rules/16-rule-110013.yml
+      - rules/17-rule-110008.yml
+      - rules/18-rule-110004.yml
+      - rules/19-rule-110007.yml
+logtest:
+  integration: k8s
+  location: /var/log/kubernetes/audit.json
+  queue: 1

@@ -1,0 +1,30 @@
+title: K8s pod exec/attach/portforward
+id: 06be86da-0473-518c-811d-73d03131d2b6
+status: experimental
+description: Pod içine exec, attach ya da port-forward.
+references:
+- 4.x local_rules.xml 110012
+author: Occultera
+date: '2026-12-16'
+modified: '2026-12-16'
+tags:
+- attack.execution
+- attack.t1609
+logsource:
+  product: custom-kubernetes
+  service: kube-apiserver-audit
+detection:
+  selection:
+    wazuh.integration.name: custom-kubernetes
+    http.response.status_code:
+    - 101
+    - 200
+    orchestrator.resource.type: pods
+    url.path|contains:
+    - /exec
+    - /attach
+    - /portforward
+  condition: selection
+falsepositives:
+- Planlı yönetim işlemleri
+level: medium

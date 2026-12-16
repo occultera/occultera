@@ -6,7 +6,7 @@
 
 L’interface de l’application est également disponible en allemand ; le wiki n’est pas entièrement traduit en allemand.
 
-**Serveur MCP et tri des alertes par IA pour Wazuh 4.x, open source** (support de Wazuh 5.x en développement), avec les données personnelles masquées avant l’IA (RGPD). Un compagnon d'astreinte : Il surveille vos alertes jour et nuit et vous prévient en quelques
+**Serveur MCP et tri des alertes par IA pour Wazuh 4.x et 5.x, open source**, avec les données personnelles masquées avant l’IA (RGPD). Un compagnon d'astreinte : Il surveille vos alertes jour et nuit et vous prévient en quelques
 minutes quand quelque chose d'urgent se produit — sans interroger d'IA. Une ou deux fois par jour, une passe d'IA
 examine tout ce que la surveillance a vu, l'explique et propose quoi ajuster. Vous décidez ; rien ne change dans
 Wazuh sans votre accord.
@@ -26,7 +26,7 @@ Wazuh sans votre accord.
 
 ![Aujourd’hui](images/today.png)
 
-**Version :** 0.21.1 · **Licence :** AGPL-3.0-only · **Python :** 3.11–3.15 · **Wazuh :** 4.x · 5.x en mode test (aperçu) · support complet avec la 1.0 ([Wazuh 5](Wazuh-5))
+**Version :** 1.0.0 · **Licence :** AGPL-3.0-only · **Python :** 3.11–3.15 · **Wazuh :** 4.x · 5.x (vérifié sur 5.0.0 GA) ([Wazuh 5](Wazuh-5))
 
 ## Ce que c'est, et ce que ce n'est pas
 

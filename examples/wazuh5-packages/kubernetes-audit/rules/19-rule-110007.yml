@@ -1,0 +1,44 @@
+title: Rancher servis hesabı değişikliği (impersonation yok)
+id: d192df5c-23fd-599b-b316-1ffb4eba36e8
+status: experimental
+description: cattle-system:rancher SA doğrudan yazma yaptı.
+references:
+- 4.x local_rules.xml 110007
+author: Occultera
+date: '2026-12-16'
+modified: '2026-12-16'
+tags:
+- attack.persistence
+logsource:
+  product: custom-kubernetes
+  service: kube-apiserver-audit
+detection:
+  selection:
+    wazuh.integration.name: custom-kubernetes
+    event.outcome: success
+    user.name: system:serviceaccount:cattle-system:rancher
+    http.request.method:
+    - create
+    - update
+    - patch
+    - delete
+    - deletecollection
+  filter_rancher_routine:
+    user.name: system:serviceaccount:cattle-system:rancher
+    orchestrator.resource.name:
+    - local-kubeconfig
+    - rancher-operator-system
+    - cattle-provisioning-capi-system
+  filter_catalog:
+    orchestrator.resource.type: configmaps
+    orchestrator.namespace: cattle-system
+    orchestrator.resource.name|re: rancher-(partner-|rke2-)?charts-.*
+  filter_token:
+    orchestrator.namespace: cattle-tokens
+    orchestrator.resource.name|startswith: token-
+  filter_impersonated:
+    user.effective.name|re: .+
+  condition: selection and not filter_rancher_routine and not filter_catalog and not filter_token and not filter_impersonated
+falsepositives:
+- Planlı yönetim işlemleri
+level: medium

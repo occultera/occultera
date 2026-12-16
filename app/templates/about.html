@@ -70,6 +70,7 @@
   {% else %}
   <p><span class="pill gray">{{ _('ab.off') }}</span> {{ _('ab.mcp_off') }}</p>
   {% endif %}
+  {% if not public_demo %}<p><a href="/mcp-access/occultera-mcp.md" download>{{ _('mca.md') }}</a></p>{% endif %}
   <p><a href="{{ links.mcp }}" target="_blank" rel="noopener">{{ _('ab.mcp_doc') }} →</a>
     · <a href="{{ SOURCE_URL }}/blob/main/tools/mcp_bridge.py" target="_blank" rel="noopener">mcp_bridge.py</a></p>
 </div>

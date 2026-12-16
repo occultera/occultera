@@ -1,13 +1,13 @@
 # Wazuh 5
 
-**For:** anyone running Wazuh who plans to move to 5.x. **Status:** **test mode (preview) since Occultera 0.19**, built
-and tested against Wazuh **5.0.0-rc2**. Use it on test systems; it is re-checked against Wazuh 5.0 GA and becomes
-full support in Occultera **1.0**. Until then field names or Content Manager behaviour may change with a Wazuh
-release and be fixed in a patch release.
-Wazuh 4.x stays fully supported; 4.x and 5.x environments can run side by side in one installation.
+**For:** anyone running Wazuh who plans to move to 5.x. **Status:** **supported since Occultera 1.0**, checked
+against Wazuh **5.0.0 GA** (December 2026) on a Kubernetes installation running next to its 4.x predecessor, after
+being built on the 5.0.0 release candidates. Wazuh 4.x stays fully supported; 4.x and 5.x environments run side by
+side in one installation.
 
-> Based on the Wazuh 5.0 release candidates (rc1/rc2, October–November 2026). Field names, API routes and the
-> Content Manager behaviour are re-checked when 5.0 is generally available. Technical details:
+> Setup: [`docs/wazuh5-setup.md`](https://github.com/occultera/occultera/blob/main/docs/wazuh5-setup.md). Your own
+> decoders and rules: [`docs/wazuh5-content-packages.md`](https://github.com/occultera/occultera/blob/main/docs/wazuh5-content-packages.md).
+> Technical details and what the GA check found:
 > [`docs/wazuh5-schema.md`](https://github.com/occultera/occultera/blob/main/docs/wazuh5-schema.md).
 
 ## What changes in Wazuh 5.0
@@ -93,7 +93,7 @@ rules, regex dialect differences. Custom decoders are reported, not converted, i
 ### Try the preview (0.18)
 
 ```sh
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:0.21.1 \
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:1.0.0 \
   python -m app.migrate /w/local_rules.xml --events /w/alerts.jsonl --out /w/migrate-out --json
 ```
 

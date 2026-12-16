@@ -160,7 +160,7 @@ The check refuses such drafts and suggests a name; if you keep level-lowering ru
 - Everything the application wrote is in one file — `grep wdt:begin /var/ossec/etc/rules/wdt_rules.xml`
   lists it, and deleting the file plus a restart removes it all.
 
-## Wazuh 5.x (preview)
+## Wazuh 5.x
 
 On a Wazuh 5.x environment the same buttons work on **Sigma-style YAML** drafts, through the indexer's
 **Content Manager** instead of a rules file on the manager. Tested against Wazuh 5.0.0-rc2; re-checked at 5.0 GA.

@@ -1,8 +1,26 @@
-# Wazuh 5.x schema notes (preview)
+# Wazuh 5.x schema notes
 
 Taken from a discovery run against Wazuh **5.0.0-rc2** (wazuh-docker single-node, indexer = OpenSearch 3.6.0) on
 25 Nov 2026: index templates, mappings and 20 recent documents per index family. These notes feed the `V5`
-schema in `app/wazuh/v5/schema.py` (a separate adapter; the 4.x path is unchanged). They describe an RC, so check them again on 5.0 GA.
+schema in `app/wazuh/v5/schema.py` (a separate adapter; the 4.x path is unchanged). They were written on an RC and re-checked on 5.0.0 GA (next section).
+
+## Checked on 5.0.0 GA (16 Dec 2026)
+
+A discovery run against 5.0.0 GA (Kubernetes, indexer = OpenSearch 3.6.0, 11 agents) confirmed the notes below:
+
+- Index families unchanged: `wazuh-findings-v5-<category>`, `wazuh-events-v5-<category>` (data streams, now
+  with an `unclassified` category as well), `wazuh-events-raw-v5`.
+- State and content indices end in **`-a`** on GA: `wazuh-states-vulnerabilities-a`,
+  `wazuh-states-inventory-*-a`, `wazuh-threatintel-*-a`. Occultera's patterns (`wazuh-states-vulnerabilities*`)
+  match them.
+- Severities in findings: `informational`, `low`, `medium`, `high` (`critical` when a rule has it).
+- `tools/wazuh5_drift.py` against the GA mapping: every required field present; 11 optional ones (`file.*`,
+  `process.command_line`, `process.working_directory`, `source.address|port`, `user.effective.name`,
+  `user.target.name`) are not in the mapping until the first finding that carries them, because 5.0 creates
+  leaf fields from dynamic templates on first use. Not drift.
+- `POST /_plugins/_content_manager/logtest/detection` still exists (Approve and deploy uses it); the full pipeline
+  test is `POST /_plugins/_content_manager/logtest` (`event` = the raw line, `space`, `integration`, `queue`,
+  `location`), used by content packages.
 
 ## Indices
 

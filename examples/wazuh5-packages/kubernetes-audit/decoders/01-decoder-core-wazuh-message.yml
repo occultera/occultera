@@ -1,0 +1,15 @@
+enabled: true
+metadata:
+  title: Wazuh message decoder (custom space kökü)
+  description: 'Custom space kök decoder: ham olayı JSON olarak _tmp_json içine ayrıştırır. Space başına bir kez oluşturulur.'
+  author: Occultera
+  date: '2026-12-16'
+  modified: '2026-12-16'
+  references:
+  - https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/
+  documentation: ''
+  supports: []
+name: decoder/core-wazuh-message/0
+normalize:
+- map:
+  - _tmp_json: parse_json($event.original)

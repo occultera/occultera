@@ -6,7 +6,7 @@
 
 Uygulama arayüzü Almancayı da destekler; wiki Almancaya bütünüyle çevrilmemiştir.
 
-**Wazuh 4.x için açık kaynak MCP sunucusu ve AI alarm triage** (Wazuh 5.x desteği geliştiriliyor); kişisel veriler yapay zekâdan önce maskelenir (KVKK / GDPR). Bir nöbet programı: Alarmlarınızı gece gündüz izler, acil bir şey olduğunda dakikalar içinde
+**Wazuh 4.x ve 5.x için açık kaynak MCP sunucusu ve AI alarm triage**; kişisel veriler yapay zekâdan önce maskelenir (KVKK / GDPR). Bir nöbet programı: Alarmlarınızı gece gündüz izler, acil bir şey olduğunda dakikalar içinde
 haber verir — yapay zekâya sormadan. Günde bir ya da iki kez bir AI turu, nöbetin gördüğü her şeyi inceler,
 açıklar ve neyin ayarlanması gerektiğini önerir. Kararı siz verirsiniz; onayınız olmadan Wazuh'ta hiçbir şey değişmez.
 
@@ -24,7 +24,7 @@ açıklar ve neyin ayarlanması gerektiğini önerir. Kararı siz verirsiniz; on
 
 ![Bugün](images/today.png)
 
-**Sürüm:** 0.21.1 · **Lisans:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x test modunda (önizleme) · tam destek 1.0'da ([Wazuh 5](Wazuh-5-TR))
+**Sürüm:** 1.0.0 · **Lisans:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x (5.0.0 GA'da doğrulandı) ([Wazuh 5](Wazuh-5-TR))
 
 ## Nedir, ne değildir
 

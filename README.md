@@ -14,14 +14,14 @@ changes in Wazuh without human approval.
 Try the MCP server in one line, with demo data — no Wazuh needed:
 
 ```sh
-docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:0.21.1 python -m app.mcp_stdio
+docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:1.0.0 python -m app.mcp_stdio
 ```
 
 Or the web interface with demo data from a Wazuh 4.x and a Wazuh 5.0 source; open http://127.0.0.1:8080, no sign-in:
 
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 -e WDT_DEMO=true -e WDT_PUBLIC_DEMO=full -e APP_PASSWORD=demo \
-  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:0.21.1
+  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:1.0.0
 ```
 
 **An on-call companion for [Wazuh](https://wazuh.com) SIEM.** A rule-based watch tells you within minutes when
@@ -189,7 +189,7 @@ handbook; the `docs/` folder holds the reference documents the wiki links to.
 - Wazuh **4.x**, developed and tested against 4.14; Wazuh Indexer (OpenSearch 2.x) with the standard
   `wazuh-alerts-*` template.
 - The Wazuh server API is optional; without it agent and daemon health, rule information and logtest are off.
-- **Wazuh 5.x** (**test mode / preview** from 0.19, tested against 5.0.0-rc2; re-checked and fully supported in 1.0 after Wazuh 5.0 GA): `wazuh_version: auto`
+- **Wazuh 5.x** (supported from 1.0, checked against 5.0.0 GA; [setup](docs/wazuh5-setup.md)): `wazuh_version: auto`
   per environment, 4.x and 5.x side by side, Sigma-style rule drafts deployed through the indexer Content Manager,
   plus a migration tool for custom 4.x rules: see [Wazuh 5](https://github.com/occultera/occultera/wiki/Wazuh-5).
 - Python **3.11–3.15**.

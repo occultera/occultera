@@ -4,7 +4,7 @@
 
 > **Live-Demo:** <https://demo.occultera.dev/e/demo> — Occultera im Browser mit synthetischen Daten ausprobieren, ohne Installation und ohne Wazuh.
 
-**Open-Source-MCP-Server und KI-Alarmtriage für Wazuh 4.x** (Unterstützung für Wazuh 5.x in Entwicklung), mit
+**Open-Source-MCP-Server und KI-Alarmtriage für Wazuh 4.x und 5.x**, mit
 personenbezogenen Daten, die vor der KI maskiert werden (DSGVO). Ein Bereitschaftsbegleiter: Er beobachtet Ihre
 Alarme rund um die Uhr und meldet sich binnen Minuten, wenn etwas dringend ist — ohne eine KI zu fragen. Ein- oder
 zweimal täglich prüft eine KI-Runde alles, was die Wache gesehen hat, erklärt es und schlägt Anpassungen vor. Sie
@@ -21,7 +21,7 @@ entscheiden; ohne Ihre Freigabe ändert sich nichts in Wazuh.
 
 ![Heute](images/today.png)
 
-**Aktuelle Version:** 0.21.1 · **Lizenz:** AGPL-3.0-only · **Wazuh:** 4.x · 5.x im Testmodus (Vorschau) · volle Unterstützung mit 1.0 ([Wazuh 5](Wazuh-5))
+**Aktuelle Version:** 1.0.0 · **Lizenz:** AGPL-3.0-only · **Wazuh:** 4.x · 5.x (geprüft mit 5.0.0 GA) ([Wazuh 5](Wazuh-5))
 
 ## Was es ist, und was nicht
 

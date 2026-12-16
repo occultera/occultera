@@ -5,6 +5,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-17
+
+Wazuh 5.0 is supported: checked against Wazuh 5.0.0 GA on a Kubernetes installation that runs next to its 4.x
+predecessor, with the custom Kubernetes audit rules of that installation ported and live. 4.x environments need
+no change. Helm chart 0.12.0.
+
+### Added
+- **Wazuh 5.0 content packages** (`python -m app.wazuh.v5.package check|push|preview|promote|logtest`): your own
+  decoders and Sigma rules in a folder, pushed to the indexer Content Manager, tested with Log test through the full
+  pipeline (decoders + rules) and promoted to live only on `--live`. Ids are kept next to the package, so a second
+  push updates; a promote carries only the package's own changes. Example package: Kubernetes / Rancher audit
+  (`examples/wazuh5-packages/kubernetes-audit`, 2 decoders, 9 rules). [docs/wazuh5-content-packages.md](docs/wazuh5-content-packages.md)
+- **MCP guide as a file.** The MCP access page (and About) has **Download the MCP guide (.md)**: connection settings
+  for every client, usage rules for the AI and this installation's tool guide in one Markdown file, with a token
+  placeholder. A ready-made copy is in [docs/mcp-quickstart.md](docs/mcp-quickstart.md).
+- **Adding a Wazuh 5.0 environment**, step by step: [docs/wazuh5-setup.md](docs/wazuh5-setup.md).
+
+### Changed
+- **Sigma checks for Wazuh 5.0 GA behaviour.** `|re` becomes a Lucene regexp in the indexer: it must match the
+  whole value, has no `^`/`$` anchors and never matches a numeric field. A regexp on a numeric field
+  (`*.status_code`, `*.port`, `*.bytes` …) is refused; anchored or partial patterns get a warning that names the
+  `|contains` / `|startswith` / `|endswith` alternative. Applies to drafts, Approve and deploy, and packages.
+- Wazuh 5.x is no longer marked as a preview.
+
 ### Fixed
 - **Watch: the event sample has a Copy button**, like the other code blocks.
 
