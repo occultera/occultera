@@ -70,6 +70,19 @@ you took before the upgrade.
 
 ## Version notes
 
+### 1.0.2 (from 0.21.x, 1.0.0 or 1.0.1)
+
+- **No configuration change for Wazuh 4.x environments.** Replace the image (Kustomize `newTag` / `?ref=v1.0.2`,
+  Helm chart 0.12.2). Use 1.0.2 rather than 1.0.0 or 1.0.1: it fixes the first use of an MCP token after a host
+  start not being recorded and restores the "Wazuh 5.x" tag in the top bar.
+- **Wazuh 5.x is no longer a preview.** Existing 5.x environments keep working as they are. New ones: one entry with
+  `wazuh_version: auto` ([setup](https://github.com/occultera/occultera/blob/main/docs/wazuh5-setup.md)).
+- **Own decoders and rules on 5.x:** content packages (`python -m app.wazuh.v5.package`). On Wazuh 5.0.0 GA the
+  custom space has no detectors of its own; `promote … test --live` (from 1.0.1) creates them. If you promoted
+  custom rules with 1.0.0 or by hand, run `python -m app.wazuh.v5.package detectors <package>` once.
+- **Sigma drafts:** a draft with `|re` on a numeric field is now refused before deployment; anchored regexps get a
+  warning. Drafts already live are not touched.
+
 ### 0.21.1
 
 - **The start page is now Today**; the former overview is under **Analysis → Overview** (`/overview`). Bookmarks of

@@ -80,6 +80,12 @@ Otomasyon için ya da kişisel token'lar kapalıyken:
 
 ## İstemci bağlama
 
+**Tek dosyada rehber (1.0).** **MCP erişimi** (ve Hakkında) sayfasındaki **MCP rehberini indir (.md)** tek bir
+Markdown dosyası verir: aşağıdaki her istemcinin ayarları, yapay zekâ için kullanım kuralları (alan adları, Wazuh 5
+regexp kuralları, canlıya çıkmadan önce onay) ve kurulumunuzun araçları. Token yerine bir yer tutucu var; token'ınızı
+yapıştırın ve dosyayı paylaşmayın. Her kurulum için hazır kopya:
+[`docs/mcp-quickstart.md`](https://github.com/occultera/occultera/blob/main/docs/mcp-quickstart.md).
+
 ### Claude Desktop (stdio köprüsü)
 
 Claude Desktop yerel MCP sunucularını stdio üzerinden başlatır; depo, stdio'yu `/mcp`'ye ileten standart

@@ -72,6 +72,19 @@ etkisizdir. Eski sürüm yeni veriyle düzgün çalışmazsa yükseltmeden önce
 
 ## Sürüm notları
 
+### 1.0.2 (0.21.x, 1.0.0 ya da 1.0.1'den)
+
+- **Wazuh 4.x ortamları için yapılandırma değişikliği yok.** İmajı değiştirin (Kustomize `newTag` / `?ref=v1.0.2`,
+  Helm chart 0.12.2). 1.0.0 ya da 1.0.1 yerine 1.0.2 kullanın: bir MCP token'ının sunucu açıldıktan sonraki ilk
+  kullanımının kaydedilmemesini düzeltir ve üst bardaki "Wazuh 5.x" etiketini geri getirir.
+- **Wazuh 5.x artık önizleme değil.** Mevcut 5.x ortamları olduğu gibi çalışır. Yeni ortam: `wazuh_version: auto` ile
+  bir kayıt ([kurulum](https://github.com/occultera/occultera/blob/main/docs/wazuh5-setup.md)).
+- **5.x'te kendi decoder ve kurallarınız:** içerik paketleri (`python -m app.wazuh.v5.package`). Wazuh 5.0.0 GA custom
+  alanı için detector oluşturmuyor; `promote … test --live` (1.0.1'den beri) bunu yapıyor. Özel kuralları 1.0.0 ile
+  ya da elle terfi ettiyseniz bir kez `python -m app.wazuh.v5.package detectors <paket>` çalıştırın.
+- **Sigma taslakları:** sayısal alanda `|re` kullanan taslak artık dağıtımdan önce reddediliyor; sabitlenmiş
+  regexp'ler için uyarı veriliyor. Canlıdaki taslaklara dokunulmuyor.
+
 ### 0.21.1
 
 - **Açılış sayfası artık Bugün**; eski genel bakış **Analiz → Genel bakış** altında (`/overview`). `/?env=…&period=…`

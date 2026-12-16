@@ -80,6 +80,12 @@ teardown). Clients fall back to plain request/response.
 
 ## Connect a client
 
+**The guide as one file (1.0).** On **MCP access** (and on About), **Download the MCP guide (.md)** gives one
+Markdown file: the settings for every client below, usage rules for the AI (field names, the Wazuh 5 regexp rules,
+approval before anything goes live) and the tools of your installation. It has a placeholder instead of a token;
+paste your token in and keep the file private. A ready-made copy for any installation:
+[`docs/mcp-quickstart.md`](https://github.com/occultera/occultera/blob/main/docs/mcp-quickstart.md).
+
 ### Claude Desktop (stdio bridge)
 
 Claude Desktop starts local MCP servers over stdio; the repository ships a standard-library bridge,
