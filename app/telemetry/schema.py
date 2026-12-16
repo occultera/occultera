@@ -76,6 +76,31 @@ def frames(exc: BaseException) -> list[str]:
     return out[-MAX_FRAMES:]
 
 
+# Only Python's own type errors: their messages name types and attributes from the code, never data. The message
+# goes through safe_message(); anything that does not pass is not sent. Other exception classes send no message.
+MESSAGE_TYPES = (AttributeError, TypeError)
+_QUOTED = re.compile(r"'([^']*)'|\"([^\"]*)\"")
+_IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,60}(\.[A-Za-z_][A-Za-z0-9_]{0,60}){0,6}")
+_SAFE = re.compile(r"[A-Za-z0-9 _.,:;()'+*<>=!\[\]-]{1,160}")
+
+
+def safe_message(exc: BaseException) -> str:
+    """The message of an AttributeError/TypeError when it holds only code names, e.g. ``'list' object has no
+    attribute 'get'``. A quoted part that is not an identifier becomes ``'…'``; a message that still has other
+    characters (paths, URLs, @, digits runs, non-ASCII) is dropped."""
+    if type(exc) not in MESSAGE_TYPES or not exc.args or not isinstance(exc.args[0], str):
+        return ""
+    msg = " ".join(exc.args[0].split())[:200]
+
+    def q(m: re.Match) -> str:
+        v = m.group(1) if m.group(1) is not None else m.group(2)
+        return f"'{v}'" if _IDENT.fullmatch(v) else "'…'"
+    msg = _QUOTED.sub(q, msg)
+    if re.search(r"\d{3,}", msg):
+        return ""
+    return msg if _SAFE.fullmatch(msg.replace("…", "")) else ""
+
+
 def fingerprint(exc_type: str, fr: list[str]) -> str:
     return hashlib.sha256((exc_type + "|" + "|".join(fr[-5:])).encode()).hexdigest()[:16]
 
@@ -84,9 +109,13 @@ def error_event(exc: BaseException, where: str = "") -> dict:
     from ..errors import classify
     fr = frames(exc)
     t = type(exc).__name__
-    return {**_base("error"), "exception": t, "category": classify(exc), "frames": fr,
-            "where": where[:60] if where.replace(".", "").replace("_", "").isalnum() else "",
-            "fingerprint": fingerprint(t, fr)}
+    ev = {**_base("error"), "exception": t, "category": classify(exc), "frames": fr,
+          "where": where[:60] if where.replace(".", "").replace("_", "").isalnum() else "",
+          "fingerprint": fingerprint(t, fr)}
+    msg = safe_message(exc)
+    if msg:
+        ev["message"] = msg
+    return ev
 
 
 def usage_event(features: dict[str, bool], environments: int, wazuh: list[str], llm: str) -> dict:
@@ -98,7 +127,7 @@ def usage_event(features: dict[str, bool], environments: int, wazuh: list[str], 
 
 ALLOWED = {
     "error": {"schema", "kind", "app", "install", "deploy", "python", "ts", "exception", "category", "frames",
-              "where", "fingerprint"},
+              "where", "fingerprint", "message"},
     "usage": {"schema", "kind", "app", "install", "deploy", "python", "ts", "environments", "wazuh", "llm",
               "features"},
 }

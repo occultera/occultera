@@ -16,6 +16,13 @@ All notable changes to this project are documented here. The format follows
 - MCP `list_environments` no longer gives a 4.x XML `rule_id_range` for a 5.x environment (rule drafts there are
   Sigma with UUIDs); the connection test no longer calls the 5.x schema "preview".
 
+### Changed
+- **Crash reports carry the message of `AttributeError` and `TypeError`.** These messages name types and attributes
+  from the code (`'list' object has no attribute 'get'`) and show the cause at a glance; the 1.0.2 crash above was
+  reported only as `AttributeError` in `app.collector.core:_flags`. A quoted part that is not a code name becomes
+  `'…'`, a message with anything else (paths, digit runs, `@`, non-ASCII) is not sent, and every other exception
+  still sends no message. `TELEMETRY=off` and `errors` work as before. [Telemetry](https://github.com/occultera/occultera/wiki/Telemetry)
+
 ### Documentation
 - **Wazuh 5.0 server API user.** The dashboard's API user is `wazuh-internal-client` on 5.0 (it was `wazuh-wui` on
   4.x); its password is still `WAZUH_MANAGER_WUI_PASSWORD`. With the old name the connection test fails with

@@ -36,11 +36,12 @@ after the pod or container restarts. **Settings → About** shows the current va
 | exception class | `KeyError` |
 | error category | `internal`, `timeout`, `auth` … (the same categories MCP clients see) |
 | frames inside the application | `app.collector.core:collect`, `app.agent.tools:call` — module and function only |
+| message (1.0.3+) | only for `AttributeError` and `TypeError`, whose messages name types and attributes from the code: `'list' object has no attribute 'get'`. A quoted part that is not a code name becomes `'…'`; a message with anything else (paths, digits, `@`, non-ASCII) is not sent |
 | fingerprint | hash of the class and the last five frames, used to group repeats |
 | versions | Occultera, Python, how it was installed (`helm`, `kustomize`, `compose`) |
 | installation id | 16 hex characters derived from your secret salt (`PRIVACY_SALT` or `APP_SECRET`) — not reversible; without a salt a random id kept in the settings index, so it survives restarts; `TELEMETRY_ID` changes it |
 
-**Never sent:** the exception message, log lines, alert or report content, IP addresses, host, agent or user names,
+**Never sent:** the message of any other exception, log lines, alert or report content, IP addresses, host, agent or user names,
 file paths, URLs, model names, keys or tokens. The event is checked against a fixed list of keys before it is sent;
 an event with any other key is dropped. The same crash is sent at most once a day, at most 20 reports a day.
 

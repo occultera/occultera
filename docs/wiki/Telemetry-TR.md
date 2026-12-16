@@ -36,11 +36,12 @@ yeniden başlayınca geçerli olur. **Ayarlar → Hakkında** şu anki değeri g
 | istisna sınıfı | `KeyError` |
 | hata kategorisi | `internal`, `timeout`, `auth` … (MCP istemcilerinin gördüğü kategoriler) |
 | uygulama içindeki çerçeveler | `app.collector.core:collect`, `app.agent.tools:call` — yalnız modül ve fonksiyon |
+| mesaj (1.0.3+) | yalnız `AttributeError` ve `TypeError` için; bu mesajlar koddaki tür ve öznitelik adlarını içerir: `'list' object has no attribute 'get'`. Tırnak içindeki kod adı olmayan kısım `'…'` olur; yol, rakam dizisi, `@` ya da ASCII dışı karakter içeren mesaj gönderilmez |
 | parmak izi | sınıf ve son beş çerçevenin özeti; tekrarları gruplamak için |
 | sürümler | Occultera, Python, kurulum türü (`helm`, `kustomize`, `compose`) |
 | kurulum kimliği | gizli tuzunuzdan (`PRIVACY_SALT` ya da `APP_SECRET`) türetilen 16 karakter — geri çevrilemez; tuz yoksa settings indeksinde saklanan rastgele bir kimlik, yeniden başlatmada değişmez; `TELEMETRY_ID` ile değişir |
 
-**Asla gönderilmez:** istisna mesajı, log satırları, alarm ya da rapor içeriği, IP adresleri, host, ajan ya da
+**Asla gönderilmez:** diğer istisnaların mesajı, log satırları, alarm ya da rapor içeriği, IP adresleri, host, ajan ya da
 kullanıcı adları, dosya yolları, URL'ler, model adları, anahtar ya da token'lar. Olay gönderilmeden önce sabit bir
 anahtar listesine göre kontrol edilir; başka anahtar taşıyan olay atılır. Aynı çökme günde en fazla bir kez, günde en
 fazla 20 rapor gönderilir.
