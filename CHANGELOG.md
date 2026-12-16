@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.3] — 2026-12-17
+
+Wazuh 5.0 rounds work again; update from 1.0.x without configuration changes. Helm chart 0.12.3.
+
 ### Fixed
 - **Wazuh 5.0: the daily round failed with `AttributeError: 'list' object has no attribute 'get'`** whenever the
   connection test reported optional fields missing from the live mapping (schema drift) — common on a new 5.0
