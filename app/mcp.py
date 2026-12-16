@@ -213,7 +213,8 @@ async def _call(rt, name: str, args: dict) -> str:
                             "sources": sorted(k for k in e.sources if k != "clusters"),
                             "clusters": e.env.sources.prometheus_names(),
                             "wazuh_api": bool(e.api), "high_level": e.env.high_level,
-                            "rule_id_range": f"{e.env.rule_deploy.id_min}-{e.env.rule_deploy.id_max}"}
+                            "rule_id_range": (None if schema_for(e.env).version == 5
+                                              else f"{e.env.rule_deploy.id_min}-{e.env.rule_deploy.id_max}")}
                            for e in (rt.envs[i] for i in allowed)], ensure_ascii=False)
     env_id = args.pop("env", None) or (allowed[0] if len(allowed) == 1 else None)
     if env_id not in allowed:

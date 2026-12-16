@@ -53,9 +53,9 @@ def verdict(configured: str, d: Detection) -> tuple[bool, str]:
     """(ok, detail) for the connection test."""
     seen = f"Wazuh {d.version or str(d.major) + '.x'} (from the {d.source})" if d.major else "version unknown"
     if d.major == 5 and str(configured) == "5":
-        return True, f"{seen}; schema 5.x (preview)"
+        return True, f"{seen}; schema 5.x"
     if d.major == 5 and configured in ("auto", "", None):
-        return True, f"{seen}; schema 5.x (auto, preview)"
+        return True, f"{seen}; schema 5.x (auto)"
     if configured not in ("auto", "", None) and d.major and str(d.major) != str(configured):
         return False, f"{seen}, but wazuh_version is {configured}"
     if d.major is None and str(configured) == "5":

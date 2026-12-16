@@ -40,7 +40,7 @@ class Environment(BaseModel):
     indexer: Endpoint
     api: Endpoint | None = None
     # Wazuh major version: "auto" detects it per environment at startup and in the connection test (4.x when it
-    # cannot tell; app/wazuh/resolve.py); "5" binds the 5.x schema (preview) and its default index patterns.
+    # cannot tell; app/wazuh/resolve.py); "5" binds the 5.x schema and its default index patterns.
     wazuh_version: Literal["auto", "4", "5"] = "auto"
 
     @field_validator("wazuh_version", mode="before")

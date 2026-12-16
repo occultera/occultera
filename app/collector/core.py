@@ -237,9 +237,12 @@ class Collector(HealthMixin, ExtrasMixin):
                     node=disk["node"], p=p)
         if h.get("schema_drift"):
             from ..wazuh.drift import summary
-            d = h["schema_drift"]
-            add("critical" if any(x["severity"] == "critical" for x in d) else "warn", "schema_drift", n=len(d),
-                f=summary(d))
+            # An optional field with no likely new name is one that no document has filled yet (common on a new
+            # 5.0 installation), not drift: flag only required fields and probable renames.
+            drift = [x for x in h["schema_drift"] if x["severity"] == "critical" or x.get("hint")]
+            if drift:
+                add("critical" if any(x["severity"] == "critical" for x in drift) else "warn", "schema_drift",
+                    n=len(drift), f=summary(drift))
         for x in IH.findings(ix, h.get("indexer_nodes") or [], h.get("indexer_shards"), cfg=self.env.indexer_health):
             add(x.pop("severity"), x.pop("code"), **x)
         if any("circuit_breaking_exception" in e or "out of heap memory" in e for e in self.errors) and not any(

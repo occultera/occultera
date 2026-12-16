@@ -238,7 +238,7 @@ class _Active:
 S: Schema = _Active()  # type: ignore[assignment]
 
 
-# The 5.x adapter (preview) registers next to V4. Imported last: it builds on Schema and LEVEL_BANDS above.
+# The 5.x adapter registers next to V4. Imported last: it builds on Schema and LEVEL_BANDS above.
 from .v5.schema import V5  # noqa: E402
 
 SCHEMAS[5] = V5

@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- **Wazuh 5.0: the daily round failed with `AttributeError: 'list' object has no attribute 'get'`** whenever the
+  connection test reported optional fields missing from the live mapping (schema drift) — common on a new 5.0
+  installation. The health flags reused the round's data variable for the drift list, so the check for new
+  high-level rules that follows read the wrong object. Scheduled rounds, **Run now** and MCP `start_review` failed.
+- **Optional Wazuh 5.0 fields that no document has filled yet are no longer reported as schema drift.** A new
+  installation showed a "schema drift" warning in every round for fields such as `file.owner` or `source.port`;
+  only required fields and probable renames are flagged now.
+- MCP `list_environments` no longer gives a 4.x XML `rule_id_range` for a 5.x environment (rule drafts there are
+  Sigma with UUIDs); the connection test no longer calls the 5.x schema "preview".
+
 ### Documentation
 - **Wazuh 5.0 server API user.** The dashboard's API user is `wazuh-internal-client` on 5.0 (it was `wazuh-wui` on
   4.x); its password is still `WAZUH_MANAGER_WUI_PASSWORD`. With the old name the connection test fails with
