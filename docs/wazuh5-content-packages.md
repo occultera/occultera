@@ -50,7 +50,8 @@ python -m app.wazuh.v5.package push    $P --indexer https://indexer:9200 --user 
 python -m app.wazuh.v5.package preview $P draft
 python -m app.wazuh.v5.package promote $P draft                 # draft → test
 python -m app.wazuh.v5.package logtest $P tests/k8s-audit.jsonl # full pipeline in the test space
-python -m app.wazuh.v5.package promote $P test --live           # test → custom: live
+python -m app.wazuh.v5.package promote $P test --live           # test → custom: live, then the detector
+python -m app.wazuh.v5.package detectors $P                     # the detector alone (safe to re-run)
 ```
 
 `push` creates everything in the **draft** space the first time and updates it afterwards (ids in
@@ -80,8 +81,15 @@ Two more that only Log test shows:
 - **Outcome of non-2xx successes.** A Kubernetes `exec` answers 101 (protocol upgrade); the stock decoder does
   not call that `success`. Match the status code list for such rules.
 
-## After the promote
+## Detectors
 
-Check **Security Analytics → Detectors** for the integration's detector and **Findings** for the first hits. A
-promote reports success even when the Security Analytics sync failed; if the detector does not appear, see the
-indexer log (`Failed to sync`) and [wazuh5-setup.md, Known problems](wazuh5-setup.md#known-problems).
+Wazuh 5.0.0 GA creates Security Analytics detectors only for the standard integrations. Rules promoted to the
+custom space are live but **nothing runs them** until a detector lists them (checked on GA: 31 standard detectors,
+none for a custom integration, and no finding from its rules). `promote … test --live` therefore ends with one
+detector per integration that has rules: named after the integration, every 2 minutes over the
+`wazuh-events-v5-*` indices, running exactly the package's live rules. `detectors` does only that step; it updates
+the detector when the rule list changed and deletes it when an integration has no rule left.
+
+Findings then go to `wazuh-findings-v5-<category>` with `wazuh.integration.name` = the integration title. Note that
+the stock rules of the same log type keep running on the events your decoder produces: when your package replaces
+a stock integration, turn that one off in the Dashboard once your rules are confirmed.

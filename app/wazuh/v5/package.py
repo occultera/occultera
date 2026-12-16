@@ -17,7 +17,8 @@ Usage::
     python -m app.wazuh.v5.package preview ./my-package draft
     python -m app.wazuh.v5.package promote ./my-package draft           # draft → test
     python -m app.wazuh.v5.package logtest ./my-package tests/k8s.jsonl
-    python -m app.wazuh.v5.package promote ./my-package test --live    # test → custom (live)
+    python -m app.wazuh.v5.package promote ./my-package test --live    # test → custom (live) + detectors
+    python -m app.wazuh.v5.package detectors ./my-package              # create/update the detectors only
 
 The password comes from ``OCC_INDEXER_PASSWORD`` (never a command-line argument). Ids the Content Manager gives
 back are kept in ``.occultera-state.json`` next to ``package.yaml``, so a second ``push`` updates instead of
@@ -38,6 +39,11 @@ import yaml
 from .sigma import _4X_PREFIXES, SEVERITIES, STATUSES, _fields, _mitre, regex_problems
 
 CM = "/_plugins/_content_manager"
+SA = "/_plugins/_security_analytics"
+EVENT_INDICES = ["wazuh-events-v5-access-management", "wazuh-events-v5-applications", "wazuh-events-v5-cloud-services",
+                 "wazuh-events-v5-network-activity", "wazuh-events-v5-other", "wazuh-events-v5-security",
+                 "wazuh-events-v5-system-activity", "wazuh-events-v5-unclassified"]
+DETECTOR_INTERVAL = 2      # minutes, as the standard detectors
 STATE = ".occultera-state.json"
 CATEGORIES = ("access-management", "applications", "cloud-services", "network-activity", "other", "security",
               "system-activity", "unclassified")
@@ -164,9 +170,13 @@ def own_changes(changes: dict, own: set[str]) -> tuple[dict, list[str]]:
 class Client:
     def __init__(self, url: str, user: str, password: str, verify: bool | str = True, timeout: float = 120):
         import httpx
-        self.http = httpx.Client(base_url=url.rstrip("/") + CM, auth=(user, password), verify=verify, timeout=timeout)
+        self.http = httpx.Client(base_url=url.rstrip("/"), auth=(user, password), verify=verify, timeout=timeout)
 
     def call(self, method: str, path: str, body: Any = None) -> tuple[int, Any]:
+        """A Content Manager call (``path`` relative to it); ``raw`` reaches any other indexer API."""
+        return self.raw(method, CM + path, body)
+
+    def raw(self, method: str, path: str, body: Any = None) -> tuple[int, Any]:
         r = self.http.request(method, path, json=body)
         try:
             js = r.json()
@@ -240,14 +250,59 @@ def preview(cli: Client, state: dict, space: str) -> tuple[dict, list[str]]:
     return own_changes((js or {}).get("changes") or {}, set(state.values()))
 
 
-def promote(cli: Client, state: dict, space: str) -> bool:
+def promote(cli: Client, state: dict, space: str, pkg: dict | None = None) -> bool:
+    """Promote this package's changes; after test → custom also bring its detectors in step (``detectors``)."""
     mine, foreign = preview(cli, state, space)
     if foreign:
         print(f"[!] left in {space} (not this package): {', '.join(foreign)}")
+    ok = True
     if not any(mine.values()):
         print(f"nothing of this package is pending in {space}")
-        return True
-    return _ok(*cli.call("POST", "/promote", {"space": space, "changes": mine}), f"promote {space}")
+    else:
+        ok = _ok(*cli.call("POST", "/promote", {"space": space, "changes": mine}), f"promote {space}")
+    if ok and space == "test" and pkg is not None:
+        ok = detectors(pkg, cli, state)
+    return ok
+
+
+def _detector_body(title: str, rule_ids: list[str]) -> dict:
+    return {"name": title, "detector_type": title, "enabled": True,
+            "schedule": {"period": {"interval": DETECTOR_INTERVAL, "unit": "MINUTES"}},
+            "inputs": [{"detector_input": {
+                "description": "Custom-space rules of an Occultera content package (Wazuh 5.0 creates detectors "
+                               "for the standard integrations only)",
+                "indices": EVENT_INDICES, "custom_rules": [{"id": i} for i in rule_ids], "pre_packaged_rules": []}}],
+            "threat_intel_enabled": False, "triggers": []}
+
+
+def detectors(pkg: dict, cli: Client, state: dict) -> bool:
+    """One Security Analytics detector per integration that has rules, named after the integration and running
+    exactly its live rules (content ids). Wazuh 5.0.0 GA does not create detectors for custom-space integrations:
+    without this the rules are live and nothing runs them. Re-running is safe (create, update or leave)."""
+    code, js = cli.raw("POST", SA + "/detectors/_search", {"size": 500, "query": {"match_all": {}}})
+    if not 200 <= code < 300:
+        return _ok(code, js, "detector list")
+    have = {(h.get("_source") or {}).get("name"): (h["_id"], h.get("_source") or {})
+            for h in (js or {}).get("hits", {}).get("hits", [])}
+    ok = True
+    for it in pkg["integrations"]:
+        title = it["title"]
+        ids = [state[f"rule:{f}"] for f in it.get("rules") or [] if f"rule:{f}" in state]
+        cur = have.get(title)
+        if not ids:
+            if cur:
+                ok &= _ok(*cli.raw("DELETE", f"{SA}/detectors/{cur[0]}"), f"detector {title} (no rules left)")
+            continue
+        body = _detector_body(title, ids)
+        if cur:
+            inp = (cur[1].get("inputs") or [{}])[0].get("detector_input") or {}
+            if sorted(c.get("id") for c in inp.get("custom_rules") or []) == sorted(ids) and cur[1].get("enabled"):
+                print(f"[OK ] detector {title}: up to date ({len(ids)} rules)")
+                continue
+            ok &= _ok(*cli.raw("PUT", f"{SA}/detectors/{cur[0]}", body), f"detector {title} ({len(ids)} rules)")
+        else:
+            ok &= _ok(*cli.raw("POST", f"{SA}/detectors", body), f"detector {title} ({len(ids)} rules)")
+    return ok
 
 
 def logtest(pkg: dict, cli: Client, state: dict, events_file: Path, space: str = "test") -> list[dict]:
@@ -278,7 +333,7 @@ def logtest(pkg: dict, cli: Client, state: dict, events_file: Path, space: str =
 # ---------------------------------------------------------------- command line
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m app.wazuh.v5.package", description=__doc__.split("\n\n")[0])
-    ap.add_argument("command", choices=("check", "push", "preview", "promote", "logtest"))
+    ap.add_argument("command", choices=("check", "push", "preview", "promote", "logtest", "detectors"))
     ap.add_argument("package")
     ap.add_argument("arg", nargs="?", help="space (draft/test) for preview/promote, events file for logtest")
     ap.add_argument("--indexer", default=os.environ.get("OCC_INDEXER_URL", "https://localhost:9200"))
@@ -317,7 +372,9 @@ def main(argv: list[str] | None = None) -> int:
             if space == "test" and not a.live:
                 print("test → custom puts the package live: add --live", file=sys.stderr)
                 return 2
-            return 0 if promote(cli, state, space) else 1
+            return 0 if promote(cli, state, space, pkg) else 1
+        if a.command == "detectors":
+            return 0 if detectors(pkg, cli, state) else 1
         res = logtest(pkg, cli, state, Path(a.package) / (a.arg or ""))
         for r in res:
             print(f"line {r['line']}: {'OK' if r['ok'] else 'ERR'}  decoders={r['decoders']}  matched={r['matched']}")

@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-12-17
+
+### Fixed
+- **Content packages: rules promoted to live now run.** Wazuh 5.0.0 GA creates detectors only for its standard
+  integrations, so a package's rules were live in the custom space with nothing running them. `promote … test
+  --live` now ends with one Security Analytics detector per integration (created, updated or left as it is), and
+  `python -m app.wazuh.v5.package detectors` does that step alone. [docs/wazuh5-content-packages.md](docs/wazuh5-content-packages.md#detectors)
+
 ## [1.0.0] — 2026-12-17
 
 Wazuh 5.0 is supported: checked against Wazuh 5.0.0 GA on a Kubernetes installation that runs next to its 4.x
