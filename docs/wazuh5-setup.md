@@ -37,6 +37,46 @@ curl -sk -u 'admin:ADMIN_PASSWORD' -X PUT "$IX/_plugins/_security/api/roles/dail
 
 then the user and the role mapping (same file). Check it: `curl -sk -u 'daily-triage:…' "$IX/wazuh-findings-v5-*/_count"`.
 
+### Server API user (optional)
+
+On 5.0 the dashboard's API user is **`wazuh-internal-client`**, no longer `wazuh-wui`; the password is still
+`WAZUH_MANAGER_WUI_PASSWORD` (wazuh-docker / wazuh-kubernetes `manager.env`). The old name gives
+`401 Invalid credentials`. The full-rights user is `wazuh` (`WAZUH_MANAGER_API_PASSWORD`). Check before you
+configure it:
+
+```sh
+curl -sk -o /dev/null -w '%{http_code}\n' -u 'wazuh-internal-client:WUI_PASSWORD' \
+  -X POST https://wazuh5-manager.example.internal:55000/security/user/authenticate
+```
+
+### Kubernetes network policies
+
+wazuh-kubernetes 5.0 ships `default-deny-all`; `indexer-ingress` opens 9200 only to the dashboard and the managers,
+`wazuh-api-ingress` opens 55000 only to the dashboard. Without extra rules the connection test shows
+`indexer query timed out after 30s`. Allow Occultera's namespace (here `occultera`) into the Wazuh namespace:
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: allow-occultera-to-indexer}
+spec:
+  podSelector: {matchLabels: {app: wazuh-indexer}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: occultera}}}]
+      ports: [{protocol: TCP, port: 9200}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: allow-occultera-to-api}
+spec:
+  podSelector: {matchLabels: {app: wazuh-manager, node-type: master}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: occultera}}}]
+      ports: [{protocol: TCP, port: 55000}]
+```
+
 ## 3. The environment entry
 
 ```yaml

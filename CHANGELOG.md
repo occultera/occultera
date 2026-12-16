@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+- **Wazuh 5.0 server API user.** The dashboard's API user is `wazuh-internal-client` on 5.0 (it was `wazuh-wui` on
+  4.x); its password is still `WAZUH_MANAGER_WUI_PASSWORD`. With the old name the connection test fails with
+  `401 Invalid credentials`. On Kubernetes, the upstream network policies (`default-deny-all`, `indexer-ingress`,
+  `wazuh-api-ingress`) also block Occultera from the indexer (9200) and the API (55000) until two allow rules are
+  added. [docs/wazuh5-setup.md](docs/wazuh5-setup.md)
+
 ## [1.0.2] — 2026-12-17
 
 Fixes from the 1.0.1 CI run; update from 1.0.0 or 1.0.1 without configuration changes. Helm chart 0.12.2.
