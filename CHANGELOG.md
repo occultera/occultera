@@ -5,11 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.2] — 2026-12-17
+
+Fixes from the 1.0.1 CI run; update from 1.0.0 or 1.0.1 without configuration changes. Helm chart 0.12.2.
+
 ### Fixed
 - **MCP tokens: the first use after a host start is recorded.** The "last used" throttle compared the clock with
   zero, and on a host up for less than five minutes the first use of a token was not written.
 - **Wazuh 5.x environments show a neutral "Wazuh 5.x" tag** in the top bar again (the 1.0.0 release had removed
   the old test-mode badge together with the tag).
+- CI: the golden report test follows the rule list added to the `new_high_rules` flag.
+
 ## [1.0.1] — 2026-12-17
 
 ### Fixed
