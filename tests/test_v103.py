@@ -37,7 +37,7 @@ def test_telemetry_message_only_for_type_errors_and_code_names():
         assert safe_message(e) == "'list' object has no attribute 'get'"
         assert check(error_event(e))["message"] == "'list' object has no attribute 'get'"
     try:
-        None + 1  # type: ignore[operator]
+        _ = None + 1  # type: ignore[operator]
     except TypeError as e:
         assert "'NoneType' and 'int'" in safe_message(e)
     assert safe_message(TypeError("unexpected value 'admin@example.com'")) == "unexpected value '…'"
