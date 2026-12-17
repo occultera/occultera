@@ -4,6 +4,8 @@
 
 *Find the signal in the dark.* Formerly **wazuh-daily-triage** — [why the new name](https://github.com/occultera/occultera/wiki/Name-and-Logo).
 
+**Website:** [occultera.dev](https://occultera.dev) · **Guides:** [Wazuh 5.0: what changes](https://occultera.dev/blog/wazuh-5-what-changes/) · [Migrating from Wazuh 4.x to 5.0](https://occultera.dev/blog/wazuh-5-migration-plan/) · [All Wazuh articles](https://occultera.dev/blog/)
+
 **Wazuh MCP server and AI alert triage, with GDPR / KVKK personal-data masking.** Connect Claude Desktop,
 Claude Code, Cursor or VS Code to your Wazuh through a read-only MCP server, or let Occultera watch and review
 your alerts itself. What sets it apart from a plain Wazuh MCP bridge: detected personal data is pseudonymised
