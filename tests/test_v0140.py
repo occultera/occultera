@@ -87,16 +87,16 @@ async def test_watch_prom_alerts():
     fresh = _al("KubePersistentVolumeFillingUp", "critical", "data", since=(NOW - timedelta(minutes=20)).isoformat())
     old = _al("etcdMembersDown", "critical", "openshift-etcd", since=(NOW - timedelta(hours=5)).isoformat())
     warn = _al("TargetDown", "warning", "erp", since=(NOW - timedelta(minutes=5)).isoformat())
-    sc = _scanner({"approd": AlertProm([fresh, old, warn]), "sftest": AlertProm(fail=True)})
+    sc = _scanner({"prod": AlertProm([fresh, old, warn]), "staging": AlertProm(fail=True)})
     evs = await sc.prom_alerts(NOW)
-    assert [e["key"] for e in evs] == ["promalert:approd:KubePersistentVolumeFillingUp:critical",
-                                       "promalert:approd:etcdMembersDown:critical"]
+    assert [e["key"] for e in evs] == ["promalert:prod:KubePersistentVolumeFillingUp:critical",
+                                       "promalert:prod:etcdMembersDown:critical"]
     assert evs[0]["severity"] == "critical" and not evs[0].get("still_firing") and evs[1]["still_firing"] is True
-    assert evs[0]["title"].startswith("[approd] KubePersistentVolumeFillingUp (critical) ×1 — data")
-    assert sc.errors and sc.errors[0].startswith("prom_alerts[sftest]")
-    sc = _scanner({"approd": AlertProm([fresh, old, warn])}, prom_alert_severities="critical, warning")
+    assert evs[0]["title"].startswith("[prod] KubePersistentVolumeFillingUp (critical) ×1 — data")
+    assert sc.errors and sc.errors[0].startswith("prom_alerts[staging]")
+    sc = _scanner({"prod": AlertProm([fresh, old, warn])}, prom_alert_severities="critical, warning")
     assert len(await sc.prom_alerts(NOW)) == 3
-    assert await _scanner({"approd": AlertProm([fresh])}, triggers={}).prom_alerts(NOW) == []
+    assert await _scanner({"prod": AlertProm([fresh])}, triggers={}).prom_alerts(NOW) == []
     w = WatchSettings()
     assert w.triggers["prom_alerts"] is False and w.prom_alert_severities == ["critical"]
     line = W.event_line(evs[0], "tr")
@@ -109,11 +109,11 @@ async def test_tool_prom_alerts():
     env = load_settings(os.path.join(ROOT, "config/demo.yaml")).environments[0]
     a = AlertProm([_al("TargetDown", "warning", "erp")])
     tb = ToolBox(env, FakeIndexer(alerts=[]), None, None,
-                 sources={"prometheus": a, "clusters": Clusters(sfkube=a, approd=AlertProm(fail=True))})
+                 sources={"prometheus": a, "clusters": Clusters(main=a, prod=AlertProm(fail=True))})
     r = await tb.prom_alerts({})
-    assert r["sfkube"]["counts"]["warning"] == 1 and r["sfkube"]["alerts"][0]["name"] == "TargetDown"
-    assert "error" in r["approd"]
-    assert list(await tb.prom_alerts({"cluster": "sfkube"})) == ["sfkube"]
+    assert r["main"]["counts"]["warning"] == 1 and r["main"]["alerts"][0]["name"] == "TargetDown"
+    assert "error" in r["prod"]
+    assert list(await tb.prom_alerts({"cluster": "main"})) == ["main"]
     assert "prom_alerts" in str(tb.specs())
 
 
@@ -160,7 +160,7 @@ async def test_explain_with_a_model(monkeypatch):
         def llm_for(self, env):
             return object()
 
-    RT._E.sources["clusters"] = Clusters(approd=RT._E.sources["prometheus"])
+    RT._E.sources["clusters"] = Clusters(prod=RT._E.sources["prometheus"])
     seen = {}
 
     async def fake_agent(llm, sysmsg, msgs, tb, steps):
@@ -168,8 +168,8 @@ async def test_explain_with_a_model(monkeypatch):
         return Res
     import app.agent.runner as runner
     monkeypatch.setattr(runner, "run_agent", fake_agent)
-    out = await pulse_ai.explain(RT(), "demo", "approd", "tr")
+    out = await pulse_ai.explain(RT(), "demo", "prod", "tr")
     assert out["ai"] is True and "Kafka" in out["md"] and out["counts"]["critical"] == 1
-    assert 'cluster="approd"' in seen["sys"] and "Turkish" in seen["sys"] and "KubePersistentVolumeFillingUp" in seen["usr"]
+    assert 'cluster="prod"' in seen["sys"] and "Turkish" in seen["sys"] and "KubePersistentVolumeFillingUp" in seen["usr"]
     assert seen["tools"] == ["prom_alerts", "prom_query", "prom_range"]
-    assert pulse_ai.cached("demo", "approd")["md"] == out["md"]
+    assert pulse_ai.cached("demo", "prod")["md"] == out["md"]

@@ -147,12 +147,12 @@ When one Wazuh watches several Kubernetes or OpenShift clusters, give each extra
 
 ```yaml
 sources:
-  prometheus: {name: sfkube, url: "http://prometheus.monitoring:9090"}
+  prometheus: {name: main, url: "http://prometheus.monitoring:9090"}
   prometheus_extra:
-    - name: approd                # a-z, 0-9, -; unique
-      url: https://thanos-querier-openshift-monitoring.apps.approd.example.com
-      bearer_token: ${APPROD_THANOS_TOKEN}
-      ca_file: /app/config/approd-ingress-ca.pem   # or verify_tls: false while testing
+    - name: ocp-prod                # a-z, 0-9, -; unique
+      url: https://thanos-querier-openshift-monitoring.apps.ocp-prod.example.com
+      bearer_token: ${OCP_PROD_THANOS_TOKEN}
+      ca_file: /app/config/ocp-prod-ingress-ca.pem   # or verify_tls: false while testing
 ```
 
 **OpenShift.** The Thanos Querier route needs a bearer token of a service account with the

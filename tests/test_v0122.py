@@ -285,10 +285,10 @@ def test_sources_several_clusters():
 
     from app.config import SourcesCfg
     from app.services import Clusters, clusters_of
-    s = SourcesCfg(prometheus={"url": "http://p:9090", "name": "sfkube"},
-                   prometheus_extra=[{"name": "approd", "url": "https://t1", "bearer_token": "x"},
+    s = SourcesCfg(prometheus={"url": "http://p:9090", "name": "main"},
+                   prometheus_extra=[{"name": "prod", "url": "https://t1", "bearer_token": "x"},
                                      {"name": "unused", "url": ""}])
-    assert s.prometheus_names() == ["sfkube", "approd"]
+    assert s.prometheus_names() == ["main", "prod"]
     assert SourcesCfg(prometheus_extra=[{"name": "a", "url": "https://t"}]).prometheus_names() == ["a"]
     for bad in ([{"url": "https://t"}], [{"name": "Bad Name", "url": "https://t"}],
                 [{"name": "default", "url": "https://t"}]):
@@ -305,12 +305,12 @@ async def test_egress_on_several_clusters():
     env = load_settings(os.path.join(ROOT, "config/demo.yaml")).environments[0]
     cfg = WatchSettings(enabled=True, triggers={"egress": True})
     sc = W.Scanner(env, FakeIndexer(alerts=[]), None, cfg, "en",
-                   clusters={"sfkube": FakeProm({("erp", "odoo"): 900 * MB}), "approd": DownProm(),
+                   clusters={"main": FakeProm({("erp", "odoo"): 900 * MB}), "prod": DownProm(),
                              "scprod": FakeProm({("shop", "web"): 2e9})})
     evs = await sc.egress(NOW - timedelta(minutes=5), NOW)
-    assert sorted(e["key"] for e in evs) == ["egress:scprod:shop/web", "egress:sfkube:erp/odoo"]
+    assert sorted(e["key"] for e in evs) == ["egress:scprod:shop/web", "egress:main:erp/odoo"]
     assert all(e["title"].startswith("[" + e["cluster"] + "] ") for e in evs)
-    assert sc.errors == ["egress[approd]: RuntimeError"]
+    assert sc.errors == ["egress[prod]: RuntimeError"]
     one = W.Scanner(env, FakeIndexer(alerts=[]), None, cfg, "en", prom=FakeProm({("erp", "odoo"): 900 * MB}))
     assert [e["key"] for e in await one.egress(NOW - timedelta(minutes=5), NOW)] == ["egress:erp/odoo"]
 
@@ -320,12 +320,12 @@ async def test_tools_pick_the_cluster():
     from app.services import Clusters
     env = load_settings(os.path.join(ROOT, "config/demo.yaml")).environments[0]
     a, b = FakeProm({}), FakeProm({})
-    tb = ToolBox(env, FakeIndexer(alerts=[]), None, None, sources={"prometheus": a, "clusters": Clusters(sfkube=a, approd=b)})
-    assert tb._prom({}) is a and tb._prom({"cluster": "approd"}) is b
+    tb = ToolBox(env, FakeIndexer(alerts=[]), None, None, sources={"prometheus": a, "clusters": Clusters(main=a, prod=b)})
+    assert tb._prom({}) is a and tb._prom({"cluster": "prod"}) is b
     try:
         tb._prom({"cluster": "nope"})
     except ValueError as e:
-        assert "approd" in str(e)
+        assert "prod" in str(e)
     else:
         raise AssertionError
     assert "cluster" in str(tb.specs())
@@ -348,12 +348,12 @@ def test_pulse_page_cluster_selector(monkeypatch):
 
     import app.services as S
     from app.main import app
-    monkeypatch.setattr(S, "clusters_of", lambda src: {"sfkube": PulseProm(kong=False), "approd": RouterProm(kong=False)})
+    monkeypatch.setattr(S, "clusters_of", lambda src: {"main": PulseProm(kong=False), "prod": RouterProm(kong=False)})
     P._CACHE.clear()
     with TestClient(app) as c:
         c.post("/login", data={"password": "pw"})
         c.post("/lang", data={"lang": "en"})
         r = c.get("/e/demo/pulse")
-        assert r.status_code == 200 and 'href="?c=approd"' in r.text and "Traefik" in r.text
-        r = c.get("/e/demo/pulse?c=approd")
+        assert r.status_code == 200 and 'href="?c=prod"' in r.text and "Traefik" in r.text
+        r = c.get("/e/demo/pulse?c=prod")
         assert r.status_code == 200 and "OpenShift router" in r.text and "4xx at ingress" in r.text

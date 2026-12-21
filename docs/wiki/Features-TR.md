@@ -147,12 +147,12 @@ Bir Wazuh birden çok Kubernetes ya da OpenShift kümesini izliyorsa her ek küm
 
 ```yaml
 sources:
-  prometheus: {name: sfkube, url: "http://prometheus.monitoring:9090"}
+  prometheus: {name: main, url: "http://prometheus.monitoring:9090"}
   prometheus_extra:
-    - name: approd                # a-z, 0-9, -; benzersiz
-      url: https://thanos-querier-openshift-monitoring.apps.approd.example.com
-      bearer_token: ${APPROD_THANOS_TOKEN}
-      ca_file: /app/config/approd-ingress-ca.pem   # ya da denerken verify_tls: false
+    - name: ocp-prod                # a-z, 0-9, -; benzersiz
+      url: https://thanos-querier-openshift-monitoring.apps.ocp-prod.example.com
+      bearer_token: ${OCP_PROD_THANOS_TOKEN}
+      ca_file: /app/config/ocp-prod-ingress-ca.pem   # ya da denerken verify_tls: false
 ```
 
 **OpenShift.** Thanos Querier route'u, `cluster-monitoring-view` cluster rolüne sahip bir service account'un
