@@ -22,7 +22,7 @@ from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
-from .wazuh.indexer import Indexer
+from .wazuh.indexer import Indexer, IndexerError
 
 KNOWLEDGE_KINDS = {
     "context": "Ortam bilgisi",
@@ -75,6 +75,22 @@ def now_iso() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
+class StoragePermissionError(IndexerError):
+    """The indexer user may not create or write Occultera's own indices (403/401 on ``<prefix>-*``)."""
+
+
+def _is_denied(e: Exception) -> bool:
+    return "authorization error 403" in str(e) or "authorization error 401" in str(e)
+
+
+def storage_denied(user: str, prefix: str, what: str, index: str, cause: Exception) -> StoragePermissionError:
+    return StoragePermissionError(
+        f"the indexer user {user or '(certificate)'} may not {what} {index}: Occultera keeps its reports and "
+        f"knowledge base in {prefix}-* and needs `indices_all` on `{prefix}-*` plus the cluster permission "
+        f"`indices:data/write/bulk` (OpenSearch checks every write against it). Add both to the user's role and "
+        f"run the connection test again — docs/permissions.md, section 1. Indexer answer: {str(cause)[:200]}")
+
+
 def new_id(prefix: str = "") -> str:
     return prefix + datetime.now(UTC).strftime("%Y%m%d%H%M%S") + "-" + uuid.uuid4().hex[:6]
 
@@ -99,6 +115,9 @@ class IndexStore:
 
     def _idx(self, kind: str) -> str:
         return f"{self.prefix}-{kind}"
+
+    def _user(self) -> str:
+        return str(getattr(getattr(self.ix, "ep", None), "username", "") or "")
 
     async def ensure(self):
         if self._ready:
@@ -144,14 +163,24 @@ class IndexStore:
                 created.setdefault(kind, man.get("created_at") or now)
                 continue
             was_there = kind in created or (kind in LEGACY_KINDS and not fresh)
-            await self.ix.create_index(self._idx(kind), {"settings": _SETTINGS, "mappings": mapping})
+            try:
+                await self.ix.create_index(self._idx(kind), {"settings": _SETTINGS, "mappings": mapping})
+            except IndexerError as e:
+                if _is_denied(e):
+                    raise storage_denied(self._user(), self.prefix, "create the index", self._idx(kind), e) from e
+                raise
             created[kind] = now
             if was_there and not any(x["kind"] == kind and not x.get("acknowledged") for x in lost):
                 lost.append({"kind": kind, "index": self._idx(kind), "detected_at": now, "acknowledged": None})
         new = {"created": created, "lost": lost[-50:], "created_at": man.get("created_at") or now,
                "initialised_at": now if fresh else man.get("initialised_at")}
         if new != {k: man.get(k) for k in new}:
-            await self._save_manifest(new)
+            try:
+                await self._save_manifest(new)
+            except IndexerError as e:
+                if _is_denied(e):
+                    raise storage_denied(self._user(), self.prefix, "write to", self._idx("settings"), e) from e
+                raise
         self._ready = True
         self.health = {"fresh": fresh, "initialised_at": new["initialised_at"], "since": new["created_at"],
                        "checked_at": now,

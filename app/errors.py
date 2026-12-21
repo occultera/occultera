@@ -31,7 +31,8 @@ def classify(e: BaseException) -> str:
     text = str(e).lower()
     if "timeout" in name.lower() or "timed out" in text:
         return "timeout"
-    if name not in ("IndexerError", "WazuhAPIError", "SourceError"):
+    known = {c.__name__ for c in type(e).__mro__}     # subclasses (StoragePermissionError) count as their base
+    if not known & {"IndexerError", "WazuhAPIError", "SourceError"}:
         return "internal"
     if "cannot reach" in text:
         return "unreachable"

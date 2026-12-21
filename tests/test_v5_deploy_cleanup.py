@@ -93,3 +93,27 @@ def test_package_loader_never_shells_out():
     from app.wazuh.v5 import package
     src = inspect.getsource(package)
     assert "subprocess" not in src and "kubectl" not in src and "timeout=" in src
+
+
+async def test_storage_403_names_the_missing_permission():
+    """Telemetry 0.21.1: a new installation failed with a bare 403 while creating its own indices."""
+    import pytest
+
+    from app.errors import classify
+    from app.store import IndexStore, StoragePermissionError
+    from app.wazuh.indexer import IndexerError
+
+    class Ix:
+        ep = type("Ep", (), {"username": "occ"})()
+
+        async def index_exists(self, index):
+            return False
+
+        async def create_index(self, index, body):
+            raise IndexerError(f"indexer authorization error 403 /{index}: no permissions for [indices:admin/create]")
+
+    with pytest.raises(StoragePermissionError) as e:
+        await IndexStore(Ix(), "occ").verify()
+    msg = str(e.value)
+    assert "occ-*" in msg and "indices_all" in msg and "indices:data/write/bulk" in msg and "user occ" in msg
+    assert classify(e.value) == "auth"

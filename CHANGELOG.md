@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- **A missing storage permission is named instead of a bare 403.** When the indexer user may not create or write
+  Occultera's own indices (`<storage_prefix>-*`), the error now says which user, which index, and that the role
+  needs `indices_all` on `<storage_prefix>-*` plus the cluster permission `indices:data/write/bulk`
+  ([docs/permissions.md](docs/permissions.md)). Error reports showed new installations stopping here.
+
 ## [1.1.0] — 2026-12-21
 
 Wazuh 5.x custom rules can be changed from Occultera: an exception on a live rule, end to end in the UI. Update
