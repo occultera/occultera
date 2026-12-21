@@ -897,3 +897,55 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (x) { out.textContent = tr("error") + " " + x.message; }
   });
 });
+
+
+// Wazuh 5.x rules page: "Add exception" — fields from the rule's findings → what would it do → proposal
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("[data-xform]");
+  if (!form) return;
+  const base = form.dataset.api;
+  const out = form.querySelector("[data-xout]");
+  let ruleId = "";
+  const selection = () => {
+    const sel = {};
+    form.querySelectorAll("[data-xval]:checked").forEach(c => {
+      const f = c.dataset.xfield;
+      sel[f] = sel[f] === undefined ? c.value : [].concat(sel[f], c.value);
+    });
+    return sel;
+  };
+  const open = async id => {
+    ruleId = id;
+    form.hidden = false;
+    out.innerHTML = "";
+    form.querySelector("[data-xfields]").innerHTML = `<p class="muted">${escapeHtml(tr("rd_working"))}</p>`;
+    form.scrollIntoView({ behavior: "smooth" });
+    try {
+      const s = await api(base + "/suggest", "POST", { rule_id: id });
+      const t = s.target;
+      form.querySelector("[data-xtarget]").innerHTML = `<p>${escapeHtml(tr("x_target").replace("{title}", t.title || "")
+        .replace("{n}", s.total).replace("{d}", s.days))}</p><pre class="code">${escapeHtml(s.rule)}</pre>`;
+      form.querySelector("[data-xfields]").innerHTML = s.fields.length ? s.fields.map(f =>
+        `<fieldset class="xf"><legend><code>${escapeHtml(f.field)}</code></legend>${f.values.map(v =>
+          `<label class="small"><input type="checkbox" data-xval data-xfield="${escapeHtml(f.field)}" value="${escapeHtml(v.value)}"
+            ${f.fixed ? "checked" : ""}> ${escapeHtml(v.value)} <span class="muted">(${v.n})</span></label>`).join(" ")}</fieldset>`).join("")
+        : `<p class="muted">${escapeHtml(tr("x_none"))}</p>`;
+    } catch (e) { form.querySelector("[data-xfields]").innerHTML = `<p class="bad">${escapeHtml(e.message)}</p>`; }
+  };
+  document.querySelectorAll("[data-xopen]").forEach(b => b.addEventListener("click", () => open(b.dataset.xopen)));
+  if (form.dataset.pick) open(form.dataset.pick);
+  form.querySelector("[data-xwhatif]").addEventListener("click", async () => {
+    try {
+      const w = await api(base + "/whatif", "POST", { rule_id: ruleId, selection: selection() });
+      out.innerHTML = `<p>${escapeHtml(tr("x_wi").replace("{d}", w.days).replace("{drop}", w.dropped).replace("{total}", w.total)
+        .replace("{high}", w.dropped_high).replace("{kept}", w.kept))}</p>`
+        + (w.warnings.length ? `<ul class="warn">${w.warnings.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : "");
+    } catch (e) { out.innerHTML = `<p class="bad">${escapeHtml(e.message)}</p>`; }
+  });
+  form.querySelector("[data-xsave]").addEventListener("click", async () => {
+    try {
+      await api(base + "/new", "POST", { rule_id: ruleId, selection: selection(), name: form.querySelector("[name=xname]").value });
+      out.innerHTML = `<p class="good">✓ ${escapeHtml(tr("x_done"))} <a href="${escapeHtml(form.dataset.kpage)}">→</a></p>`;
+    } catch (e) { out.innerHTML = `<p class="bad">${escapeHtml(e.message)}</p>`; }
+  });
+});

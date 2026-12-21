@@ -175,13 +175,32 @@ QUERIES_V5 = """## Queries (Wazuh 5.x)
 
 
 RULES_V5 = """## Rule drafts (Wazuh 5.x)
-- Detection on this server runs on Wazuh 5.x rules (Sigma-style, in the indexer). The standard ruleset cannot be
-  changed from here: a draft ADDS a custom rule. To quiet a noisy standard rule, propose
-  `propose_knowledge(kind="baseline")` with its rule ID: what is routine (agents, paths, users, commands) and what
-  would be abnormal. Reports and the watch then treat it as known noise once a person approves it. The change the
-  standard rule itself needs goes to Wazuh: describe it with `propose_knowledge(kind="request")`.
-- Never propose disabling a standard integration or its detector, or an event filter, to quiet one rule: they
-  silence dozens of rules or drop the events themselves.
+- Detection on this server runs on Wazuh 5.x rules (Sigma-style, in the indexer). Standard rules are READ-ONLY:
+  there is no `if_sid` child rule and no `overwrite` — never propose "a child rule that lowers the level" (4.x
+  habit). First call `rule_info` with the finding's rule id: it says whether the rule is CUSTOM (yours, in the
+  custom space) or standard, shows its live detection, its existing `filter_*` selections and drift.
+- A noisy CUSTOM rule: do not propose a new rule. Check that no existing filter already covers the routine (and
+  whether a fix is only in the package file — drift), try the filter with `simulate_exception`, then propose
+  `propose_knowledge(kind="rule_exception", rule_id=<finding rule id>, filter_name=<short_name>,
+  filter={<field>: <value>, …})`. Use the narrowest fields the routine shares (`user.name`,
+  `orchestrator.namespace`, `orchestrator.resource.name`, `http.request.method`, `url.path` …) and only field
+  names that exist in the events (`validate_rule` checks them). Occultera adds `filter_<name>` with
+  `and not filter_<name>`, picks real logtest events itself and shows the person what it would drop.
+- A noisy STANDARD rule (read-only) — pick ONE of these, in this order:
+  1. Known, harmless routine (the same agents, services, users, commands every day): propose
+     `propose_knowledge(kind="baseline")` with its rule ID — what is routine and what would be abnormal. Reports
+     and the watch then treat it as known noise once a person approves it; the findings stay stored (evidence).
+  2. The rule is useful but noisy in a narrow, nameable case: propose `kind="rule_draft"` with a COPY of the
+     standard rule that excludes that case (`condition: selection and not routine`) and, if right, a lower
+     `level`, plus `replaces: [<standard rule id>]` and tests (one event it must still match, one routine event
+     it must not). Deployment only adds the copy; the person switches the standard rule off in its detector by
+     hand — say so in the body.
+  3. Pure plumbing events that no rule should ever see (e.g. a systemd timer's start/stop of a named service):
+     propose `kind="request"` titled "Event filter (manual): …" with the narrowest condition (agent, service,
+     user, command) and the rule IDs it quiets. Occultera does not deploy filters; a person writes it in the
+     custom space. Never propose an event filter that names only a rule, a whole integration or a log source.
+- Never propose disabling a standard integration or its detector: that silences dozens of rules. The change a
+  standard rule itself needs upstream goes to Wazuh as `kind="request"`.
 - For a `detection_gap`, propose `propose_knowledge(kind="rule_draft")` with the rule in `rule` as YAML:
   `title`, `description`, `logsource: {category: …}`, `detection` (named selections and a `condition`), `level`
   (informational | low | medium | high | critical) and `tags` (dotted only: `attack.credential-access`,

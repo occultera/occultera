@@ -46,6 +46,7 @@ from .specs import (  # noqa: F401 - re-exported for app.mcp, app.reporting, app
     TIME_PROPS,
     _obj,
 )
+from .tools_v5 import RuleToolsV5
 
 MAX_RESULT_CHARS = 14000
 log = logging.getLogger("wdt")
@@ -53,7 +54,7 @@ log = logging.getLogger("wdt")
 ToolMode = Literal["triage", "tools", "mcp"]
 
 
-class ToolBox(SourceTools):
+class ToolBox(RuleToolsV5, SourceTools):
     def __init__(self, env: Environment, ix: Indexer, api: WazuhAPI | None, repo: Repo,
                  mode: ToolMode = "tools", run_id: str | None = None, sources: dict | None = None):
         self.env = env
@@ -82,6 +83,9 @@ class ToolBox(SourceTools):
         if not sc.can("rule_simulate"):
             for n in ("validate_rule_xml", "simulate_rule"):
                 self._handlers.pop(n)
+            # 5.x counterparts: Sigma check with live field names, the live rule, an exception's effect
+            self._handlers.update({"validate_rule": self.validate_rule, "rule_info": self.rule_info_v5,
+                                   "simulate_exception": self.simulate_exception})
         if api:
             self._handlers["agent_info"] = self.agent_info
             if sc.can("logtest"):
@@ -104,7 +108,13 @@ class ToolBox(SourceTools):
     # ------------------------------------------------------------- schemas
     def specs(self) -> list[dict]:
         v5 = schema_for(self.env).version == 5
-        return [PROPOSE_V5 if v5 and n == "propose_knowledge" else SPECS[n] for n in self._handlers if n in SPECS]
+        def spec(n: str) -> dict:
+            if v5 and n == "propose_knowledge":
+                return PROPOSE_V5
+            if v5 and n == "rule_info":
+                return SPECS["rule_info_v5"]
+            return SPECS[n]
+        return [spec(n) for n in self._handlers if n in SPECS]
 
     async def call(self, name: str, args: dict) -> str:
         bind(self.env)
@@ -362,6 +372,8 @@ class ToolBox(SourceTools):
         if len(self.proposals) >= 10:
             return {"error": "at most 10 proposals per run"}
         extra = {}
+        if kind == "rule_exception":
+            return await self.propose_exception(a)
         if kind == "rule_draft" and schema_for(self.env).version == 5:   # Sigma-style YAML + real test events
             from ..wazuh.v5.drafts import proposal
             bind(self.env)              # the test queries are guarded with this environment's (5.x) field names

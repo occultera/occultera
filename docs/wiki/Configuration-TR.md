@@ -223,6 +223,7 @@ environments:
       file: wdt_rules.xml
       id_min: 100000
       id_max: 119999
+      # package_dir: /rules   # Wazuh 5.x, optional: your Sigma packages (read-only) for the drift view
 ```
 
 Yalnızca YAML'da bulunan ortam seçenekleri (tek ortam modunda `.env` karşılığı yok): `run_retention_days`,

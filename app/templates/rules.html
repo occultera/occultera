@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ _('ru.title') }} · {{ env.name }}{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div class="titles"><div class="eyebrow">{{ env.name }}</div><h1>{{ _('ru.title') }}</h1>
+    <div class="sub">{{ _('ru.intro') }}</div></div>
+</div>
+{% if not v5 %}<div class="card"><p>{{ _('ru.only5') }}</p></div>
+{% elif not dr %}<div class="card"><p class="bad">{{ _('ru.error') }}</p></div>
+{% else %}
+{% if dr.warnings %}<div class="card warn"><b>{{ _('ru.drift') }}</b><ul>{% for w in dr.warnings %}<li>{{ w }}</li>{% endfor %}</ul></div>{% endif %}
+
+<div class="card table-card">
+  <h2 class="pad">{{ _('ru.custom') }}</h2>
+  <div class="scrollx"><table class="tbl">
+    <tr><th>{{ _('ru.c.rule') }}</th><th>{{ _('ru.c.ids') }}</th><th>{{ _('ru.c.spaces') }}</th><th>{{ _('ru.c.filters') }}</th><th></th></tr>
+    {% for r in dr.rules %}
+    <tr data-xrule="{{ r.content_id }}">
+      <td>{{ r.title or '—' }}</td>
+      <td class="small"><code>{{ r.content_id }}</code>{% if r.sigma_id %}<br>Sigma <code>{{ r.sigma_id }}</code>{% endif %}</td>
+      <td class="small">{% for sp in ('draft', 'test', 'custom') %}{{ sp }} <code>{{ r.hashes[sp] or '—' }}</code>{% if not loop.last %} · {% endif %}{% endfor %}
+        {% if not r.in_sync %}<br><span class="pill amber">{{ _('ru.unsynced') }}</span>{% endif %}</td>
+      <td class="small">{{ r.filters|join(', ') or '—' }}</td>
+      <td class="nowrap">{% if r.live and can.knowledge %}<button class="btn small" data-xopen="{{ r.content_id }}">{{ _('ru.add') }}</button>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  <p class="small muted pad">{{ _('ru.pending', d=dr.pending.draft, t=dr.pending.test) }}</p>
+</div>
+
+{% if dr.package %}<div class="card">
+  <h2>{{ _('ru.package') }} <code class="small">{{ dr.package_dir }}</code></h2>
+  {% for key in ('differs', 'not_live', 'not_in_files') %}{% if dr.package[key] %}
+  <p><b>{{ _('ru.pk.' ~ key) }}</b></p><ul class="small">{% for x in dr.package[key] %}
+    <li>{{ x.title }}{% if x.file %} — <code>{{ x.file }}</code>{% endif %}{% if x.only_in_file %} · {{ _('ru.pk.only_file') }}: {{ x.only_in_file|join(', ') }}{% endif %}{% if x.only_live %} · {{ _('ru.pk.only_live') }}: {{ x.only_live|join(', ') }}{% endif %}</li>{% endfor %}</ul>
+  {% endif %}{% endfor %}
+  {% if not (dr.package.differs or dr.package.not_live or dr.package.not_in_files) %}<p class="good">{{ _('ru.pk.same') }}</p>{% endif %}
+</div>{% endif %}
+
+<div class="card" data-xform data-api="/api/e/{{ env.id }}/k/exception" data-kpage="/e/{{ env.id }}/k?kind=rule_exception" data-pick="{{ pick }}" hidden>
+  <h2>{{ _('ru.x.title') }}</h2>
+  <div data-xtarget class="small"></div>
+  <p class="small muted">{{ _('ru.x.help') }}</p>
+  <div data-xfields></div>
+  <div class="row"><label>{{ _('ru.x.name') }} <input name="xname" placeholder="argocd_sync" pattern="[a-z0-9_]{1,40}"></label></div>
+  <div class="row"><button class="btn small" data-xwhatif>{{ _('ru.x.whatif') }}</button>
+    <button class="btn small primary" data-xsave>{{ _('ru.x.save') }}</button></div>
+  <div data-xout></div>
+</div>
+{% endif %}
+{% endblock %}

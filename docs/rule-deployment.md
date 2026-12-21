@@ -215,9 +215,69 @@ user needs more than the REST actions — a dedicated role, for example `occulte
 
 | Kind | Permissions |
 |---|---|
-| Cluster | `cluster:admin/content_manager/*`, `cluster:monitor/content_manager/*`, `cluster:admin/opensearch/securityanalytics/*`, `cluster_composite_ops`, `indices:data/read/scroll`, `indices:data/read/scroll/clear` |
+| Cluster | `cluster:admin/content_manager/*`, `cluster:monitor/content_manager/*`, `cluster:admin/opensearch/securityanalytics/*`, `cluster:admin/wazuh/securityanalytics/*`, `cluster_composite_ops`, `indices:data/read/scroll`, `indices:data/read/scroll/clear` |
 | `wazuh-threatintel-*`, `.opensearch-sap-*` | `read`, `crud`, `create_index`, `indices:admin/exists`, `indices:admin/get`, `indices:admin/mapping/put`, `indices:admin/refresh*`, `indices:admin/aliases/get` |
 | `wazuh-events-v5-*` | `read`, `indices:admin/mappings/get`, `indices:admin/resolve/index` (Security Analytics refuses a detector whose user cannot read its sources) |
 
+On 5.0.0 GA the detector step fails without `cluster:admin/wazuh/securityanalytics/*`, for example:
+
+```
+indexer authorization error 403 /_plugins/_security_analytics/detectors: no permissions for
+[cluster:admin/wazuh/securityanalytics/logtype/write] and User [name=occultera-deploy, backend_roles=[], ...]
+```
+
+**Creating the user.** `python -m app.setup deploy-user --env <id>` creates (or updates) the role above, the
+user from `rule_deploy.username`/`password` and the role mapping, then checks the result with
+`_plugins/_security/authinfo`. The indexer admin comes from `OCCULTERA_INDEXER_ADMIN_USER` and
+`OCCULTERA_INDEXER_ADMIN_PASSWORD`; no password is printed. The connection test (`python -m app.check`, and the
+button in the UI) has a "rule deploy" line on 5.x environments with deployment enabled: it reports the user's
+roles and names any missing permission when the role can be read.
+
 With `crud` on `wazuh-threatintel-*` this user could also change the standard ruleset directly: keep its password
 as safe as the indexer admin's and do not reuse it elsewhere.
+
+## Exceptions on existing custom rules (Wazuh 5.x)
+
+A noisy **custom** rule (one of your packages, or one Occultera deployed) is quieted by adding to it, not by a
+second rule. **Rules → Add exception** (or **Add exception** on the noise map):
+
+1. Occultera resolves the rule behind the finding — the Security Analytics id the finding carries, its Content
+   Manager id, Sigma id, integration and (with `rule_deploy.package_dir`) its file — and lists the fields its
+   findings of the last 14 days share. Values shared by all of them are pre-selected; narrow them down.
+2. **What would it do?** shows how many findings the filter would have dropped, how many of them were high or
+   critical, and warns when it covers more than one user, namespace or agent, or more than half of the rule.
+3. **Create the proposal** stores a `rule_exception` with the new rule (`filter_<name>` plus
+   `and not filter_<name>`; nothing else changes), two real events for the logtest and the numbers above.
+4. **Approve and deploy** (type the filter name): the rule is updated in place in the draft space of its own
+   integration, promoted to test, replayed through logtest (the routine event must no longer match, the other
+   must), promoted to custom; then the live copy must carry the filter and an enabled detector must run the
+   rule — the detector is only checked, never rewritten, because it runs the integration's other rules too.
+   On failure the version before is put back. A rule that was changed by someone else since the proposal is
+   refused: propose again from the current rule.
+5. **Verify**: no new finding for the routine since the deployment, the rule's other findings go on.
+   **Remove from Wazuh** puts the version before back.
+
+Standard rules stay read-only: for those use a baseline, a quieter copy (`replaces`), or a manual event filter
+request.
+
+## Drift (Wazuh 5.x)
+
+The **Rules** page shows, per custom rule, a content hash in draft, test and custom, and the changes waiting for
+a promote in draft and test. With `rule_deploy.package_dir` set to a directory with your Sigma YAML (mounted
+read-only), it also lists rules whose file differs from the live rule (with the selections only in the file or
+only live), rules in the files that are not live and live rules that are in no file.
+
+```yaml
+rule_deploy:
+  enabled: true
+  username: occultera-deploy
+  password: ${OCCULTERA_DEPLOY_PASSWORD}
+  package_dir: /rules        # optional: your Sigma packages, mounted read-only
+```
+
+## When a deployment fails and its rollback fails too
+
+The draft shows **Deploy failed — content left behind**. **Clean up leftovers** removes this draft's rules (all
+that its integration lists) and integration from draft, test and custom, and checks every space; the commands
+view lists the same calls for doing it by hand. A clean-up leaves the draft open, so it can be fixed and
+deployed again. For an exception, the clean-up puts the rule's version before back.

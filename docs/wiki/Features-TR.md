@@ -33,6 +33,13 @@ Dağıtım kullanıcısının tam RBAC politikası
 belgesindedir. Her dağıtım ve geri alma denetim kaydına yazılır; `notify.on_rule_deploy: true` ise bildirim de
 gider. **Verify**, dağıtılan kuralın canlı alarmlarda gerçekten tetiklendiğini sonradan kontrol eder.
 
+### Wazuh 5.x: özel kurallara istisna (1.1)
+
+**Kurallar → İstisna ekle**: kural bulgularının ortak alanları, filtrenin 14 günde neyi düşüreceği, canlı kurala
+`filter_<ad>` ekleyen bir `rule_exception` önerisi, gerçek olaylarla logtest, detector kontrolü, geri alma ve
+**Doğrula**. Aynı sayfa draft, test, custom ve paket dosyalarınız arasındaki sapmayı da gösterir.
+[Kural yaşam döngüsü](Rule-Lifecycle-TR)
+
 ## Ne olurdu? (taslağı geçmişe karşı denemek)
 
 Her kural taslağında **Ne olurdu? (14 gün)** düğmesi vardır. Taslağı, üst kurallarının (`if_sid`) son 14 gündeki

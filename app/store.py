@@ -32,6 +32,7 @@ KNOWLEDGE_KINDS = {
     "request": "Request / note for next run",
     "answer": "Soruya cevap",
     "rule_draft": "Rule draft",
+    "rule_exception": "Rule exception",
     "lesson": "Lesson learned",
 }
 KNOWLEDGE_STATUS = ("active", "proposed", "closed", "rejected")

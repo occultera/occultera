@@ -94,6 +94,18 @@ class DiagnosticsMixin:
                     return f"{len(found)} of {n} fields missing (optional): {drift.summary(found)}"
                 return f"{n} fields as in Wazuh {drift.REFERENCE_RELEASE()}"
             await step("schema", schema())
+            if env.rule_deploy.enabled:
+                async def deploy_user():
+                    from .wazuh.indexer import Indexer
+                    from .wazuh.v5 import deployuser
+                    cfg = env.rule_deploy
+                    ix = Indexer(env.indexer.model_copy(update={"username": cfg.username, "password": cfg.password}))
+                    try:
+                        return await deployuser.check(ix)
+                    finally:
+                        await ix.close()
+                if not getattr(self, "demo", False):
+                    await step("rule deploy", deploy_user())
         src = rt.sources
         from .services import clusters_of
         many = len(clusters_of(src)) > 1

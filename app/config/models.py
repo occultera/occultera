@@ -251,6 +251,9 @@ class RuleDeployCfg(BaseModel):
     # reproduced, is not deployed automatically. Set require_tests: true to enforce samples for every draft.
     require_tests: bool = False
     allow_inconclusive: bool = False     # true = an unreproducible sample is still deployed (with a warning)
+    # Wazuh 5.x: a directory (mounted read-only) with the Sigma YAML of your custom rule packages; Occultera maps
+    # live rules to their files and lists what differs between the files and the live rules (drift)
+    package_dir: str | None = None
 
     @field_validator("file")
     @classmethod

@@ -220,6 +220,23 @@ class ContentManager:
         r = await self.ix.request("POST", f"{SA}/detectors", body)
         return str(r["_id"])
 
+    async def detectors_running(self, rule_id: str) -> list[str]:
+        """Names of the enabled detectors (any integration) that run custom rule ``rule_id``."""
+        r = await self.ix.request("POST", SA + "/detectors/_search", {"size": 200, "query": {"match_all": {}}})
+        out = []
+        for h in (r or {}).get("hits", {}).get("hits", []):
+            s = h.get("_source") or {}
+            ids = [c.get("id") for i in s.get("inputs") or [] for c in (i.get("detector_input") or {}).get("custom_rules") or []]
+            if s.get("enabled") and rule_id in ids:
+                out.append(str(s.get("name") or h.get("_id")))
+        return out
+
+    async def rule_doc(self, rule_id: str, space: str) -> dict | None:
+        r = await self.ix.search(RULES_INDEX, {"size": 1, "query": {"bool": {"filter": [
+            {"term": {"document.id": rule_id}}, {"term": {"space.name": space}}]}}})
+        hits = r["hits"]["hits"]
+        return (hits[0]["_source"].get("document") or {}) if hits else None
+
     async def detector_rules(self) -> list[str]:
         cur = await self.detector()
         if not cur or not cur[1].get("enabled"):

@@ -132,7 +132,7 @@ def field(name: str, extra: list[str] | None = None) -> str:
     f = to_logical(raw)                     # a caller holding the physical name of this schema is fine too
     if not _allowed(f, extra):
         five = getattr(current(), "query_fields", frozenset())
-        if raw in five:
+        if raw in five or (five and raw.startswith(getattr(current(), "query_prefixes", ()))):
             return raw
         more = " On Wazuh 5.x also e.g. process.command_line, event.action, user.effective.name." if five else ""
         raise QueryError(f"field {f!r} is not allow-listed for queries; use e.g. rule.id, agent.name, "

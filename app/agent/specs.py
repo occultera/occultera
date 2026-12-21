@@ -196,6 +196,16 @@ PROPOSE_V5 = {"name": "propose_knowledge", "description":
                         "rule": {"type": "string", "description": "rule_draft only: Sigma-style YAML (title, "
                                  "description, logsource, detection with condition, level, tags) using Wazuh 5.x "
                                  "field names"},
+                        "rule_id": {"type": "string", "description": "rule_exception only: the finding's rule "
+                                    "id (wazuh.rule.id) of a CUSTOM rule"},
+                        "filter_name": {"type": "string", "description": "rule_exception only: short name, "
+                                        "lower-case letters/digits/_ (e.g. argocd_sync) — becomes filter_<name>"},
+                        "filter": {"type": "object", "description": "rule_exception only: the routine as a Sigma "
+                                   "selection over Wazuh 5.x fields, e.g. {\"user.name\": \"system:serviceaccount:"
+                                   "argocd:argocd-application-controller\", \"orchestrator.namespace\": \"apps\"}"},
+                        "replaces": {"type": "array", "items": {"type": "string"}, "description": "rule_draft "
+                                     "only: standard rule id(s) this draft is a quieter copy of. The person "
+                                     "switches them off by hand after deploying; needs a match and a no_match test"},
                         "tests": {"type": "array", "description": "rule_draft only: real events to replay",
                                   "items": _obj({
                                       "query": {"type": "string", "description": "Lucene query over Wazuh 5.x event "
@@ -204,6 +214,22 @@ PROPOSE_V5 = {"name": "propose_knowledge", "description":
                                       "expect": {"type": "string", "enum": ["match", "no_match"]}},
                                       ["query", "expect"])}},
                        ["kind", "title"])}
+
+
+# Wazuh 5.x rule tools (the counterparts of validate_rule_xml / simulate_rule / rule_info)
+SPECS["validate_rule"] = {"name": "validate_rule", "description":
+    "Wazuh 5.x: check a Sigma-style YAML rule (syntax, levels, tags, regex limits) and that every field exists "
+    "in the event mapping (an unknown field gets the closest mapped one, e.g. url.original → url.path).",
+    "parameters": _obj({"rule": {"type": "string"}}, ["rule"])}
+SPECS["rule_info_v5"] = {"name": "rule_info", "description":
+    "Wazuh 5.x: the live custom rule behind finding rule ids — Content Manager / Sigma ids, integration, package "
+    "file, its detection and existing filter_* selections, and drift (draft/test/custom/package differ). Standard "
+    "rules answer custom=false.", "parameters": _obj({"rule_ids": {"type": "array", "items": {"type": "string"}}},
+                                                       ["rule_ids"])}
+SPECS["simulate_exception"] = {"name": "simulate_exception", "description":
+    "Wazuh 5.x: what a filter on a custom rule would have dropped in the last 14 days (dropped / kept, how many "
+    "high or critical, warnings when it is broad). Use it before proposing kind=rule_exception.",
+    "parameters": _obj({"rule_id": {"type": "string"}, "filter": {"type": "object"}}, ["rule_id", "filter"])}
 
 
 def mixed_spec(a: dict, b: dict) -> dict:

@@ -39,6 +39,8 @@ from .reporting import _compact, _fmt_local, _neg_ts, flags_only_report, normali
 from .reporting import demo_enabled as demo_enabled
 from .review import ReviewMixin
 from .ruledeploy import RuleDeployMixin
+from .ruledrift import RuleDriftMixin
+from .ruleexception import RuleExceptionMixin
 from .runs import RunMixin
 from .scheduler import SchedulerMixin
 from .services import EnvRuntime
@@ -57,7 +59,7 @@ __all__ = ["Runtime", "EnvRuntime", "build_sources", "demo_enabled", "normalize_
            "_fmt_local", "_neg_ts", "flags_only_report", "UTC"]
 
 
-class Runtime(KnowledgeIOMixin, RunMixin, ExternalMixin, ReviewMixin, RuleDeployMixin, IncidentMixin, DiagnosticsMixin,
+class Runtime(KnowledgeIOMixin, RunMixin, ExternalMixin, ReviewMixin, RuleDeployMixin, RuleExceptionMixin, RuleDriftMixin, IncidentMixin, DiagnosticsMixin,
               WatchMixin, AdminMixin, BackupMixin, WeeklyMixin, SchedulerMixin):
     def __init__(self, settings: Settings, demo: bool = False):
         self.settings = settings
@@ -98,6 +100,8 @@ class Runtime(KnowledgeIOMixin, RunMixin, ExternalMixin, ReviewMixin, RuleDeploy
                 store = IndexStore(ix, e.storage_prefix)
             self.envs[e.id] = EnvRuntime(e, ix, api, store)
             adapt_clients(self.envs[e.id])   # wazuh_version: 5 reads through the 5.x adapters; 4.x unchanged
+        from .ruleexception import register
+        register(self)                       # the AI's rule_exception / 5.x rule tools reach this runtime
 
     # ------------------------------------------------------------ helpers
     def llm_cfg(self, env: Environment) -> LLMConfig:

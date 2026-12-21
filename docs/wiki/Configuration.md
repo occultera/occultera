@@ -223,6 +223,7 @@ environments:
       file: wdt_rules.xml
       id_min: 100000
       id_max: 119999
+      # package_dir: /rules   # Wazuh 5.x, optional: your Sigma packages (read-only) for the drift view
 ```
 
 Per-environment options that only exist in YAML (no `.env` equivalent in single-environment mode):

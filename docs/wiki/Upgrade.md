@@ -70,6 +70,15 @@ you took before the upgrade.
 
 ## Version notes
 
+### 1.1.0 (from 1.0.x)
+
+- **No configuration change.** Replace the image (Kustomize `newTag` / `?ref=v1.1.0`, Helm chart 0.13.0).
+- **Wazuh 5.x with rule deployment:** the deploy role needs `cluster:admin/wazuh/securityanalytics/*` on 5.0.0 GA.
+  Run `python -m app.setup deploy-user --env <id>` once (indexer admin in `OCCULTERA_INDEXER_ADMIN_USER` /
+  `OCCULTERA_INDEXER_ADMIN_PASSWORD`), or add the permission by hand; the connection test names what is missing.
+- **New:** exceptions on custom 5.x rules and the **Rules** page. Optional `rule_deploy.package_dir` (your Sigma
+  packages, mounted read-only) adds the comparison with the files.
+
 ### 1.0.2 (from 0.21.x, 1.0.0 or 1.0.1)
 
 - **No configuration change for Wazuh 4.x environments.** Replace the image (Kustomize `newTag` / `?ref=v1.0.2`,

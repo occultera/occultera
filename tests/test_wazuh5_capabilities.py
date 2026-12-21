@@ -26,8 +26,10 @@ def _toolbox(version):
 def test_ai_tools_follow_the_capabilities():
     four, five = _toolbox("4"), _toolbox("5")
     assert XML_TOOLS | API_RULE_TOOLS | {"agent_info"} <= four
-    assert not (XML_TOOLS | API_RULE_TOOLS) & five and "agent_info" in five
-    assert four - five == XML_TOOLS | API_RULE_TOOLS
+    assert not XML_TOOLS & five and "logtest" not in five and "agent_info" in five
+    assert four - five == XML_TOOLS | {"logtest"}
+    # 5.x counterparts: Sigma check with live fields, the live custom rule (rule_info), an exception's effect
+    assert {"validate_rule", "rule_info", "simulate_exception"} <= five and not {"validate_rule", "simulate_exception"} & four
 
 
 def test_deploy_ready_per_version():

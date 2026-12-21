@@ -33,6 +33,13 @@ The deploy user's exact RBAC policy is in
 Every deploy and undeploy is audited and, with `notify.on_rule_deploy: true`, notified. **Verify** later
 checks live alerts to confirm that a deployed rule really fires.
 
+### Wazuh 5.x: exceptions on custom rules (1.1)
+
+**Rules → Add exception**: the fields a rule's findings share, what a filter would drop in 14 days, a
+`rule_exception` proposal that adds `filter_<name>` to the live rule, logtest on real events, a detector check,
+rollback and **Verify**. The same page shows drift between draft, test, custom and your package files.
+[Rule lifecycle](Rule-Lifecycle)
+
 ## What would it do? (replay a draft)
 
 Every rule draft has a **What would it do? (14 days)** button. It replays the draft against the last 14 days of

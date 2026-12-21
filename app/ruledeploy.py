@@ -44,7 +44,7 @@ class RuleDeployMixin(RuleDeploy5Mixin):
 
     async def _rule_entry(self, rt: EnvRuntime, kid: str) -> dict:
         d = await rt.store.get("knowledge", kid)
-        if not d or d.get("env") != rt.env.id or d.get("kind") != "rule_draft":
+        if not d or d.get("env") != rt.env.id or d.get("kind") not in ("rule_draft", "rule_exception"):
             raise KeyError(kid)
         return d
 
@@ -78,7 +78,9 @@ class RuleDeployMixin(RuleDeploy5Mixin):
             raise RuntimeError("another deployment is in progress")
         d = await self._rule_entry(rt, kid)
         if self.is_v5(rt.env):
-            return self.prepare_v5(rt, d, remove)
+            if d.get("kind") == "rule_exception":
+                await self.exception_check_live(rt, d, remove)  # type: ignore[attr-defined]
+            return self.prepare_v5(rt, d, remove, confirm)
         xml = rulemod.extract_xml(d)
         an = await rulemod.analyse(xml, rt.env.rule_deploy, rt.api, rt.env.high_level)
         ids = an["ids"]
@@ -177,7 +179,7 @@ class RuleDeployMixin(RuleDeploy5Mixin):
                 patch["deploy_history"] = hist
             if rec["state"] == "deployed":
                 patch["status"] = "active"
-            elif rec["state"] == "removed":
+            elif rec["state"] == "removed" and not rec.get("cleanup"):   # a clean-up leaves the draft as it was
                 patch["status"] = "closed"
             d.update(patch)
             await rt.store.put("knowledge", kid, d)
@@ -210,10 +212,16 @@ class RuleDeployMixin(RuleDeploy5Mixin):
         if kid:
             rows = [await self._rule_entry(rt, kid)]
         else:
-            rows = await rt.repo.list_knowledge(kinds=["rule_draft"], status=["active", "closed"], size=500)
+            rows = await rt.repo.list_knowledge(kinds=["rule_draft", "rule_exception"], status=["active", "closed"],
+                                                size=500)
         now = datetime.now(UTC)
         out = []
         for d in rows:
+            if d.get("kind") == "rule_exception":
+                v = await self.verify_exception(rt, d)  # type: ignore[attr-defined]
+                if v:
+                    out.append(v)
+                continue
             dep, prom = d.get("deploy") or {}, d.get("promoted") or {}
             if dep.get("state") == "deployed":
                 since = dep.get("at")

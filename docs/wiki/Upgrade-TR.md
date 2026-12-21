@@ -72,6 +72,16 @@ etkisizdir. Eski sürüm yeni veriyle düzgün çalışmazsa yükseltmeden önce
 
 ## Sürüm notları
 
+### 1.1.0 (1.0.x'ten)
+
+- **Yapılandırma değişikliği yok.** İmajı değiştirin (Kustomize `newTag` / `?ref=v1.1.0`, Helm chart 0.13.0).
+- **Kural dağıtımı açık Wazuh 5.x ortamları:** 5.0.0 GA'da dağıtım rolüne `cluster:admin/wazuh/securityanalytics/*`
+  gerekiyor. Bir kez `python -m app.setup deploy-user --env <id>` çalıştırın (indexer admin
+  `OCCULTERA_INDEXER_ADMIN_USER` / `OCCULTERA_INDEXER_ADMIN_PASSWORD` ortam değişkenlerinde) ya da yetkiyi elle
+  ekleyin; bağlantı testi eksik olanı adıyla söyler.
+- **Yeni:** özel 5.x kurallarına istisna ve **Kurallar** sayfası. İsteğe bağlı `rule_deploy.package_dir` (Sigma
+  paketleriniz, salt okunur bağlanmış) dosyalarla karşılaştırmayı ekler.
+
 ### 1.0.2 (0.21.x, 1.0.0 ya da 1.0.1'den)
 
 - **Wazuh 4.x ortamları için yapılandırma değişikliği yok.** İmajı değiştirin (Kustomize `newTag` / `?ref=v1.0.2`,

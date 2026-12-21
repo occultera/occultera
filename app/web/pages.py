@@ -303,6 +303,16 @@ async def noise_page(request: Request, env_id: str, days: int = 7):
                                                             xml_rules=schema_for(er.env).can("rule_simulate")))
 
 
+@router.get("/e/{env_id}/rules", response_class=HTMLResponse)
+async def rules_page(request: Request, env_id: str, rule: str = ""):
+    """Wazuh 5.x custom rules: one table with all their ids, drift between spaces and package files, and the
+    "Add exception" flow."""
+    er = _env(request, env_id)
+    v5 = schema_for(er.env).version == 5
+    dr = await _safe(_rt(request).drift_overview(env_id), None, request=request) if v5 else None
+    return tpl.TemplateResponse(request, "rules.html", _ctx(request, er=er, env=er.env, v5=v5, dr=dr, pick=rule))
+
+
 @router.get("/e/{env_id}/impact", response_class=HTMLResponse)
 async def impact_page(request: Request, env_id: str, days: int = 30):
     from .. import value

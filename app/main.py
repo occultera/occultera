@@ -24,6 +24,7 @@ from .web import admin_api as admin_routes
 from .web import api as api_routes
 from .web import auth as auth_routes
 from .web import pages as page_routes
+from .web import rules_api as rules_routes
 from .web.common import role
 from .web.ui import APP_DIR, _md, set_timezone  # noqa: F401 - _md is re-exported for tests
 
@@ -84,6 +85,7 @@ app.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
 auth_routes.install(app)
 app.include_router(page_routes.router)
 app.include_router(api_routes.router)
+app.include_router(rules_routes.router)
 app.include_router(admin_routes.router)
 
 from .web.external_api import router as external_router  # noqa: E402

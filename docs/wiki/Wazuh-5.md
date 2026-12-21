@@ -93,7 +93,7 @@ rules, regex dialect differences. Custom decoders are reported, not converted, i
 ### Try the preview (0.18)
 
 ```sh
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:1.0.3 \
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:1.1.0 \
   python -m app.migrate /w/local_rules.xml --events /w/alerts.jsonl --out /w/migrate-out --json
 ```
 
@@ -103,6 +103,15 @@ field map. `--events` takes 4.x alert documents, one JSON object per line — fo
 `wazuh-alerts-4.x-*`; each event goes through the 4.x rule and the Sigma rule and the report shows where they agree.
 Rules whose parent (`if_sid`) is in the same file get the parent's conditions inlined; a stock parent is listed for
 review. Field names follow the 5.0 release candidates and are re-checked at GA.
+
+## Custom rules: exceptions and drift (1.1)
+
+Standard 5.x rules are read-only; your custom rules are not. The **Rules** page lists every custom rule with all its
+ids (the Security Analytics id findings carry, one per space; Content Manager id; Sigma id; integration; package
+file), its content in draft / test / custom and its filters. **Add exception** turns a noisy routine into
+`filter_<name>` on the live rule, with what it would drop, logtest on real events, a detector check and rollback
+([Rule lifecycle](Rule-Lifecycle)). For a standard rule the AI proposes a baseline, a quieter copy that
+`replaces` it (you switch the original off in its detector), or a manual event filter.
 
 ## What you can do now
 

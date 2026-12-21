@@ -94,7 +94,7 @@ seviyesi taşımayan olaylar üzerinde çalışır), `frequency` / `timeframe`, 
 ### Önizlemeyi deneyin (0.18)
 
 ```sh
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:1.0.3 \
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:1.1.0 \
   python -m app.migrate /w/local_rules.xml --events /w/alerts.jsonl --out /w/migrate-out --json
 ```
 
@@ -104,6 +104,16 @@ ayrıca Sigma *correlation* taslağı), kural başına durum, inceleme gerekçel
 `wazuh-alerts-4.x-*`'ten bir günlük dışa aktarım; her olay hem 4.x kuralından hem Sigma kuralından geçer, rapor nerede
 uyuştuklarını gösterir. Üst kuralı (`if_sid`) aynı dosyada olan kurallarda üst kuralın koşulları içe alınır; stok üst
 kural incelemeye listelenir. Alan adları 5.0 sürüm adaylarına göredir, GA'da yeniden kontrol edilir.
+
+## Özel kurallar: istisna ve sapma (1.1)
+
+Standart 5.x kuralları salt okunurdur; sizin özel kurallarınız değil. **Kurallar** sayfası her özel kuralı tüm
+kimlikleriyle (bulguların taşıdığı Security Analytics id'si — space başına bir tane; Content Manager id'si; Sigma
+id'si; integration; paket dosyası), draft / test / custom içeriğiyle ve filtreleriyle listeler. **İstisna ekle**
+gürültülü bir rutini canlı kurala `filter_<ad>` olarak ekler; neyi düşüreceğini gösterir, gerçek olaylarla logtest
+yapar, detector'ı kontrol eder, hata olursa geri alır ([Kural yaşam döngüsü](Rule-Lifecycle-TR)). Standart bir kural
+için yapay zekâ baseline, onun yerine geçen sessiz bir kopya (`replaces`; asıl kuralı detector'da siz kapatırsınız)
+ya da elle uygulanacak bir olay filtresi önerir.
 
 ## Şimdi ne yapabilirsiniz
 

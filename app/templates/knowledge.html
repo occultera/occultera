@@ -74,8 +74,8 @@
   {% if r.body %}<div class="kbody">{{ r.body|md }}</div>{% endif %}
   <textarea class="kraw" hidden>{{ r.body or '' }}</textarea>
   {% if r.rule_ids %}<p class="small muted">{{ _('rep.rules') }}: {{ r.rule_ids|join(', ') }}</p>{% endif %}
-  {% if r.kind == 'rule_draft' %}
-    {% if r.deploy %}<p class="small"><span class="pill {{ {'deployed':'green','failed':'red','interrupted':'red','running':'amber'}.get(r.deploy.state, 'gray') }}">{{ _('rd.state.' ~ r.deploy.state) }}</span>
+  {% if r.kind in ('rule_draft', 'rule_exception') %}
+    {% if r.deploy %}<p class="small"><span class="pill {{ {'deployed':'green','failed':'red','failed_dirty':'red','interrupted':'red','running':'amber'}.get(r.deploy.state, 'gray') }}">{{ _('rd.state.' ~ r.deploy.state) }}</span>
       {{ r.deploy.by }} · {{ r.deploy.at|ts }} · <code>{{ r.deploy.file }}</code>{% if r.deploy.error %} — {{ r.deploy.error }}{% endif %}</p>
       {% if r.deploy.state == 'running' %}<p class="small muted" data-deploying><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {{ _('rd.running_note') }}</p>{% endif %}
       {% if r.deploy.steps %}<details><summary class="small">{{ _('rd.steps') }}</summary><ul class="steps small">
@@ -93,16 +93,20 @@
     <div class="rd-out small" hidden></div>
   {% endif %}
   <div class="row small kactions">
-    {% set deployed = r.kind == 'rule_draft' and r.deploy and r.deploy.state == 'deployed' %}
+    {% set deployed = r.kind in ('rule_draft', 'rule_exception') and r.deploy and r.deploy.state == 'deployed' %}
     {% if r.kind == 'rule_draft' and whatif_on %}<button class="btn small" data-whatif title="{{ _('wi.hint') }}">{{ _('wi.btn') }}</button>{% endif %}
-    {% if r.kind == 'rule_draft' and deploy_on and not deployed and r.status in ('proposed', 'active') %}<button class="btn small primary" data-deploy>{{ _('rd.deploy') }}</button>{% endif %}
-    {% if r.kind == 'rule_draft' and not deploy_on and not deployed and r.status in ('proposed', 'active') %}<button class="btn small" disabled title="{{ _('rd.off_hint') }}">{{ _('rd.deploy') }}</button>
+    {% if r.kind in ('rule_draft', 'rule_exception') and deploy_on and not deployed and r.status in ('proposed', 'active') %}<button class="btn small primary" data-deploy>{{ _('rd.deploy') }}</button>{% endif %}
+    {% if r.kind in ('rule_draft', 'rule_exception') and not deploy_on and not deployed and r.status in ('proposed', 'active') %}<button class="btn small" disabled title="{{ _('rd.off_hint') }}">{{ _('rd.deploy') }}</button>
       <a class="small" href="{{ deploy_doc }}" target="_blank" rel="noopener">{{ _('rd.off_link') }}</a>{% endif %}
+    {% set dirty = r.kind in ('rule_draft', 'rule_exception') and r.deploy and r.deploy.state in ('failed_dirty', 'interrupted') %}
     {% if deployed and deploy_on %}<button class="btn small" data-undeploy>{{ _('rd.undeploy') }}</button>{% endif %}
+    {% if dirty and deploy_on %}<button class="btn small primary" data-undeploy>{{ _('rd.cleanup') }}</button>{% endif %}
+    {% if r.kind == 'rule_exception' %}<button class="btn small" data-cmds>{{ _('rd.cmds') }}</button>
+      {% if deployed %}<button class="btn small" data-verify>{{ _('vf.btn') }}</button>{% endif %}{% endif %}
     {% if r.kind == 'rule_draft' %}<button class="btn small" data-cmds>{{ _('rd.cmds') }}</button>
       {% if not r.promoted and (deployed or r.status == 'active') %}<button class="btn small" data-promote>{{ _('pr.btn') }}</button>{% endif %}
       {% if deployed or r.status == 'active' or r.promoted %}<button class="btn small" data-verify>{{ _('vf.btn') }}</button>{% endif %}{% endif %}
-    {% if r.status == 'proposed' %}<button class="btn small {{ '' if r.kind == 'rule_draft' else 'primary' }}" data-set="active">{{ _('rd.approve_only') if r.kind == 'rule_draft' else _('kb.approve') }}</button><button class="btn small" data-set="rejected">{{ _('kb.reject') }}</button>{% endif %}
+    {% if r.status == 'proposed' %}<button class="btn small {{ '' if r.kind in ('rule_draft', 'rule_exception') else 'primary' }}" data-set="active">{{ _('rd.approve_only') if r.kind in ('rule_draft', 'rule_exception') else _('kb.approve') }}</button><button class="btn small" data-set="rejected">{{ _('kb.reject') }}</button>{% endif %}
     {% if r.status == 'active' %}<button class="btn small" data-set="closed">{{ _('kb.close') }}</button>{% endif %}
     {% if r.status in ('closed', 'rejected') %}<button class="btn small" data-set="active">{{ _('kb.reopen') }}</button>{% endif %}
     <button class="btn small" data-copy-report title="{{ _('kb.copy_report_help') }}">{{ _('kb.copy_report') }}</button>

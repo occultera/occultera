@@ -135,10 +135,28 @@ ilerleyin, yayına almayı kendi hattınız yapsın.
 yoldan. Uygulamanın yazdığı her şey o tek dosyadadır; manager üzerinde
 `grep wdt:begin /var/ossec/etc/rules/wdt_rules.xml` hepsini listeler.
 
+## 8. Wazuh 5.x: özel kurala istisna (1.1)
+
+Wazuh 5.x'te gürültü yapan **özel** bir kurala ikinci bir kural yazılmaz, filtre eklenir. **Kurallar → İstisna
+ekle** (ya da gürültü haritasında **İstisna ekle**) kuralı tüm kimlikleriyle gösterir, bulgularında ortak olan
+alanları seçili getirir ve **Ne yapar?** sorusunu yanıtlar (14 günde düşen/kalan, kaçı yüksek ya da kritik,
+filtre genişse uyarı). **Öneriyi oluştur** bir *Kural istisnası* kaydeder: kurala `filter_<ad>` ve
+`and not filter_<ad>` eklenir, başka hiçbir şey değişmez. **Approve and deploy** (filtre adını yazarak) kuralı
+yerinde günceller, iki gerçek olayı logtest'ten geçirir (rutin artık eşleşmemeli, diğeri eşleşmeli), canlı
+kopyanın filtreyi taşıdığını ve kuralı bir detector'ın çalıştırdığını kontrol eder; hata olursa önceki sürümü
+geri koyar. **Doğrula**: rutin için yeni bulgu yok, diğer bulgular sürüyor. Standart kurallar salt okunur kalır.
+Ayrıntı: [docs/rule-deployment.md](https://github.com/occultera/occultera/blob/main/docs/rule-deployment.md#exceptions-on-existing-custom-rules-wazuh-5x)
+
+**Kurallar** sayfası sapmayı da gösterir: draft, test ve custom kopyaları farklı olan kural, terfi bekleyen
+değişiklikler ve — `rule_deploy.package_dir` ayarlıysa — YAML dosyası canlı kuraldan farklı olan kurallar.
+
 ## Çalışmazsa
 
 | Belirti | Neden |
 |---|---|
+| **Uygulanamadı — artık kaldı, temizleyin** (5.x) | geri alma da başarısız oldu; **Kalanı temizle** taslağın kuralını ve integration'ını draft, test ve custom'dan siler, her space'i kontrol eder |
+| `…/securityanalytics/logtype/write` için 403 (5.x) | dağıtım rolü 1.1'den eski: `python -m app.setup deploy-user --env <id>` çalıştırın |
+| "the live rule changed since this exception was proposed" | kural başkası tarafından değiştirildi ya da yeniden uygulandı; istisnayı güncel kuraldan yeniden oluşturun |
 | **Approve and deploy** pasif | ortam için `rule_deploy` açık değil |
 | `Permission denied: Resource type: rule:file` | dağıtım kullanıcısının `rules:delete` politikası `rule_deploy.file` değerinden farklı bir dosyayı gösteriyor |
 | Denetim üst kuralın bilinmediğini söylüyor | yükleme sırası: Wazuh `etc/rules` dizinini alfabetik yükler; dosya, üst kuralı taşıyan dosyadan sonra sıralanmalıdır. İleti `zz_wdt_rules.xml` gibi bir ad önerir |

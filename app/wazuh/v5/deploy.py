@@ -45,25 +45,50 @@ async def _gone(cm: ContentManager, rule_id: str) -> list[str]:
     return left
 
 
+async def leftovers(cm: ContentManager, rule_id: str | None) -> list[str]:
+    """Content ids of this draft's rules in any space: the recorded one and those its integration lists (a
+    failed deployment may not have recorded the id of the rule it created)."""
+    ids = [str(rule_id)] if rule_id else []
+    for sp in ("draft", "test", "custom"):
+        ids += [i for i in await cm.rules_in(sp) if i and i not in ids]
+    return ids
+
+
 async def remove_all(cm: ContentManager, rule_id: str | None) -> list[str]:
-    """Detector, rule and integration out of every space (detector first: the plugin refuses a promote that
-    would leave a detector empty). Returns what is still there — empty when the removal was verified."""
+    """Detector, rules and integration out of every space (detector first: the plugin refuses a promote that
+    would leave a detector empty). Returns what is still there — empty when the removal was verified in draft,
+    test and custom."""
+    ids = await leftovers(cm, rule_id)
+    cm.claim(*ids)
     await cm.sync_detector([])
-    if rule_id and await cm.has_rule(rule_id, "draft"):
-        await cm.delete_rule(rule_id)
-    await cm.delete_integration()
+    for i in ids:
+        if await cm.has_rule(i, "draft"):
+            await cm.delete_rule(i)
+    if await cm.has_integration("draft"):
+        await cm.delete_integration()
     await cm.promote("draft")
     await cm.promote("test")
-    return await _gone(cm, rule_id) if rule_id else []
+    left: list[str] = []
+    for i in ids:
+        left += [f"{x} ({i})" for x in await _gone(cm, i) if x.startswith("rule")]
+    for sp in ("draft", "test", "custom"):
+        if await cm.has_integration(sp):
+            left.append(f"integration in {sp}")
+    return left
 
 
 async def apply(cm: ContentManager, kid: str, resource: dict | None, tests: list[dict] | None = None,
                 previous: dict | None = None, remove: bool = False,
-                on_step: Callable[[dict], None] | None = None) -> tuple[list[dict], dict]:
+                on_step: Callable[[dict], None] | None = None, existing: bool = False,
+                expect_filters: list[str] | None = None) -> tuple[list[dict], dict]:
     """Returns ``(steps, record)``; ``record`` holds ``rule_id`` (content id), ``sa_id`` (the id findings carry),
     ``integration`` and ``resource`` (what was deployed, so the next update can be rolled back to it).
 
-    ``previous`` is the record of the last successful deployment of this draft (``None`` for a new rule)."""
+    ``previous`` is the record of the last successful deployment of this draft (``None`` for a new rule).
+
+    ``existing``: the change of a custom rule that is not Occultera's own (an exception, ``rule_exception``): its
+    integration and logsource stay as they are, the detector that runs it is only checked, never rewritten (it
+    runs the integration's other rules too), and ``expect_filters`` must be in the live copy afterwards."""
     steps: list[dict] = []
     prev = previous or {}
     rule_id: str | None = prev.get("rule_id")
@@ -79,6 +104,7 @@ async def apply(cm: ContentManager, kid: str, resource: dict | None, tests: list
     def fail(msg: str, rollback: str = "not_needed") -> DeployError:
         e = DeployError(msg)
         e.steps, e.rollback = steps, rollback
+        e.rule_id = rule_id          # what a later clean-up must look for (set before the rule is created, too)
         return e
 
     cm.claim(rule_id)
@@ -94,9 +120,14 @@ async def apply(cm: ContentManager, kid: str, resource: dict | None, tests: list
                    + (" …" if len(foreign) > 3 else "") + ") — promote or discard them in the Dashboard first, "
                    "otherwise they could go live together with this rule")
 
+    if remove and existing:
+        raise fail("an existing rule is not removed; deploy its previous version instead")
+    if existing and not existed:
+        raise fail("the rule is not in the draft space of its integration " + cm.integration_title)
     if remove:
-        if not existed and not await cm.has_integration("draft"):
-            step("nothing to remove", True, "the rule is not in the draft space")
+        if not ([x for i in await leftovers(cm, rule_id) for x in await _gone(cm, i)]
+                or [sp for sp in ("draft", "test", "custom") if await cm.has_integration(sp)]):
+            step("nothing to remove", True, "nothing of this draft in draft, test or custom")
             return steps, {}
         left = await remove_all(cm, rule_id)
         if left:
@@ -108,7 +139,14 @@ async def apply(cm: ContentManager, kid: str, resource: dict | None, tests: list
         return steps, {"rule_id": rule_id}
 
     assert resource is not None
-    resource = {**resource, "logsource": {**(resource.get("logsource") or {}), "product": cm.integration_title}}
+    if not existing:
+        resource = {**resource, "logsource": {**(resource.get("logsource") or {}), "product": cm.integration_title}}
+
+    async def detector_ok(rid: str) -> bool:
+        if existing:
+            return bool(await cm.detectors_running(rid))
+        await cm.sync_detector([rid])
+        return rid in await cm.detector_rules()
 
     async def rollback(reason: str) -> bool:
         """Back to the state before this deployment, verified in the indices."""
@@ -119,9 +157,10 @@ async def apply(cm: ContentManager, kid: str, resource: dict | None, tests: list
                 await cm.update_rule(str(rule_id), integ, prev["resource"])
                 await cm.promote("draft")
                 await cm.promote("test")
-                await cm.sync_detector([str(rule_id)])
-                ok = await cm.has_rule(str(rule_id), "custom") and str(rule_id) in await cm.detector_rules()
+                ok = await cm.has_rule(str(rule_id), "custom") and await detector_ok(str(rule_id))
                 left = [] if ok else ["previous version not live"]
+            elif existing:    # never remove a rule that is not Occultera's own
+                left = ["the previous version of this existing rule is unknown — restore it by hand"]
             else:
                 left = await remove_all(cm, rule_id)
             if left:
@@ -192,10 +231,16 @@ async def apply(cm: ContentManager, kid: str, resource: dict | None, tests: list
         if not await cm.has_rule(rid, "custom") or not sa_id:
             raise ContentError("the rule did not reach the custom space / Security Analytics")
         step("promote test → custom", True, f"live; findings carry rule id {sa_id}")
-        await cm.sync_detector([rid])
-        if rid not in await cm.detector_rules():
-            raise ContentError("the detector does not run the rule")
-        step("detector " + cm.integration_title, True, f"every {DETECTOR_INTERVAL} minutes")
+        if expect_filters:
+            live = await cm.rule_doc(rid, "custom") or {}
+            gone = [f for f in expect_filters if f not in (live.get("detection") or {})]
+            if gone:
+                raise ContentError("the live copy does not carry " + ", ".join(gone))
+            step("live copy", True, "carries " + ", ".join(expect_filters))
+        if not await detector_ok(rid):
+            raise ContentError("no enabled detector runs the rule")
+        step("detector " + (", ".join(await cm.detectors_running(rid)) if existing else cm.integration_title), True,
+             f"every {DETECTOR_INTERVAL} minutes")
     except (ContentError, RuntimeError) as e:
         step("go live", False, e)
         raise failed(e, await rollback(str(e)[:200])) from e

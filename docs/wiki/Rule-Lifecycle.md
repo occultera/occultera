@@ -128,10 +128,28 @@ package, and let your pipeline do the rollout.
 deployment. Everything the application ever wrote is in the one file; on the manager,
 `grep wdt:begin /var/ossec/etc/rules/wdt_rules.xml` lists it.
 
+## 8. Wazuh 5.x: an exception on a custom rule (1.1)
+
+On Wazuh 5.x a noisy **custom** rule gets a filter instead of a second rule. **Rules → Add exception** (or
+**Add exception** on the noise map) shows the rule with all its ids, pre-selects the fields its findings share
+and answers **What would it do?** (dropped / kept in 14 days, how many high or critical, warnings when the
+filter is broad). **Create the proposal** stores a *Rule exception*: `filter_<name>` and
+`and not filter_<name>` are added, nothing else of the rule changes. **Approve and deploy** (type the filter
+name) updates the rule in place, replays two real events through logtest (the routine must no longer match, the
+rest must), checks that the live copy carries the filter and that a detector runs the rule, and puts the version
+before back on failure. **Verify**: no new finding for the routine, the other findings go on. Standard rules stay
+read-only. Details: [docs/rule-deployment.md](https://github.com/occultera/occultera/blob/main/docs/rule-deployment.md#exceptions-on-existing-custom-rules-wazuh-5x)
+
+The **Rules** page also shows drift: a rule whose draft, test and custom copies differ, changes waiting for a
+promote, and — with `rule_deploy.package_dir` — rules whose YAML file differs from the live rule.
+
 ## If it does not work
 
 | Symptom | Cause |
 |---|---|
+| **Deploy failed — content left behind** (5.x) | the rollback failed too; **Clean up leftovers** removes the draft's rule and integration from draft, test and custom and checks each space |
+| 403 on `…/securityanalytics/logtype/write` (5.x) | the deploy role predates 1.1: run `python -m app.setup deploy-user --env <id>` |
+| "the live rule changed since this exception was proposed" | someone edited or redeployed the rule; create the exception again from the current rule |
 | **Approve and deploy** is greyed out | `rule_deploy` is not enabled for the environment |
 | `Permission denied: Resource type: rule:file` | the deploy user's `rules:delete` policy names a different file than `rule_deploy.file` |
 | The check says the parent rule is unknown | load order: Wazuh loads `etc/rules` alphabetically; the file must sort after the file holding the parent. The message suggests a name such as `zz_wdt_rules.xml` |

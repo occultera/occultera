@@ -308,7 +308,7 @@ async def test_egress_on_several_clusters():
                    clusters={"main": FakeProm({("erp", "odoo"): 900 * MB}), "prod": DownProm(),
                              "scprod": FakeProm({("shop", "web"): 2e9})})
     evs = await sc.egress(NOW - timedelta(minutes=5), NOW)
-    assert sorted(e["key"] for e in evs) == ["egress:scprod:shop/web", "egress:main:erp/odoo"]
+    assert sorted(e["key"] for e in evs) == ["egress:main:erp/odoo", "egress:scprod:shop/web"]
     assert all(e["title"].startswith("[" + e["cluster"] + "] ") for e in evs)
     assert sc.errors == ["egress[prod]: RuntimeError"]
     one = W.Scanner(env, FakeIndexer(alerts=[]), None, cfg, "en", prom=FakeProm({("erp", "odoo"): 900 * MB}))

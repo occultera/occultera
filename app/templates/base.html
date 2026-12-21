@@ -14,6 +14,7 @@
   "copied": _('rep.copied'), "copy": _('rep.copy'), "copy_failed": _('rep.copy_failed'), "sure": _('kb.sure'), "save": _('rep.save'),
   "testing": _('env.testing'),
   "test": _('env.test'), "ok": _('chk.ok'), "fail": _('chk.fail'),
+  "x_wi": _('ru.x.wi'), "x_done": _('ru.x.done'), "x_none": _('ru.x.none'), "x_target": _('ru.x.target'),
   "rd_confirm": _('rd.confirm'), "rd_type_ids": _('rd.type_ids'), "rd_working": _('rd.working'),
   "rd_unconfirm": _('rd.unconfirm'), "rd_errors": _('rd.errors'), "rd_risky": _('rd.risky'),
   "rd_cmds_note": _('rd.cmds_note'), "kb_io_result": _('kb.io_result'), "kb_io_dry": _('kb.io_dry'), "rd_disabled": _('rd.disabled'),
@@ -38,7 +39,7 @@
 {% set base_ = ('/e/' ~ cur.id) if cur else none %}
 {% set rest = path[base_|length:] if (base_ and (path == base_ or path.startswith(base_ ~ '/'))) else none %}
 {% set PAGES = {'/inbox': 'nav.inbox', '/watch': 'nav.watch', '/attack': 'nav.attack', '/pulse': 'nav.pulse', '/impact': 'im.title',
-                '/noise': 'nav.noise', '/k': 'nav.knowledge', '/k/noise-pack': 'np.title', '/audit': 'nav.audit', '/settings': 'set.title'} %}
+                '/noise': 'nav.noise', '/rules': 'nav.rules', '/k': 'nav.knowledge', '/k/noise-pack': 'np.title', '/audit': 'nav.audit', '/settings': 'set.title'} %}
 {% set ICON = {
   'overview': 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',
   '/inbox': 'M4 4h16v10h-5l-2 3h-2l-2-3H4zM4 16h4l2 3h4l2-3h4v4H4z',
@@ -46,6 +47,7 @@
   '/attack': 'M3 3h5v5H3zM10 3h4v5h-4zM16 3h5v5h-5zM3 10h5v4H3zM10 10h4v4h-4zM16 10h5v4h-5zM3 16h5v5H3zM10 16h4v5h-4zM16 16h5v5h-5z',
   '/pulse': 'M2 12h4l3-8 4 16 3-8h6',
   '/noise': 'M4 20V10M9 20V4M14 20v-7M19 20v-11',
+  '/rules': 'M4 6h16M4 12h10M4 18h6M17 14l4 4-4 4',
   '/impact': 'M3 17l6-6 4 4 8-8M15 7h6v6',
   '/watch': 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   '/k': 'M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2zM5 17a2 2 0 0 1 2-2h12',
@@ -61,7 +63,7 @@
      ([('/overview', 'nav.overview'), ('/attack', 'nav.attack')] + ([('/pulse', 'nav.pulse')] if cur and cur.id in pulse_ids else [])
       + [('/noise', 'nav.noise'), ('/impact', 'im.title')]) if cur else []),
   ('manage', 'nav.g_manage', ('/e/' ~ cur.id ~ '/k') if cur else '/about',
-     ([('/k', 'nav.knowledge'), ('/audit', 'nav.audit')] + ([('/settings', 'set.title')] if can.admin else []) if cur else [])
+     ([('/k', 'nav.knowledge')] + ([('/rules', 'nav.rules')] if cur.id in v5_envs else []) + [('/audit', 'nav.audit')] + ([('/settings', 'set.title')] if can.admin else []) if cur else [])
      + ([('/mcp-access', 'mca.nav')] if not public_demo else []) + [('/about', 'nav.about')])] %}
 {% if path == '/' or rest in ('/inbox', '/watch') %}{% set section = 'today' %}
 {% elif rest == '' or (rest is not none and rest.startswith('/r/')) %}{% set section = 'reports' %}

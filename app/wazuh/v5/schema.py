@@ -71,7 +71,13 @@ QUERY_FIELDS = frozenset({
     "url.domain", "http.request.method", "http.response.status_code", "network.protocol", "dns.question.name",
     "service.name", "package.name", "wazuh.integration.name", "wazuh.integration.category",
     "wazuh.protocol.location", "wazuh.rule.tags", "wazuh.rule.mitre.technique.id", "wazuh.rule.mitre.tactic.name",
-    "wazuh.rule.status"})
+    "wazuh.rule.status",
+    # Kubernetes audit / HTTP events (ECS): what a custom 5.x rule on the API server log filters on
+    "orchestrator.type", "orchestrator.namespace", "orchestrator.cluster.name", "orchestrator.api_version",
+    "orchestrator.resource.type", "orchestrator.resource.name", "orchestrator.resource.parent.type",
+    "url.path", "url.query", "user_agent.original", "user.roles", "user.group.name", "source.user.name"})
+# whole sub-trees the AI may name on 5.x (any field below them)
+QUERY_PREFIXES = ("orchestrator.",)
 # shown in the compact events the tools return, under their 5.x names (no 4.x equivalent to translate to)
 EVENT_EXTRA = ("process.command_line", "user.effective.name", "user.target.name", "event.category")
 
@@ -80,6 +86,7 @@ EVENT_EXTRA = ("process.command_line", "user.effective.name", "user.target.name"
 class SchemaV5(Schema):
     bands: Bands = LEVEL_BANDS
     query_fields: frozenset[str] = QUERY_FIELDS
+    query_prefixes: tuple[str, ...] = QUERY_PREFIXES
     event_extra: tuple[str, ...] = EVENT_EXTRA
 
     def severities_between(self, gte: int | None = None, lte: int | None = None) -> list[str]:

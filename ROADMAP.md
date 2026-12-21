@@ -2,7 +2,7 @@
 
 What Occultera does today, what is being built and what comes next. Wazuh 4.x and 5.x are supported side by side; 5.x since 1.0, checked against Wazuh 5.0.0 GA.
 
-Current release: **1.0.2** · Updated 2026-12-17
+Current release: **1.1.0** · Updated 2026-12-21
 
 ## ✅ Shipped
 
@@ -26,6 +26,7 @@ Current release: **1.0.2** · Updated 2026-12-17
 | **Personal MCP tokens** | Each user creates a token in the UI and copies a ready config for Claude Code, Cursor, VS Code or Claude Desktop; read-only for viewers, revocable, audited. |
 | **Rule migration tool (preview): custom 4.x XML → Sigma** | Converts simple rules, lists what needs a person, maps fields, checks matches on sample events. Usable on its own. |
 | **Wazuh 5.x support — Occultera 1.0** | Checked against Wazuh 5.0.0 GA; Sigma checks for the GA indexer, content packages with Log test, MCP guide as a file. |
+| **Exceptions on Wazuh 5.x custom rules — 1.1** | From a finding to a live, verified filter on the rule: fields from the findings, what it would drop, logtest, detector check, clean-up after a failed rollback; drift between spaces and package files. |
 | **ISO 27001 Annex A mapping in the audit report** | Each section of the monthly report linked to the controls it evidences. |
 
 ## ⬜ Later

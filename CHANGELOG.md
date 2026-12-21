@@ -5,6 +5,50 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-21
+
+Wazuh 5.x custom rules can be changed from Occultera: an exception on a live rule, end to end in the UI. Update
+from 1.0.x without configuration changes; for rule deployment on 5.x, re-create the deploy role (one more
+permission, see below). Helm chart 0.13.0.
+
+### Added
+- **"Add exception" for Wazuh 5.x custom rules.** From the noise map or the new **Rules** page: Occultera finds the
+  rule behind a finding, pre-selects the fields its findings share (`user.name`, `orchestrator.namespace`,
+  `url.path` …), shows what the filter would have dropped in the last 14 days (how many were high or critical,
+  a warning when it covers more than one user or namespace), and creates a `rule_exception` proposal. Approving
+  it adds `filter_<name>` and `and not filter_<name>` to the live rule — nothing else of the rule changes — with
+  real logtest events picked automatically (a routine event that must stop matching, another that must still
+  match), then checks that the live copy carries the filter and that an enabled detector runs the rule.
+  **Verify** confirms that the routine raised no new finding while the rule's other findings go on. A deployed
+  exception can be removed (the version before is put back). Deployment asks for the filter name to be typed.
+  [Rule lifecycle](https://github.com/occultera/occultera/wiki/Rule-Lifecycle)
+- **Rules page (Wazuh 5.x):** every custom rule with all its ids in one table — the id findings carry (Security
+  Analytics, one per space), the Content Manager id, the Sigma id, the integration and the package file — its
+  content hash in draft, test and custom, its filters, and the changes still waiting for a promote.
+- **Drift between spaces and package files.** With `rule_deploy.package_dir` (a directory with the Sigma YAML of
+  your rule packages, mounted read-only) Occultera lists rules that differ from the live ones (for example a
+  filter that is only in the YAML), rules in the files that are not live, and live rules that are in no file.
+- **AI on Wazuh 5.x:** `rule_info` returns the live custom rule (ids, detection, existing filters, drift);
+  `validate_rule` checks a Sigma rule and that its fields exist in the event mapping (`url.original` → "use
+  `url.path`"); `simulate_exception` shows a filter's effect; `propose_knowledge(kind="rule_exception")`. For a
+  noisy custom rule the AI now proposes an exception instead of a new rule; rule drafts with unknown fields are
+  refused with the nearest mapped field. Also in MCP.
+- **Quieter copy of a standard rule:** a 5.x rule draft can name the standard rule(s) it `replaces`; deployment
+  adds the copy and lists the manual step that switches the standard rule off in its detector.
+- `python -m app.setup deploy-user --env <id>` creates the Wazuh 5.x deploy role and user and checks them; the
+  connection test has a **rule deploy** line that names a missing permission.
+
+### Fixed
+- **A deployment whose rollback failed is no longer silent.** The draft shows **Deploy failed — content left
+  behind** and a **Clean up leftovers** button that removes its rule and integration from draft, test and custom
+  (the rule id is recorded even when the failure came before it was saved) and verifies each space. The
+  commands view lists the clean-up calls. A clean-up does not close the draft.
+- **The deploy role was missing a permission on 5.0.0 GA:** `cluster:admin/wazuh/securityanalytics/*` (the
+  detector step failed with 403 on `…/logtype/write`). [docs/rule-deployment.md](docs/rule-deployment.md)
+- The AI may query Kubernetes audit fields on 5.x: `orchestrator.*`, `url.path`, `url.query`,
+  `user_agent.original`, `user.roles` (a rule on the API server log could not be checked before).
+- The AI no longer proposes a 4.x-style "child rule that lowers the level" on Wazuh 5.x.
+
 ## [1.0.3] — 2026-12-17
 
 Wazuh 5.0 rounds work again; update from 1.0.x without configuration changes. Helm chart 0.12.3.
