@@ -31,7 +31,7 @@ any tool.
 | Name and logo | [`Name-and-Logo.md`](Name-and-Logo.md) | [`Name-and-Logo-TR.md`](Name-and-Logo-TR.md) | everyone |
 
 `_Sidebar.md` is the navigation that GitHub renders on every wiki page. `images/` holds the screenshots,
-taken from a running 0.11.0 demo instance.
+taken from a running 1.4.1 demo instance.
 
 ## Screenshots
 
@@ -42,6 +42,7 @@ taken from a running 0.11.0 demo instance.
 | `images/dashboard.png` | User guide | Analysis → Alert summary: key figures, alert volume, severity, ATT&CK tactic strip, top lists |
 | `images/connections.png` | User guide | Administration → Connections: what comes in, what goes out, state of each connection |
 | `images/attack.png` | User guide | the MITRE ATT&CK matrix |
+| `images/detect.png` | User guide | the detection test: results and the list of tests |
 | `images/report.png` | Home, MCP | a daily report with findings and evidence |
 | `images/inbox.png` | — | the recommendation inbox |
 | `images/knowledge.png` | — | the knowledge base |
@@ -49,8 +50,8 @@ taken from a running 0.11.0 demo instance.
 | `images/about.png` | Features | the About page: features per environment, MCP setup |
 
 They were captured headlessly with Playwright against the demo (`WDT_DEMO=true`, `LLM_PROVIDER=mock`, synthetic
-data), 1280×900 at device scale 1.5, light theme. To refresh them, start the demo, then capture the same pages
-(the report image is scrolled to the first finding with ATT&CK tags). Never use screenshots showing real customer alerts.
+data), 1920×1350, light theme. To refresh them, start the demo and run `tools/screenshots.py` (its first lines say how);
+`login.png` and `viewer-mode.png` are taken by hand from a demo with passwords. Never use screenshots showing real customer alerts.
 
 ## How the links work
 

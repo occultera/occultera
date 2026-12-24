@@ -30,12 +30,16 @@ DOCS = [
     ("attack", "/e/demo/attack", 1000),
     ("knowledge", "/e/demo/k", 1000),
 ]
-WIKI = [(n, p, 1350) for n, p, _ in DOCS] + [("pulse", "/e/demo/pulse", 1350), ("about", "/about", 1350)]
+WIKI = [(n, p, 1350) for n, p, _ in DOCS] + [("pulse", "/e/demo/pulse", 1350), ("about", "/about", 1350),
+                                           ("connections", "/e/demo/connections", 900), ("detect", "/e/demo/detect", 1350)]
+# occultera.dev: home page (English) and topic pages (one set per language, zoomed in)
+SITE = [("dashboard", "/?env=demo", 1012), ("inbox", "/e/demo/inbox", 1012), ("report", "/e/demo/r/latest", 1012), ("attack", "/e/demo/attack", 1012)]
+TOPICS = [("questions", "/e/demo/inbox", 500), ("watch", "/e/demo/watch", 500)]
 # pictures for documentation: no public-demo badge, no blinking caret
 DOC_CSS = "[data-demo-note], [data-demo-strip] { display: none !important; } * { caret-color: transparent; }"
 REVIEW = [("today", "/"), ("overview", "/overview"), ("inbox", "/e/demo/inbox"), ("watch", "/e/demo/watch"), ("reports", "/e/demo"),
           ("report", "/e/demo/r/latest"), ("attack", "/e/demo/attack"), ("pulse", "/e/demo/pulse"),
-          ("noise", "/e/demo/noise"), ("impact", "/e/demo/impact"), ("knowledge", "/e/demo/k"), ("audit", "/e/demo/audit"),
+          ("noise", "/e/demo/noise"), ("detect", "/e/demo/detect"), ("connections", "/e/demo/connections"), ("impact", "/e/demo/impact"), ("knowledge", "/e/demo/k"), ("audit", "/e/demo/audit"),
           ("settings", "/e/demo/settings"), ("mcp", "/mcp-access"), ("about", "/about"),
           ("inbox5", "/e/demo5/inbox"), ("noise5", "/e/demo5/noise")]
 
@@ -47,12 +51,12 @@ def _latest_report(page, base: str, env: str = "demo") -> str:
 
 
 def shoot(base: str, out: Path, shots, lang: str, full: bool, scheme: str = "light", width: int = 1440,
-          doc: bool = False) -> list[Path]:
+          doc: bool = False, scale: float = 1) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
     done = []
     with sync_playwright() as p:
         b = p.chromium.launch()
-        ctx = b.new_context(viewport={"width": width, "height": 900}, device_scale_factor=1,
+        ctx = b.new_context(viewport={"width": width, "height": 900}, device_scale_factor=scale,
                             color_scheme=scheme, locale=lang, bypass_csp=doc)
         page = ctx.new_page()
         page.goto(base + "/")
@@ -66,6 +70,10 @@ def shoot(base: str, out: Path, shots, lang: str, full: bool, scheme: str = "lig
             page.set_viewport_size({"width": width, "height": height})
             page.goto(base + path)
             page.wait_for_load_state("networkidle")
+            if path.endswith("/connections"):      # a public demo does not test by itself; show a tested page
+                page.locator("[data-connections]").click()
+                page.locator("#connections .pill.green").nth(2).wait_for()
+                page.locator("[data-connections]:enabled").wait_for()
             if doc:
                 page.add_style_tag(content=DOC_CSS)
             f = out / f"{name}.png"
@@ -79,6 +87,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--base", default="http://127.0.0.1:8099")
     ap.add_argument("--review", help="write full-length shots of every page into this directory instead")
+    ap.add_argument("--site", help="write the pictures of occultera.dev for the first of --langs into this directory (PNG; "
+                                   "convert to WebP as public/assets/img/<name>[-<lang>].webp)")
     ap.add_argument("--scheme", default="light", choices=["light", "dark"])
     ap.add_argument("--width", type=int, default=1440)
     ap.add_argument("--langs", default="en,tr",
@@ -87,6 +97,12 @@ def main() -> int:
     a = ap.parse_args()
     if a.review:
         for f in shoot(a.base, Path(a.review), REVIEW, "en", True, a.scheme, a.width):
+            print(f)
+        return 0
+    if a.site:
+        lang = a.langs.split(",")[0]
+        for f in (shoot(a.base, Path(a.site), SITE, lang, False, width=1440, doc=True) if lang == "en" else []) + \
+                shoot(a.base, Path(a.site) / lang, TOPICS, lang, False, width=800, doc=True, scale=2):
             print(f)
         return 0
     tmp = ROOT / "docs" / ".shots"

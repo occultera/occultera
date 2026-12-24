@@ -276,6 +276,8 @@ hiç alarm üretmediğini görmek.
 
 **Nerede.** **Analiz → Saldırı teknikleri → Tespit testi**. *(1.4)*
 
+![Tespit testi](images/detect.png)
+
 **Nasıl.**
 
 1. Sunucuyu seçin ve bir denemenin yanındaki **Başlat**'a basın: parola deneme, yeni kullanıcı, kullanıcının yönetici

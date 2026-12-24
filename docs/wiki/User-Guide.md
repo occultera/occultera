@@ -266,6 +266,8 @@ at all.
 
 **Where.** **Analysis → Attack techniques → Detection test**. *(1.4)*
 
+![Detection test](images/detect.png)
+
 **How.**
 
 1. Choose the server and press **Start** next to a test: password guessing, a new user, a user made administrator, a new
