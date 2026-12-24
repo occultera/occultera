@@ -111,6 +111,7 @@ class NotifyCfg(BaseModel):
     on_pending: bool = True             # weekday reminder: recommendations waiting for a decision too long
     pending_days: int = 7               # … older than this many days (first seen)
     pending_time: str = "09:30"         # … sent once a day after this local time (Mon-Fri)
+    on_update: bool = True              # a newer Occultera is available (once per version)
     on_weekly: bool = False             # weekly summary for managers (volume, rounds, findings, rule changes + effect)
     weekly_day: str = "mon"             # mon … sun
     weekly_time: str = "09:00"          # local time (app.timezone)

@@ -5,6 +5,29 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-24
+
+Occultera tells administrators when a newer version is available, and fixes errors seen in anonymous error reports.
+Update from 1.2.0 without configuration changes. Helm chart 0.15.0.
+
+### Added
+- **Update notice with release notes.** Once a day Occultera reads a public file on occultera.dev and compares versions.
+  Administrators see a badge in the top bar and the notes of every newer release under **About**; the notification
+  channels get one message per version (`notify.on_update`). The request carries no installation id, version or other
+  data, and nothing is installed by itself. `UPDATE_CHECK=off` switches it off; it is also off with `TELEMETRY=off`.
+  [Telemetry](https://github.com/occultera/occultera/wiki/Telemetry)
+
+### Fixed
+- **A wrong model address no longer ends the round with `JSONDecodeError`.** A base URL without `/v1`, a web page
+  or a redirect often answers without an error code. The round now keeps its deterministic report, and the error
+  names the address, what came back and what to check. The same for an answer without `choices`.
+- **A slow indexer no longer costs a daily round.** Saving a run is tried again twice (after 2 and 10 seconds) when
+  the indexer times out, is overloaded or cannot be reached. Before, one timeout ended the scheduled round, and a
+  timeout on the last write lost the finished AI report. Error reports showed this on three mornings in a row.
+- **A round that could not be stored at all is reported** on the notification channels when `on_run_error` is on;
+  until now it only appeared in the log.
+- An indexer answering 502, 503 or 504 is described as unreachable instead of an internal error.
+
 ## [1.2.0] — 2026-12-24
 
 Open vulnerabilities can be sent to DefectDojo, on Wazuh 4.x and 5.x alike. Update from 1.1.0 without configuration

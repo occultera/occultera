@@ -10,6 +10,7 @@ a short message after every run.
 | Finding with severity *critical* | `on_critical_findings: true` |
 | The triage run itself failed | `on_run_error: false` |
 | Summary after **every** run: health, alert counts, findings by label, recommendations waiting | `on_run_summary: false` |
+| A newer Occultera is available, with its release notes in short (once per version) | `on_update: true` |
 | A rule draft was deployed, failed and rolled back, or removed | `on_rule_deploy: true` |
 | **Liveness check** (every `liveness.interval_minutes`, default 10): indexer unreachable or red, API unreachable, required daemon down, no alerts for `max_silence_minutes`, indexer disk ≥ 90 %, cluster not running — sent when it starts, repeated every `liveness.repeat_hours` (2) while it lasts, and a "recovered" message at the end | `on_liveness: true` |
 

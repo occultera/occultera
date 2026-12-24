@@ -2,7 +2,7 @@
 
 Occultera bugün ne yapıyor, şu an ne geliştiriliyor, sırada ne var. Wazuh 4.x ve 5.x yan yana destekleniyor; 5.x 1.0'dan beri, Wazuh 5.0.0 GA'da doğrulandı.
 
-Güncel sürüm: **1.2.0** · Güncellendi 2026-12-24
+Güncel sürüm: **1.3.0** · Güncellendi 2026-12-24
 
 ## ✅ Yayında
 
@@ -28,6 +28,7 @@ Güncel sürüm: **1.2.0** · Güncellendi 2026-12-24
 | **Wazuh 5.x desteği — Occultera 1.0** | Wazuh 5.0.0 GA'da doğrulandı; GA indexer'ı için Sigma kontrolleri, Log test'li içerik paketleri, dosya olarak MCP rehberi. |
 | **Wazuh 5.x özel kurallarına istisna — 1.1** | Bulgudan kurala canlı ve doğrulanmış filtre: alanlar bulgulardan, neyi düşüreceği, logtest, detector kontrolü, başarısız geri almadan sonra temizlik; space'ler ve paket dosyaları arası sapma. |
 | **Açık zafiyetler DefectDojo'ya — 1.2** | Wazuh 4.x ya da 5.x'ten ajan, CVE ve paket başına bir bulgu; düzelenler kapanır; liste eksikse gönderim durur. Varsayılan kapalı, kuru çalıştırmalı. |
+| **Sürüm notlarıyla güncelleme bildirimi — 1.3** | Yöneticiler yeni sürümü ve içindekileri arayüzde ve bildirim kanallarında görür. Günde bir kez herkese açık bir dosya indirilir, veri gönderilmez, kapatılabilir. |
 | **Denetim raporunda ISO 27001 Annex A eşlemesi** | Aylık raporun her bölümü kanıtladığı kontrollere bağlanır. |
 
 ## ⬜ Daha sonra

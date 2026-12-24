@@ -46,6 +46,8 @@ def classify(e: BaseException) -> str:
         return "auth"
     if code == 404:
         return "not_found"
+    if code in (502, 503, 504):
+        return "unreachable"
     if code in (400, 422):
         return "bad_query"
     return "internal"

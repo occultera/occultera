@@ -25,6 +25,7 @@ notify:                         # critical alerts only — see docs/notification
   ui_url: ${NOTIFY_UI_URL:-}
   on_pending: true              # Mon-Fri reminder: recommendations waiting for a decision longer than pending_days
   pending_days: 7
+  on_update: true               # once per version: a newer Occultera is available (UPDATE_CHECK=off: no check)
   pending_time: "09:30"         # local time (app.timezone)
   email: {host: "${SMTP_HOST:-}", username: "${SMTP_USER:-}", password: "${SMTP_PASSWORD:-}", sender: "${SMTP_FROM:-}", to: []}
   telegram: {bot_token: "${TELEGRAM_BOT_TOKEN:-}", chat_id: "${TELEGRAM_CHAT_ID:-}"}

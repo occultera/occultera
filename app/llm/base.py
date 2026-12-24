@@ -74,6 +74,24 @@ async def post_with_retry(client: httpx.AsyncClient, url: str, *, content: str, 
         await asyncio.sleep(delay)
 
 
+def read_json(r: httpx.Response, url: str) -> dict:
+    """The JSON object of a successful answer. A wrong base URL often answers 200 with a web page, or a redirect;
+    that must be an LLMError (the round keeps its deterministic part), not a JSONDecodeError that ends the round."""
+    if 300 <= r.status_code < 400:
+        raise LLMError(f"the LLM endpoint {url} redirects to {r.headers.get('location', '?')}: "
+                       "set the final address as base URL")
+    try:
+        d = r.json()
+    except ValueError:
+        d = None
+    if isinstance(d, dict):
+        return d
+    kind = r.headers.get("content-type", "no content type").split(";")[0]
+    raise LLMError(f"the LLM endpoint {url} answered {r.status_code} without a JSON object ({kind}, "
+                   f"{len(r.content)} bytes); check the base URL (OpenAI-compatible servers usually need /v1 at the "
+                   f"end): {r.text[:200]!r}")
+
+
 class LLM(Protocol):
     name: str
 

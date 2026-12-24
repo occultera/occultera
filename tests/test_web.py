@@ -226,3 +226,18 @@ def test_noise_map_whatif_pages(c):
     q = c.post("/api/e/demo/k/noise-draft", json={"rule_id": "31101", "mode": "request"}).json()
     assert q["kind"] == "request"
     assert c.get("/e/demo/inbox?key=nope").status_code == 200
+
+
+def test_update_notice_is_for_administrators(c):
+    from app.updates import newer
+    c.app.state.rt.updates.releases = newer({"releases": [
+        {"version": "99.0.0", "date": "2030-01-01", "notes": "- **New** <script>x</script>"}]})
+    try:
+        c.post("/login", data={"password": "pw"})
+        page = c.get("/about").text
+        assert 'id="update"' in page and "<strong>New</strong>" in page and "<script>x" not in page
+        assert 'href="/about#update"' in c.get("/").text
+        c.post("/login", data={"password": "vwpw"})
+        assert "99.0.0" not in c.get("/about").text
+    finally:
+        c.app.state.rt.updates.releases = []

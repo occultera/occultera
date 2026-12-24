@@ -57,6 +57,7 @@ def notify_from_env() -> dict:
         "on_rule_deploy": _bool(E("NOTIFY_ON_RULE_DEPLOY"), True),
         "on_liveness": _bool(E("NOTIFY_ON_LIVENESS"), True),
         "on_pending": _bool(E("NOTIFY_ON_PENDING"), True),
+        "on_update": _bool(E("NOTIFY_ON_UPDATE"), True),
         "pending_days": int(E("NOTIFY_PENDING_DAYS", "7")),
         "pending_time": E("NOTIFY_PENDING_TIME", "09:30"),
         "repeat_hours": int(E("NOTIFY_REPEAT_HOURS", "24")),

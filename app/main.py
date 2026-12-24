@@ -69,12 +69,16 @@ async def lifespan(app: FastAPI):
     from .telemetry import Telemetry, TelemetryHandler
     rt.telemetry = Telemetry(rt)
     rt.telemetry.start()
+    from .updates import UpdateCheck
+    rt.updates = UpdateCheck(rt)
+    rt.updates.start()
     tel_handler = TelemetryHandler(rt.telemetry)
     logging.getLogger().addHandler(tel_handler)
     log.info("occultera %s started — %d environment(s)%s", __version__, len(settings.environments),
              " (DEMO)" if demo else "")
     yield
     logging.getLogger().removeHandler(tel_handler)
+    await rt.updates.close()
     await rt.telemetry.close()
     await rt.close()
 

@@ -276,7 +276,7 @@ async def about_page(request: Request):
                                                 ("privacy", "Privacy"), ("mcp", "MCP"), ("viewer", "Viewer-Mode"),
                                                 ("sso", "SSO-Proxy-Auth"), ("config", "Configuration"),
                                                 ("guide", "User-Guide"), ("name", "Name-and-Logo"),
-                                                ("telemetry", "Telemetry"))}
+                                                ("telemetry", "Telemetry"), ("upgrade", "Upgrade"))}
     import json as _json
 
     from ..telemetry import preview

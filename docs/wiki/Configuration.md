@@ -81,6 +81,8 @@ otherwise                → single-environment mode from WAZUH_* variables
 |---|---|---|
 | `LLM_PROVIDER` | `anthropic` | `anthropic`, `openai` (any OpenAI-compatible endpoint) `mock`, or `none` — no API key: the AI round runs in an MCP client or another assistant ([MCP](MCP#ai-round-without-an-api-key)). |
 | `TELEMETRY` | `errors+usage` | `off`, `errors` or `errors+usage` — crash reports and a weekly usage ping, structured data only ([Telemetry](Telemetry)). |
+| `UPDATE_CHECK` | on, off with `TELEMETRY=off` | `on` or `off` — once a day, is there a newer version? A plain download of a public file, nothing is sent ([Telemetry](Telemetry)). |
+| `UPDATE_URL` | `https://occultera.dev/releases.json` | your own copy of the release list. |
 | `TELEMETRY_URL` | `https://telemetry.occultera.dev/v1/events` | your own collector. |
 | `TELEMETRY_ID` | derived from the salt | set a new value to reset the installation id. |
 | `OCC_INSTALL` | set by the manifests | `helm`, `kustomize` or `compose`; only reported in telemetry. |
@@ -105,6 +107,7 @@ otherwise                → single-environment mode from WAZUH_* variables
 | `NOTIFY_ON_RUN_SUMMARY` | `false` | Send a short summary after every run (default: critical only). |
 | `NOTIFY_ON_RUN_ERROR` | `false` | Send a message when a run fails. |
 | `NOTIFY_ON_RULE_DEPLOY` | `true` | Notify about deploy/rollback. |
+| `NOTIFY_ON_UPDATE` | `true` | Once per version: a newer Occultera is available. |
 | `NOTIFY_ON_LIVENESS` | `true` | Notify about liveness problems and recoveries. |
 | `LIVENESS_ENABLED` | `true` | Quick check without AI. |
 | `LIVENESS_INTERVAL_MINUTES` | `10` | 2–120 minutes. |

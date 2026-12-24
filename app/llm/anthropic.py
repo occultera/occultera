@@ -7,7 +7,7 @@ import json
 
 import httpx
 
-from .base import LLMError, LLMResponse, ToolCall, post_with_retry
+from .base import LLMError, LLMResponse, ToolCall, post_with_retry, read_json
 
 
 class AnthropicLLM:
@@ -68,7 +68,7 @@ class AnthropicLLM:
             raise LLMError(f"cannot reach Anthropic API: {e}") from e
         if r.status_code >= 400:
             raise LLMError(f"Anthropic API {r.status_code}: {r.text[:500]}")
-        d = r.json()
+        d = read_json(r, self.url)
         res = LLMResponse(stop_reason=d.get("stop_reason", ""))
         texts = []
         for b in d.get("content", []):

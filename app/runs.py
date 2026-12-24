@@ -46,6 +46,11 @@ class RunMixin:
             async with rt.lock:
                 run = await self.run_triage(rt, run_id, trigger, hours)
                 await self.notify_run(rt, run)
+        except Exception as e:  # noqa: BLE001 - nothing of the run could be stored, so nothing in the UI shows it
+            log.exception("run lost %s", run_id)
+            now = now_iso()
+            await self.notify_run(rt, {"run_id": run_id, "env": rt.env.id, "status": "error", "trigger": trigger,
+                                       "started_at": now, "finished_at": now, "error": f"{type(e).__name__}: {e}"})
         finally:
             if rt.current_run == run_id:
                 rt.current_run = None

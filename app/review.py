@@ -35,7 +35,11 @@ class ReviewMixin:
             if rt.env.liveness.enabled and cfg.on_liveness:   # health flags are the liveness check's job
                 items = [i for i in items if i["kind"] != "flag"]
             if items:
-                prev = await rt.repo.list_runs(2 * max(1, cfg.repeat_hours // 6) + 4, light=True)
+                try:
+                    prev = await rt.repo.list_runs(2 * max(1, cfg.repeat_hours // 6) + 4, light=True)
+                except Exception as e:  # noqa: BLE001 - better told twice than not at all
+                    log.warning("earlier notifications could not be read: %s", e)
+                    prev = []
                 seen = recently_notified([r for r in prev if r.get("run_id") != run.get("run_id")], cfg.repeat_hours)
                 items = [i for i in items if i["key"] not in seen]
             summary = []

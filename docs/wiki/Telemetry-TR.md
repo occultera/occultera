@@ -63,3 +63,13 @@ bunları haftada bir inceler ([docs/telemetry-review.md](https://github.com/occu
 
 **Ayarlar → Hakkında → Sorunu kendiniz bildirin** GitHub issue formunu (`crash`) açar. Yalnız maskelenmiş log satırı
 yapıştırın.
+
+## Güncelleme denetimi
+
+Telemetriden ayrıdır: Occultera günde bir kez `https://occultera.dev/releases.json` dosyasını indirir. Bu, son sürümleri
+ve sürüm notlarını içeren herkese açık bir dosyadır; kendi sürümüyle karşılaştırır. İstek kurulum kimliği, sürüm ya da
+başka veri taşımaz; her web isteği gibi sunucuya çıkış IP adresinizi gösterir. Yeni sürüm varsa yöneticiler bunu üst
+çubukta ve **Hakkında** sayfasında görür, bildirim kanallarına sürüm başına bir mesaj gider (`notify.on_update`).
+Hiçbir şey indirilip kurulmaz.
+
+`UPDATE_CHECK=off` kapatır. `TELEMETRY=off` ise bu da kapalıdır; açmak için `UPDATE_CHECK=on` yazın. *(1.3)*

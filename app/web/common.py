@@ -289,6 +289,7 @@ def ctx(request: Request, **kw):
             "viewer": role_ == "viewer", "can": can, "public_demo": PUBLIC_DEMO, "public_demo_full": PUBLIC_DEMO_ROLE == "admin", "viewer_enabled": bool(VIEWER_PASSWORD), "role": role_,
             "who": sso_user(request) if AUTH_DISABLED else None,
             "storage_errors": getattr(request.state, "storage_errors", []), "request_id": REQUEST_ID.get(),
+            "updates": (getattr(getattr(rt, "updates", None), "releases", None) or []) if can[authz.ADMINISTER] else [],
             "storage_lost": [{**x, "env": r.env.id} for r in visible(request)
                              for x in (getattr(r.store, "health", None) or {}).get("lost") or []],
             "ftext": lambda f, context=None: finding_text(f, lang, context),

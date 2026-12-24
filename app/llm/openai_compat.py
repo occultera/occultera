@@ -7,7 +7,7 @@ import json
 
 import httpx
 
-from .base import LLMError, LLMResponse, ToolCall, post_with_retry
+from .base import LLMError, LLMResponse, ToolCall, post_with_retry, read_json
 
 
 class OpenAICompatLLM:
@@ -66,9 +66,11 @@ class OpenAICompatLLM:
             return await self.complete(system, messages, tools)
         if r.status_code >= 400:
             raise LLMError(f"LLM {r.status_code}: {r.text[:500]}")
-        d = r.json()
+        d = read_json(r, self.url)
+        if not d.get("choices"):
+            raise LLMError(f"the LLM endpoint {self.url} answered without choices: {r.text[:300]!r}")
         ch = d["choices"][0]
-        msg = ch.get("message", {})
+        msg = ch.get("message") or {}
         res = LLMResponse(text=(msg.get("content") or "").strip(), stop_reason=ch.get("finish_reason", ""))
         for tc in msg.get("tool_calls") or []:
             fn = tc.get("function", {})

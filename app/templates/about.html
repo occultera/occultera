@@ -11,6 +11,18 @@
   </div>
 </div>
 
+{% if updates %}
+<div class="card" id="update">
+  <h2>{{ _('upd.title', v=updates[0].version) }}</h2>
+  <p>{{ _('upd.current', v=version) }} <a href="{{ links.upgrade }}" target="_blank" rel="noopener">{{ _('upd.how') }} →</a></p>
+  {% for r in updates %}
+  <details{% if loop.first %} open{% endif %}><summary><b>{{ r.version }}</b>{% if r.date %} <span class="muted small">{{ r.date }}</span>{% endif %}</summary>
+    <div class="small">{{ r.notes|md }}</div></details>
+  {% endfor %}
+  <p class="small muted">{{ _('upd.note') }}</p>
+</div>
+{% endif %}
+
 <div class="card brand-card">
   <img src="/static/logo.svg" alt="" width="88" height="88">
   <div><div class="eyebrow">{{ _('ab.inspired') }}</div>

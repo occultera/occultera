@@ -72,6 +72,14 @@ etkisizdir. Eski sürüm yeni veriyle düzgün çalışmazsa yükseltmeden önce
 
 ## Sürüm notları
 
+### 1.3.0 (1.2.0'dan)
+
+- **Yapılandırma değişikliği yok.** İmajı değiştirin (Kustomize `newTag` / `?ref=v1.3.0`, Helm chart 0.15.0).
+- **Yeni, varsayılan açık:** günde bir kez yeni sürüm denetimi; yöneticiler sürüm notlarıyla birlikte görür
+  ([Telemetri](Telemetry-TR)). `UPDATE_CHECK=off` kapatır, `TELEMETRY=off` da kapatır.
+- Yavaşlayan indexer ya da yanlış model adresi artık günlük turu bitirmiyor. Hiç kaydedilemeyen turdan haberdar olmak
+  için `notify.on_run_error: true` (`NOTIFY_ON_RUN_ERROR=true`) ayarlayın.
+
 ### 1.2.0 (1.1.0'dan)
 
 - **Yapılandırma değişikliği yok.** İmajı değiştirin (Kustomize `newTag` / `?ref=v1.2.0`, Helm chart 0.14.0).

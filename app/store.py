@@ -17,12 +17,22 @@ so fields copied from alert data can never bloat the mapping.
 """
 from __future__ import annotations
 
+import asyncio
+import logging
 import uuid
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
+from .errors import classify
 from .wazuh.indexer import Indexer, IndexerError
+
+log = logging.getLogger("wdt")
+
+# Seconds to wait before writing a run again when the indexer is slow or away for a moment. A run document has a fixed
+# id, so writing it twice is harmless; losing it means losing the AI round that produced it.
+RETRY_DELAYS = (2.0, 10.0)
+_TRANSIENT = {"timeout", "busy", "unreachable"}
 
 KNOWLEDGE_KINDS = {
     "context": "Ortam bilgisi",
@@ -316,7 +326,14 @@ class Repo:
 
     # runs
     async def save_run(self, run: dict):
-        await self.s.put("runs", run["run_id"], run)
+        for delay in (*RETRY_DELAYS, None):
+            try:
+                return await self.s.put("runs", run["run_id"], run)
+            except IndexerError as e:
+                if delay is None or classify(e) not in _TRANSIENT:
+                    raise
+                log.warning("run %s could not be saved, trying again in %.0f s: %s", run["run_id"], delay, e)
+                await asyncio.sleep(delay)
 
     async def get_run(self, run_id: str) -> dict | None:
         r = await self.s.get("runs", run_id)

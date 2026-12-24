@@ -70,6 +70,14 @@ you took before the upgrade.
 
 ## Version notes
 
+### 1.3.0 (from 1.2.0)
+
+- **No configuration change.** Replace the image (Kustomize `newTag` / `?ref=v1.3.0`, Helm chart 0.15.0).
+- **New, on by default:** a daily check for a newer version, shown to administrators with the release notes
+  ([Telemetry](Telemetry)). `UPDATE_CHECK=off` switches it off; `TELEMETRY=off` does too.
+- A slow indexer or a wrong model address no longer ends the daily round. To hear about a round that could not be
+  stored at all, set `notify.on_run_error: true` (`NOTIFY_ON_RUN_ERROR=true`).
+
 ### 1.2.0 (from 1.1.0)
 
 - **No configuration change.** Replace the image (Kustomize `newTag` / `?ref=v1.2.0`, Helm chart 0.14.0).
