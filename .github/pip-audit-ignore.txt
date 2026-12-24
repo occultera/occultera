@@ -6,3 +6,4 @@
 #
 # Example:
 # GHSA-xxxx-xxxx-xxxx
+CVE-2026-137940   # @dururustem68, expires 2027-01-31: Pillow ImageMath crash, no fixed release yet, not reachable

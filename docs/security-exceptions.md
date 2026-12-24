@@ -16,6 +16,12 @@ An exception is a line in [`.github/pip-audit-ignore.txt`](../.github/pip-audit-
 GHSA-xxxx-xxxx-xxxx  @rustem  2026-12-31  not reachable: only used in the CLI import path
 ```
 
+Current exceptions:
+
+| Advisory | Package | Owner | Expires | Why |
+|---|---|---|---|---|
+| CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9) | Pillow 13.0.0, installed for reportlab (PDF reports) | @dururustem68 | 2027-01-31 | No fixed release on PyPI as of 2026-12-24. The crash needs `ImageMath` divide or modulo on a crafted image; neither Occultera nor reportlab calls `ImageMath`, and Occultera opens no images. Remove the entry when Pillow 13.1 is in `requirements.lock`. |
+
 Rules:
 
 1. **Prefer upgrading.** An exception is for a vulnerability that has no fix yet, or that provably cannot be
