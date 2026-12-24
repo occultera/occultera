@@ -123,6 +123,29 @@ LLM_API_KEY=
 No alert data leaves your network. Choose a model with reliable tool calling; small models may stop early or
 skip `submit_report` — the agent nudges them and falls back to a text summary, but report quality drops.
 
+## A second model for outages
+
+With `fallback` a second model takes over when the first one fails: no balance, a wrong key, an outage. The round goes on
+where it stopped. The report, the notification summary and the Connections page say so, and the first model is tried again
+after ten minutes.
+
+```yaml
+llm:
+  provider: openai
+  base_url: https://api.deepseek.com
+  model: deepseek-chat
+  api_key: ${LLM_API_KEY}
+  fallback:
+    provider: openai
+    base_url: http://ollama:11434/v1
+    model: ${LLM_FALLBACK_MODEL:-}      # empty = no fallback
+    api_key: ${LLM_FALLBACK_API_KEY:-}
+```
+
+Without a YAML file: `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_MODEL`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_BASE_URL`.
+The fallback receives the same (masked) data. If an environment uses a local model so that data stays in-house, give it a
+local fallback or none; an environment with its own `llm` block does not inherit the global fallback.
+
 ## Different model per environment
 
 ```yaml

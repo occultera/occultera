@@ -31,7 +31,7 @@ Yes, for alert analysis. Agent and daemon health, rule definitions, logtest and 
 
 **How do I keep the model cost under control?**
 One or two AI rounds a day, a limit on tool steps per run (`max_tool_steps`), and a model that fits your volume.
-The watch, the liveness check, the noise map and the audit report never call the model.
+The watch, the liveness check, the Noisy rules page and the audit report never call the model.
 
 **Which model should I use?**
 One with reliable tool calling. Beyond that, measure on your own reviewed days with `python -m app.eval` rather

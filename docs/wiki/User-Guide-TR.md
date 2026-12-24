@@ -9,23 +9,33 @@ güvenlik etkisi, çalışmazsa neye bakılır.
 **Amaç.** Girişten sonraki ilk sayfa: seçili ortamda bugün sizi neyin beklediği.
 
 **Nerede.** Üst çubukta **Bugün**. Sol üstteki ortam seçici ortamı belirler; üst çubuğun ikinci satırında dört
-bölüm — **Bugün** (Bugün, İş listesi, Nöbet), **Raporlar**, **Analiz** (Genel bakış, ATT&CK, Küme nabzı,
-Gürültü haritası, Etki) ve **Yönetim** (Bilgi tabanı, Denetim, Ayarlar, MCP erişimi, Hakkında) — ve bulunduğunuz
-bölümün sekmeleri yer alır. Ay menüsü açık, koyu ve sistem teması arasında geçiş yapar.
+bölüm — **Bugün** (Bugün, Nöbet), **Raporlar** (Günlük raporlar, Denetim raporu), **Analiz** (Alarm özeti, Saldırı
+teknikleri, Gürültülü kurallar, Açıklıklar, Küme durumu, Occultera'nın katkısı) ve **Yönetim** (Bilgi tabanı, Bağlantılar,
+Ayarlar, MCP erişimi, Hakkında) — ve bulunduğunuz bölümün sekmeleri yer alır. Ay menüsü açık, koyu ve sistem teması
+arasında geçiş yapar.
 
 ![Bugün](images/today.png)
 
-**Ne gösterir.** Üç sayı (acil, karar bekleyen, soru); önce **acil** işler (kritik ya da yüksek önem, gerçek
-olaylar, tespit boşlukları), sonra diğerleri, her satırın başında önem derecesi; asistanın cevap bekleyen
-soruları ve cevap kutusu; ve **Wazuh sağlığı** — son raporun sağlık uyarıları yalnız orada, iş listesinde
-tekrar etmeden. Uyarının yanındaki **Karar ver** onu iş listesinde açar.
+**Ne gösterir.** Sizi bekleyen her şey tek sayfada. Üstteki altı sayı kendi listesine götürür:
 
-## Genel bakış (pano)
+| Liste | İçinde ne var | Orada ne yaparsınız |
+|---|---|---|
+| Acil | kritik ya da yüksek bulgular, gerçek olaylar, tespit boşlukları | açıp karar verirsiniz |
+| Karar bekleyen | diğer bulgular | açıp karar verirsiniz |
+| Sorular | asistanın kendi bulamadıkları | sayfada cevaplarsınız |
+| Kural değişiklikleri | incelenecek taslaklar, onaylanıp yüklenmemişler, başarısız yüklemeler | açar, onaylar ya da reddedersiniz |
+| Bilgi tabanı önerileri | yapay zekânın önerdiği bilinen gürültü, karar ve dersler | sayfada onaylar ya da reddedersiniz |
+| İstekler ve açık maddeler | sizin ya da bir raporun açık bıraktıkları | sayfada kapatırsınız |
+
+Altlarında son 24 saatin acil alarmları (ayrıntısı **Nöbet**'te) ve **Wazuh sağlığı**, yani son raporun sağlık
+uyarıları durur. Uyarının yanındaki **Karar ver** onu açar. Karar verdiğiniz iş sayfadan kalkar.
+
+## Alarm özeti
 
 **Amaç.** SIEM'in sağlıklı olup olmadığını, alarmların nasıl göründüğünü ve sizi neyin beklediğini tek sayfada
 göstermek.
 
-**Nerede.** **Analiz → Genel bakış**.
+**Nerede.** **Analiz → Alarm özeti**.
 
 ![Pano](images/dashboard.png)
 
@@ -40,7 +50,6 @@ göstermek.
 | Önem dağılımı | alarmların kritik (12–15), yüksek (sizin yüksek seviyeniz–11), orta ve düşük olarak dağılımı |
 | MITRE ATT&CK taktikleri | 14 taktik; alarm arttıkça renk koyulaşır, küçük turuncu sayı yüksek seviyedeki alarmlardır. Bir taktiğe tıklayınca matris o taktiğe süzülmüş açılır |
 | En sık kurallar, ajanlar, kaynak adresler | yüksek seviye hacmin nereden geldiği; çubuğun turuncu kısmı yüksek seviye payıdır |
-| İş listesi | karar bekleyen öneriler, açık sorular, kural değişiklikleri, istekler ve açık maddeler |
 
 Sayılar Indexer üzerindeki deterministik sorgulardan gelir (yapay zekâ yok) ve bir dakika önbellekte tutulur.
 Yüksek ya da kritik göstergedeki kırmızı artış bakmaya değer; tek başına toplam alarm sayısı çoğu zaman gürültüyle
@@ -49,8 +58,8 @@ büyür.
 **Güvenlik etkisi.** Panoyu okumak yalnız okuma yetkisi ister. **Şimdi kontrol et** yönetici rolü ister;
 görüntüleyiciler düğmeyi pasif görür.
 
-**Çalışmazsa.** "Sayılar yüklenemedi" uyarısı Indexer'ın cevap vermediğini gösterir; iş listesi saklanmış
-raporları okuduğu için yine çalışır. Bkz. [Sorun giderme](Troubleshooting-TR).
+**Çalışmazsa.** "Sayılar yüklenemedi" uyarısı Indexer'ın cevap vermediğini gösterir; bekleyen işler
+**Bugün** sayfasında yine görünür. Bkz. [Sorun giderme](Troubleshooting-TR).
 
 ## Günlük koşular
 
@@ -185,11 +194,39 @@ kaydı olarak açın.
 **Güvenlik etkisi.** Kayıt gerçek değerler içerir. Bilet açmak bunları o bilet sistemine gönderir. Taslak,
 modelin kanıtı okuyuşudur; kayıt hâline gelmeden önce bir kişi kontrol etmelidir.
 
+## Bağlantılar
+
+**Nerede.** **Yönetim → Bağlantılar**.
+
+![Bağlantılar](images/connections.png)
+
+| | Ne | Ne için |
+|---|---|---|
+| **Gelen** | Wazuh indexer | alarmlar, zafiyetler; Occultera kendi kayıtlarını da burada tutar |
+| | Wazuh API | agent'ların ve manager'ın durumu |
+| | Prometheus | küme metrikleri ve çalan alarmlar: Küme durumu ve yapay zekâ incelemesi |
+| | Loki | uygulama logları; yalnız yapay zekâ incelemesi bir şeyi araştırırken okunur |
+| | Kubernetes | pod, node, event ve pod logları; secret'lar hiç okunmaz |
+| | DefectDojo | bütün tarayıcıların açık bulguları: Açıklıklar sayfası |
+| **Giden** | Yapay zekâ | alarm özetleri ve istediği ayrıntılar |
+| | Bildirimler | acil bulgular ve özetler |
+| | DefectDojo | açık zafiyetler ([DefectDojo](DefectDojo-TR)) |
+| | MCP | bağladığınız asistana cevaplar |
+| | Zammad, Jira | bir kayıt; yalnız siz açtığınızda |
+| | Wazuh'a kural | onaylanan kural; yalnız siz yüklediğinizde |
+| | Yedek (S3) | Occultera'nın kendi kayıtları |
+| | Kullanım verisi | hata türleri ve özellik sayıları ([Telemetri](Telemetry-TR)) |
+
+**Durumlar.** *Çalışıyor* ve *Sorun var*, son bağlantı testinden, son yapay zekâ turundan ya da son gönderimden gelir;
+sorunun hatası da görünür. *Açık*, özelliğin açık olduğunu, test edilecek bir şey olmadığını söyler. Son test 15
+dakikadan eskiyse sayfa açılınca yapay zekâyı çağırmadan yinelenir. **Bağlantıları test et** düğmesi yapay zekâdan da
+tek kelimelik cevap ister.
+
 ## Aylık denetim raporu
 
 **Amaç.** Gözden geçirme toplantısı için bir aylık izleme faaliyetinin özeti.
 
-**Nerede.** Ortam menüsünde **Denetim raporu**; PDF ya da Markdown.
+**Nerede.** **Raporlar → Denetim raporu**; PDF ya da Markdown.
 
 **İçerik.** Alarm hacmi, koşular, bulgular ve kararlarınız, kural değişiklikleri (kim, ne zaman, hangi seviye
 düşürüldü), canlılık kontrolünün gördüğü SIEM kesintileri, ajan kapsamı, zafiyet SLA'sı. Yapay zekâ kullanılmaz;
@@ -233,9 +270,39 @@ hiç alarm üretmediğini görmek.
 
 **Güvenlik etkisi.** Yalnız okuma; yapay zekâ yok. Sağ üstten 1, 7, 14 ya da 30 gün seçin.
 
-## Gürültü haritası
+## Tespit testi
 
-**Nerede.** Ortam menüsünde **Gürültü haritası**, yapay zekâsız. Son 1, 7, 14 ya da 30 günün en yoğun
+**Amaç.** Alarmlar Wazuh'un gördüğünü gösterir. Bu sayfa kaçıracaklarını gösterir: "bu saldırı olsa haberimiz olur muydu?"
+
+**Nerede.** **Analiz → Saldırı teknikleri → Tespit testi**. *(1.4)*
+
+**Nasıl.**
+
+1. Sunucuyu seçin ve bir denemenin yanındaki **Başlat**'a basın: parola deneme, yeni kullanıcı, kullanıcının yönetici
+   yapılması, yeni zamanlanmış iş, web saldırısı ve Windows için üç deneme.
+2. Komutu kopyalayıp o sunucuda çalıştırın. Occultera kendisi hiçbir şey çalıştırmaz. Komutta benzersiz bir ad vardır ve
+   komut oluşturduğunu geri siler.
+3. Sayfayı açık bırakın ya da **Şimdi bak**'a basın. Occultera 15 dakika boyunca alarmlarda bu adı arar.
+
+| Sonuç | Anlamı | Sonra |
+|---|---|---|
+| yakalandı | yüksek seviyenizde ya da üstünde bir alarm var | bir şey gerekmez |
+| kayıtlı, seviyesi düşük | alarm var ama yüksek seviyenin altında; kimse bakmaz | yapay zekâdan kural isteyin |
+| alarm yok | boşluk; **Bugün** sayfasında da görünür | aşağıdaki sebebe bakın |
+| belirsiz | sunucudan okunandan çok alarm geldi | metni Wazuh'ta arayın |
+
+Wazuh 4.x'te boşluğun sebebi logtest'ten gelir: ya satırı kaydeden **kural yoktur** ya da kural eşleşirdi ama **log
+gelmiyordur**. 5.x'te bunun için logtest yok, sayfa daha az şey söyler.
+
+**Kendi denemeniz** sızma testi bulguları içindir: adımı tekrarlayın ve logda geçmesi gereken bir metin yazın (kullanıcı
+adı, adres, yol).
+
+**Sınırlar.** İyi bir sonuç bu işlemin bu sunucuda görüldüğünü gösterir, saldırganın her zaman görüleceğini değil.
+`127.0.0.1`'e başarısız girişler kendi engelleme kurallarınızı tetikleyebilir. Başlamadan önce nöbetteki kişilere haber verin.
+
+## Gürültülü kurallar
+
+**Nerede.** **Analiz → Gürültülü kurallar**, yapay zekâsız. Son 1, 7, 14 ya da 30 günün en yoğun
 kurallarını, bunların tüm alarmlardaki ve yüksek seviye bandındaki payını ve seviye düşürme adaylarını
 gösterir. Bir kural için sonraki koşudan taslak isteyebilir ya da iskelet taslağı kendiniz oluşturabilirsiniz.
 Ayrıntı: [Özellikler](Features-TR).

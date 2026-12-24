@@ -17,6 +17,7 @@ from .common import AUTH_DISABLED, actor, proxy_hint, ui_lang
 from .common import env as _env
 from .common import role as _role
 from .common import runtime as _rt
+from .common import safe as _safe
 from .ui import USER_STATUSES
 
 router = APIRouter()
@@ -104,13 +105,16 @@ async def api_status(request: Request, env_id: str, run_id: str):
 
 
 @router.post("/api/e/{env_id}/check")
-async def api_check(request: Request, env_id: str):
-    _env(request, env_id)
+async def api_check(request: Request, env_id: str, quick: bool = False):
+    """The connection test; ``quick`` leaves the AI provider out (no tokens)."""
+    from ..connections import remember
+    er = _env(request, env_id)
     lang, rt = ui_lang(request), _rt(request)
     peer = proxy_hint(request)
 
     async def work(job):
-        res = await rt.check(env_id)
+        res = await rt.check(env_id, with_llm=not quick)
+        await _safe(remember(er, res), None)          # the Connections page shows the last result
         for r in res:
             r["label"] = t(lang, f"chk.{r['key']}")
         if peer is not None:

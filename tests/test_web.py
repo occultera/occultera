@@ -76,10 +76,10 @@ def test_language_switch(c):
     r = c.post("/lang", data={"lang": "tr"}, follow_redirects=False)
     assert r.status_code == 303
     assert "<h1>Bugün</h1>" in c.get("/").text
-    assert "<h1>Genel bakış</h1>" in c.get("/overview").text
+    assert "<h1>Alarm özeti</h1>" in c.get("/overview").text
     c.post("/lang", data={"lang": "en"})
     assert "<h1>Today</h1>" in c.get("/").text
-    assert "<h1>Overview</h1>" in c.get("/overview").text
+    assert "<h1>Alert summary</h1>" in c.get("/overview").text
 
 
 def test_xss_in_markdown():
@@ -155,11 +155,19 @@ def test_kb_import_export_web(c):
     assert "data-kimport" in c.get("/e/demo/k").text
 
 
-def test_watch_board_sections(c):
+def test_today_holds_all_open_work(c):
+    """One page: findings, questions, rule changes, knowledge proposals, open items; no second list elsewhere."""
     c.post("/login", data={"password": "pw"})
     c.post("/lang", data={"lang": "en"})
-    page = c.get("/overview").text
-    assert "Waiting for your decision" in page and "Rule changes" in page and "Requests and open items" in page
+    page = c.get("/").text
+    for sid in ("urgent", "waiting", "watch", "questions", "rules", "proposals", "items"):
+        assert f'<section id="{sid}">' in page, sid
+    k = c.post("/api/e/demo/k", json={"kind": "baseline", "title": "today-proposal", "status": "proposed", "body": "x"}).json()
+    page = c.get("/").text
+    assert "today-proposal" in page and f'data-k="/api/e/demo/k/{k["id"]}"' in page
+    assert c.post(f"/api/e/demo/k/{k['id']}", json={"status": "active"}).status_code == 200
+    assert "today-proposal" not in c.get("/").text                     # decided: gone from the page
+    assert "/inbox" not in c.get("/overview").text and 'href="/e/demo/audit"' in c.get("/e/demo").text
 
 
 def test_metrics(c, monkeypatch):
@@ -241,3 +249,34 @@ def test_update_notice_is_for_administrators(c):
         assert "99.0.0" not in c.get("/about").text
     finally:
         c.app.state.rt.updates.releases = []
+
+
+def test_vulnerabilities_page_follows_the_defectdojo_settings(c, monkeypatch):
+    from app import dojo_view
+    from app.config import DefectDojoCfg
+    from app.dojo import DojoError
+    c.post("/login", data={"password": "pw"})
+    er = c.app.state.rt.envs["demo"]
+    assert c.get("/e/demo/vulnerabilities").status_code == 404 and "/vulnerabilities" not in c.get("/overview").text
+    monkeypatch.setattr(er.env, "defectdojo", DefectDojoCfg(url="https://dojo.example.com", token="sekret", product_type="infra"))
+
+    async def fail(*a, **kw):
+        raise DojoError("DefectDojo 403 GET")
+    monkeypatch.setattr(dojo_view, "load", fail)
+    r = c.get("/e/demo/vulnerabilities")
+    assert r.status_code == 200 and "DefectDojo 403 GET" in r.text and "sekret" not in r.text
+    assert 'href="/e/demo/vulnerabilities"' in r.text
+
+
+def test_detection_test_page_and_roles(c):
+    c.post("/login", data={"password": "pw"})
+    c.post("/lang", data={"lang": "en"})
+    assert 'href="/e/demo/detect"' in c.get("/e/demo/attack").text
+    r = c.post("/api/e/demo/detect", json={"test": "ssh_guess", "host": "web01"})
+    assert r.status_code == 200 and r.json()["marker"] in c.get("/e/demo/detect").text
+    assert c.post(f"/api/e/demo/detect/{r.json()['id']}/check").json()["status"] == "waiting"
+    assert c.post("/api/e/demo/detect", json={"test": "ssh_guess"}).status_code == 400
+    assert c.post(f"/api/e/demo/detect/{r.json()['id']}/remove").status_code == 200
+    c.post("/login", data={"password": "vwpw"})
+    page = c.get("/e/demo/detect").text
+    assert "data-detect-start" not in page and c.post("/api/e/demo/detect", json={"test": "ssh_guess", "host": "x"}).status_code == 403

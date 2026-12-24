@@ -72,7 +72,7 @@ class DiagnosticsMixin:
             cfg = self.llm_cfg(env)
             if cfg.provider == "none":
                 return "none — AI round through an MCP client (daily_review) or another assistant (brief download)"
-            r = await self.llm_for(env).complete("Reply with the single word OK.",
+            r = await self.llm_for(env, only=cfg).complete("Reply with the single word OK.",
                                                  [{"role": "user", "content": "ping"}], [])
             return f"{cfg.provider} {cfg.model or ''} → {r.text[:40]!r}"
 
@@ -125,7 +125,7 @@ class DiagnosticsMixin:
                 r = await src["kubernetes"].get("nodes", limit=50)
                 return f"{r['count']} nodes, " + f"{sum(1 for n in r['items'] if n.get('ready') == 'True')} ready"
             await step("kubernetes", k8s())
-        if env.defectdojo.enabled:
+        if env.defectdojo.url and env.defectdojo.token and env.defectdojo.product_type:
             async def defectdojo():
                 from .dojo import Dojo
                 d = Dojo(env.defectdojo, self.notify_transport)
@@ -134,6 +134,13 @@ class DiagnosticsMixin:
                 finally:
                     await d.close()
             await step("defectdojo", defectdojo())
+        async def second():
+            f = self.llm_cfg(env).fallback
+            r = await self.llm_for(env, only=f).complete("Reply with the single word OK.", [{"role": "user", "content": "ping"}], [])
+            return f"{f.provider} {f.model} → {r.text[:40]!r}"
+
         if with_llm:
             await step("llm", llm())
+            if self.llm_cfg(env).fallback:
+                await step("llm_fallback", second())
         return out

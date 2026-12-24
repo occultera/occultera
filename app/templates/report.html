@@ -18,6 +18,7 @@
   </div>
 </div>
 
+{% if run.agent and run.agent.fallback %}<div class="card small"><b>{{ _('rep.fallback', m=run.agent.fallback.provider ~ ' ' ~ run.agent.fallback.model) }}</b>{% if can.run %} <span class="muted">{{ run.agent.fallback.reason }}</span>{% endif %}</div>{% endif %}
 {% if run.status == 'done' %}
 <div class="kpis">
   <div class="kpi"><b>{{ v.total|n }}</b><span>{{ _('dash.alerts') }}</span></div>

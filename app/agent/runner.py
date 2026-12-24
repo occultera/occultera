@@ -27,6 +27,7 @@ class RunResult:
     steps: int = 0
     stopped: str = ""
     notes: list[str] = field(default_factory=list)
+    fallback: dict | None = None      # the fallback model that answered at least one step
 
 
 def _accepted(tools: ToolBox, stop_on: str | None) -> bool:
@@ -57,6 +58,7 @@ async def run_agent(llm: LLM, system: str, messages: list[dict], tools: ToolBox,
         r = await llm.complete(system, res.messages, use_specs, force_tool=stop_on if final else None)
         res.input_tokens += r.input_tokens
         res.output_tokens += r.output_tokens
+        res.fallback = r.fallback or res.fallback
         res.messages.append({"role": "assistant", "content": r.text or None,
                              "tool_calls": [{"id": c.id, "name": c.name, "input": c.input} for c in r.tool_calls]})
         if r.text:

@@ -36,6 +36,7 @@ class LLMResponse:
     input_tokens: int = 0
     output_tokens: int = 0
     stop_reason: str = ""
+    fallback: dict | None = None      # {provider, model, reason} when llm.fallback answered (fallback.py)
 
 
 class LLMError(RuntimeError):
@@ -100,6 +101,15 @@ class LLM(Protocol):
 
 
 def make_llm(cfg) -> LLM:
+    """The client for ``cfg``; with ``cfg.fallback`` a second model takes over when the first one fails."""
+    llm = _make_one(cfg)
+    if getattr(cfg, "fallback", None) is None or cfg.provider in ("none", "mock"):
+        return llm
+    from .fallback import FallbackLLM
+    return FallbackLLM(llm, cfg.fallback, _make_one)
+
+
+def _make_one(cfg) -> LLM:
     if cfg.provider == "anthropic":
         from .anthropic import AnthropicLLM
         return AnthropicLLM(cfg)

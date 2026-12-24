@@ -3,7 +3,7 @@
 {% set c = cards[0] if cards else none %}{% set last = c.last if c else none %}
 <div class="page-head">
   <div class="titles">
-    <div class="eyebrow">{{ _('nav.overview') }}{% if sel %} · {{ sel.name }}{% endif %}</div>
+    <div class="eyebrow">{% if sel %}{{ sel.name }}{% endif %}</div>
     <h1>{{ _('dash.title') }}</h1>
     {% if ov %}<div class="sub">{{ ov.from|ts }} → {{ ov.to|ts }} · {{ _('dash.vs_prev', p=_('dash.period.' ~ period)) }}</div>{% endif %}
   </div>
@@ -75,10 +75,10 @@
   {% endfor %}
   <div class="ktile"><span class="klabel">{{ _('dash.k.agents') }}</span><b class="kval">{{ ov.agents|n }}</b>
     <span class="kdelta">{{ _('dash.k.agents_sub') }}</span></div>
-  <a class="ktile link {{ 'warn' if c.urgent }}" href="/e/{{ c.env.id }}/inbox"><span class="klabel">{{ _('dash.k.inbox') }}</span><b class="kval">{{ c.inbox }}</b>
+  <a class="ktile link {{ 'warn' if c.urgent }}" href="/?env={{ c.env.id }}"><span class="klabel">{{ _('dash.k.inbox') }}</span><b class="kval">{{ c.inbox }}</b>
     <span class="kdelta {{ 'up' if c.urgent }}">{{ _('dash.k.urgent', n=c.urgent) }}</span></a>
-  <div class="ktile"><span class="klabel">{{ _('dash.k.questions') }}</span><b class="kval">{{ c.questions|length }}</b>
-    <span class="kdelta">{{ _('dash.k.proposals', n=c.proposals) }}</span></div>
+  <a class="ktile link" href="/?env={{ c.env.id }}#questions"><span class="klabel">{{ _('dash.k.questions') }}</span><b class="kval">{{ c.questions|length }}</b>
+    <span class="kdelta">{{ _('dash.k.proposals', n=c.proposals) }}</span></a>
 </div>
 
 <div class="dgrid">
@@ -147,78 +147,7 @@
 </div>
 {% endif %}
 
-<div class="section-title"><h2>{{ _('dash.work') }}</h2></div>
 {% if not last %}<div class="card empty"><b>{{ _('dash.no_report') }}</b></div>{% endif %}
-  {% if last %}
-  <div class="board">
-    <div class="col">
-      <div class="bsec">
-        <div class="bhead"><h3>{{ _('dash.waiting_title') }}</h3><span class="count">{{ c.inbox }}</span><span class="spacer"></span>
-          <a class="small" href="/e/{{ c.env.id }}/inbox">{{ _('dash.open_all') }} →</a></div>
-        <ul class="qlist">
-        {% for it in c.top[:6] %}{% set f = it.finding %}
-          <li class="sev-{{ f.severity }}"><a href="/e/{{ c.env.id }}/inbox?i={{ it.idx }}">
-            <span class="pill {{ LABEL_COLORS.get(f.label, 'gray') }}">{{ _('label.' ~ f.label) }}</span>
-            <span class="qt">{{ f.title }}</span>
-            {% if it.seen > 1 %}<span class="muted small">×{{ it.seen }}</span>{% endif %}
-            <span class="sev sev-{{ f.severity }}">{{ _('sev.' ~ f.severity) }}</span></a></li>
-        {% else %}<li class="bempty">{{ _('inbox.empty') }}</li>{% endfor %}
-        </ul>
-        {% if c.top|length > 6 %}<a class="small qmore" href="/e/{{ c.env.id }}/inbox">+{{ c.top|length - 6 }} · {{ _('dash.open_all') }} →</a>{% endif %}
-      </div>
-    </div>
-
-    <div class="col">
-      <div class="bsec">
-        <div class="bhead"><h3>{{ _('dash.q_title') }}</h3><span class="count">{{ c.questions|length }}</span></div>
-        {% for x in c.questions %}
-        <div class="brow">
-          <div class="bt">{{ x.q.question }}</div>
-          {% if x.q.why %}<div class="bd">{{ x.q.why }}</div>{% endif %}
-          <div class="row qa" data-answer="/api/e/{{ c.env.id }}/r/{{ x.run_id }}/q/{{ x.q.id }}">
-            <textarea rows="1" placeholder="{{ _('rep.answer_ph') }}"></textarea><button class="btn small primary" data-save>{{ _('rep.send') }}</button>
-            <button class="btn small" data-copy-text="{{ qtext(x.q, context=_('rep.context', env=c.env.name, when=x.at|ts)) }}">{{ _('rep.copy') }}</button>
-          </div>
-        </div>
-        {% else %}<div class="bempty">{{ _('dash.q_none') }}</div>{% endfor %}
-      </div>
-
-      <div class="bsec">
-        <div class="bhead"><h3>{{ _('dash.rules_title') }}</h3><span class="count">{{ c.rules|length }}</span><span class="spacer"></span>
-          <a class="small" href="/e/{{ c.env.id }}/k?kind=rule_draft">{{ _('dash.open_all') }} →</a></div>
-        {% for k in c.rules %}{% set d = k.deploy or {} %}
-        <div class="brow">
-          <div class="row">
-            {% if d.state %}<span class="pill {{ {'deployed':'green','failed':'red','removed':'gray'}.get(d.state, 'amber') }}">{{ _('rd.state.' ~ d.state) }}</span>
-            {% else %}<span class="pill {{ 'amber' if k.status == 'proposed' else 'green' }}">{{ _('kst.' ~ k.status) }}</span>{% endif %}
-            <a class="bt" href="/e/{{ c.env.id }}/k?kind=rule_draft">{{ k.title }}</a>
-          </div>
-          {% if d.state %}<div class="small muted">{{ d.by }} · {{ d.at|ts }}{% if d.error %} — {{ d.error|truncate(120) }}{% endif %}</div>{% endif %}
-        </div>
-        {% else %}<div class="bempty">{{ _('dash.rules_none') }}</div>{% endfor %}
-      </div>
-
-      <div class="bsec">
-        <div class="bhead"><h3>{{ _('dash.open_title') }}</h3><span class="count">{{ c.requests|length + c.open_items|length + c.report_open|length }}</span><span class="spacer"></span>
-          <a class="small" href="/e/{{ c.env.id }}/k">{{ _('nav.knowledge') }} →</a></div>
-        {% for k in c.requests %}<div class="brow"><div class="row"><span class="pill blue">{{ _('kind.request') }}</span><span class="bt">{{ k.title }}</span></div></div>{% endfor %}
-        {% for k in c.open_items %}<div class="brow"><div class="row"><span class="pill teal">{{ _('kind.open_item') }}</span><span class="bt">{{ k.title }}</span></div></div>{% endfor %}
-        {% for o in c.report_open %}<div class="brow"><div class="row"><span class="pill gray">{{ _('dash.from_report') }}</span><span class="bt">{{ o }}</span></div></div>{% endfor %}
-        {% if not (c.requests or c.open_items or c.report_open) %}<div class="bempty">{{ _('dash.open_none') }}</div>{% endif %}
-      </div>
-
-      {% if c.other_props %}
-      <div class="bsec">
-        <div class="bhead"><h3>{{ _('dash.props_title') }}</h3><span class="count">{{ c.other_props|length }}</span><span class="spacer"></span>
-          <a class="small" href="/e/{{ c.env.id }}/k?status=proposed">{{ _('dash.open_all') }} →</a></div>
-        {% for p in c.other_props %}<div class="brow"><div class="row"><span class="pill purple">{{ _('kind.' ~ p.kind) }}</span>
-          <a class="bt" href="/e/{{ c.env.id }}/k?status=proposed">{{ p.title }}</a></div>
-          {% if p.body %}<div class="bd">{{ (p.body|md|striptags)|truncate(180) }}</div>{% endif %}</div>{% endfor %}
-      </div>
-      {% endif %}
-    </div>
-  </div>
-  {% endif %}
 {% endif %}
 {% if not tiles %}<div class="card empty"><b>{{ _('auth.no_env') }}</b></div>{% endif %}
 {% endblock %}

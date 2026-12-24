@@ -20,7 +20,7 @@ side in one installation.
 | Detection | XML rules on the manager | Sigma-style rules run by Security Analytics detectors in the indexer | rule drafts are Sigma-style YAML, deployed through the indexer Content Manager |
 | Custom XML rules | yes | not migrated automatically | see the migration tool below |
 | Rule test | `wazuh-logtest`, API `/logtest` | indexer Content Manager (`/_plugins/_content_manager/logtest`) | two-way logtest on both: Occultera replays real events before a rule goes live |
-| Rule ID | a number (5710) | a UUID (custom rules: a Security Analytics id per space) | the noise map and the knowledge base key on rule ID and title |
+| Rule ID | a number (5710) | a UUID (custom rules: a Security Analytics id per space) | the Noisy rules page and the knowledge base key on rule ID and title |
 | Manager paths | `/var/ossec`, `ossec.conf` | `/var/wazuh-manager`, `wazuh-manager.conf` | promotion scripts |
 | Indexer | OpenSearch 2.x | OpenSearch 3.x | queries are tested on both |
 
@@ -93,7 +93,7 @@ rules, regex dialect differences. Custom decoders are reported, not converted, i
 ### Try the preview (0.18)
 
 ```sh
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:1.3.0 \
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:1.4.0 \
   python -m app.migrate /w/local_rules.xml --events /w/alerts.jsonl --out /w/migrate-out --json
 ```
 

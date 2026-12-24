@@ -24,7 +24,7 @@ lo explica y propone qué ajustar. Usted decide; nada cambia en Wazuh sin su apr
 
 ![Hoy](images/today.png)
 
-**Versión:** 1.3.0 · **Licencia:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x (verificado con 5.0.0 GA) ([Wazuh 5](Wazuh-5))
+**Versión:** 1.4.0 · **Licencia:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x (verificado con 5.0.0 GA) ([Wazuh 5](Wazuh-5))
 
 ## Qué es y qué no es
 
@@ -48,7 +48,7 @@ lo explica y propone qué ajustar. Usted decide; nada cambia en Wazuh sin su apr
    con los mismos límites y el mismo enmascaramiento.
 5. **Demostrar el trabajo.** Decisiones, cambios de reglas e interrupciones quedan en un informe mensual.
 6. **Ver los clústeres alrededor de Wazuh.** Con una fuente Prometheus — Kubernetes, OpenShift (Thanos Querier),
-   varios clústeres por Wazuh — el [pulso del clúster](Cluster-Pulse) muestra qué sale de cada clúster, quién
+   varios clústeres por Wazuh — el [estado del clúster](Cluster-Pulse) muestra qué sale de cada clúster, quién
    llama a la entrada, quién lee secretos y qué alertas dispara el propio clúster; la IA las explica a petición.
 
 ## Dos ciclos

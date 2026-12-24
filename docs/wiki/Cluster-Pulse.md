@@ -1,4 +1,4 @@
-# Cluster pulse
+# Cluster status
 
 **English** · [Türkçe](Cluster-Pulse-TR)
 
@@ -11,7 +11,7 @@ The menu entry appears only for environments with a `sources.prometheus` or `sou
 [Features](Features#several-clusters-behind-one-wazuh)); with several clusters a selector at the top switches between them.
 The page is cached for one minute.
 
-![Cluster pulse](images/pulse.png)
+![Cluster status](images/pulse.png)
 
 ## Panels
 

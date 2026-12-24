@@ -204,6 +204,9 @@ def summary_lines(run: dict, lang: str, inbox_waiting: int | None, label_name, t
             out.append(f"  ↳ [{label_name(f.get('label', ''))}] {str(f.get('title', ''))[:120]}")
     if run.get("ai_error"):
         out.append(t(lang, "notify.sum_ai_error"))
+    fb = (run.get("agent") or {}).get("fallback")
+    if fb:
+        out.append(t(lang, "notify.sum_fallback", model=fb.get("model", "")))
     return out
 
 

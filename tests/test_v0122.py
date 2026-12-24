@@ -217,10 +217,10 @@ def test_pulse_page():
         c.post("/login", data={"password": "pw"})
         r = c.get("/e/demo/pulse")
         assert r.status_code == 200
-        assert "Cluster pulse" in r.text and "report-export" in r.text and "sso-example-tls" in r.text
+        assert "Cluster status" in r.text and "report-export" in r.text and "sso-example-tls" in r.text
         assert 'href="/e/demo/pulse"' in c.get("/e/demo/attack").text
         c.post("/lang", data={"lang": "tr"})
-        assert "Küme nabzı" in c.get("/e/demo/pulse").text
+        assert "Küme durumu" in c.get("/e/demo/pulse").text
 
 
 class DownProm:

@@ -14,14 +14,14 @@ onayı olmadan Wazuh'ta hiçbir şey değişmez.
 MCP sunucusunu demo verisiyle tek satırda deneyin — Wazuh gerekmez:
 
 ```sh
-docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:1.3.0 python -m app.mcp_stdio
+docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:1.4.0 python -m app.mcp_stdio
 ```
 
 Ya da web arayüzünü Wazuh 4.x ve Wazuh 5.0 kaynaklı demo verisiyle açın; http://127.0.0.1:8080, giriş gerekmez:
 
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 -e WDT_DEMO=true -e WDT_PUBLIC_DEMO=full -e APP_PASSWORD=demo \
-  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:1.3.0
+  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:1.4.0
 ```
 
 **[Wazuh](https://wazuh.com) SIEM için nöbet yardımcısı.** Kural tabanlı nöbet, acil bir durum olduğunda
@@ -84,7 +84,7 @@ aynı sayı bir besleme olayıdır", "sıfır, kuralın çalıştığını göst
   kartlar ve sırlar modele bir şey gönderilmeden önce maskelenir (KVKK / GDPR). Varsayılan olarak açık.
 - **MCP sunucusu.** Aynı salt okunur araçlar Claude Desktop, Cursor, VS Code ya da herhangi bir MCP istemcisi
   için.
-- **Küme nabzı (Prometheus).** Kubernetes ve OpenShift için — bir Wazuh arkasında bir ya da birden çok küme: iş
+- **Küme durumu (Prometheus).** Kubernetes ve OpenShift için — bir Wazuh arkasında bir ya da birden çok küme: iş
   yükü başına dışarı aktarım, giriş hataları, secret okumaları, DNS, CPU sapmaları, yeniden başlatmalar,
   sertifikalar, kör noktalar ve kümenin kendi ateşlenen alarmları; istenince yapay zekâ yorumlar. Nöbet olağan dışı
   dışarı aktarımı (olası veri sızıntısı) ve yeni küme alarmlarını bildirebilir.

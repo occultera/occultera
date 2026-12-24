@@ -199,7 +199,8 @@ class RunMixin:
             run.update(proposals=[p["id"] for p in tb.proposals],
                        agent={"steps": res.steps, "stopped": res.stopped, "trace": res.trace, "notes": res.notes,
                               "input_tokens": res.input_tokens, "output_tokens": res.output_tokens,
-                              "provider": llm_cfg.provider, "model": llm_cfg.model})
+                              "provider": llm_cfg.provider, "model": llm_cfg.model,
+                              **({"fallback": res.fallback} if res.fallback else {})})
             await self._finish_round(rt, run, tb.submitted, res.text, prep["frm"], started,
                                      {e["id"] for e in events}, [r["id"] for r in requests],
                                      why="; ".join(res.notes[-3:]) or res.stopped)

@@ -41,16 +41,16 @@ docker compose up -d --build
 <http://127.0.0.1:8080> adresini açın ve `demo-password-change-me` ile girin (`.env.demo` içindeki
 `APP_PASSWORD`).
 
-**Beklenen:** eğilim çizgili ana göstergeler, alarm hacmi grafiği, ATT&CK taktik şeridi ve bitmiş bir rapor, açık
-sorular ve bekleyen önerilerle iş listesini gösteren **Genel bakış** sayfası. Demoda aynı hikâyeyle iki kaynak var: **Demo Wazuh** (4.x,
-önce gösterilir) ve **Demo Wazuh 5.0 (preview)** — test modundaki Wazuh 5.x; ortam kutucuklarıyla aralarında geçin.
+**Beklenen:** **Bugün** sayfası: bitmiş bir raporun acil bulguları, açık bir soru, bir kural taslağı ve açık maddeler.
+Sayılar ve grafikler **Analiz → Alarm özeti**'ndedir. Demoda aynı hikâyeyle iki kaynak var: **Demo Wazuh** (4.x,
+önce gösterilir) ve **Demo Wazuh 5.0 (preview)** — test modundaki Wazuh 5.x; sol üstteki ortam seçiciyle geçin.
 
 **Olmadıysa:** giriş tekrar giriş sayfasına dönüyorsa düz HTTP üzerinde `COOKIE_SECURE=true` vardır.
 `.env.demo` bunu `false` yapar; değiştirmediğinizden emin olun.
 
 ## Adım 3 — Demo verisiyle bir koşu başlatın
 
-**Analiz → Genel bakış** sayfasında (sağ üstte) ya da üst menüdeki **Raporlar** sayfasında **Şimdi kontrol et** düğmesine basın.
+**Bugün** ya da **Analiz → Alarm özeti** sayfasında veya üst menüdeki **Raporlar** sayfasında **Şimdi kontrol et** düğmesine basın.
 
 **Beklenen:** düğme önce çalışıyor durumuna geçer, sonra raporu açma bağlantısını gösterir. Demo `mock`
 sağlayıcısını kullanır: model çağırmadan yer tutucu bir rapor yazar; koşu saniyeler sürer ve maliyeti yoktur.
@@ -146,7 +146,7 @@ tabanında bulun. Sonraki koşu bunları okur.
 - AI turları arasında acil uyarılar: [Nöbet](Watch-TR).
 - Birden fazla Wazuh: [Kurulum](Installation-TR) (A3) ve [Yapılandırma](Configuration-TR).
 
-*1.3.0 için geçerlidir · demo adımları 2–4 0.19.0 kodu üzerinde çalıştırıldı (1. adım 0.15.0 üzerinde), 5–8 0.18.0 koduna göre kontrol edildi · 2026-11-30*
+*1.4.0 için geçerlidir · demo adımları 2–4 0.19.0 kodu üzerinde çalıştırıldı (1. adım 0.15.0 üzerinde), 5–8 0.18.0 koduna göre kontrol edildi · 2026-11-30*
 
 ---
 

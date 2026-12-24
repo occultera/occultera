@@ -72,6 +72,20 @@ etkisizdir. Eski sürüm yeni veriyle düzgün çalışmazsa yükseltmeden önce
 
 ## Sürüm notları
 
+### 1.4.0 (1.3.0'dan)
+
+- **Yapılandırma değişikliği yok.** İmajı değiştirin (Kustomize `newTag` / `?ref=v1.4.0`, Helm chart 0.16.0).
+- Yeni sayfa **Yönetim → Bağlantılar**: ne geliyor, ne gidiyor, her bağlantının durumu
+  ([Kullanıcı rehberi](User-Guide-TR#bağlantılar)).
+- İsteğe bağlı: `llm.fallback`, kesintiler için ikinci model ([Yapılandırma](Configuration-TR)). Yeni: **Tespit testi**
+  ([Kullanıcı rehberi](User-Guide-TR#tespit-testi)).
+- DefectDojo ayarlıysa **Analiz → Açıklıklar** oradaki açık bulguları gösterir. İsteğe bağlı: bağlantılar için
+  `defectdojo.ui_url`.
+- **Bugün** artık bekleyen bütün işleri tek sayfada gösterir; *İş listesi* sekmesi kalktı. Denetim raporu **Raporlar**
+  altında.
+- Analiz sekmelerinin adları değişti: Genel bakış → Alarm özeti, ATT&CK → Saldırı teknikleri, Gürültü haritası →
+  Gürültülü kurallar, Küme nabzı → Küme durumu, Etki → Occultera'nın katkısı. Adresler aynı.
+
 ### 1.3.0 (1.2.0'dan)
 
 - **Yapılandırma değişikliği yok.** İmajı değiştirin (Kustomize `newTag` / `?ref=v1.3.0`, Helm chart 0.15.0).

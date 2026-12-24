@@ -2,7 +2,7 @@
 {% block title %}{{ _('inbox.title') }} · {{ env.name }}{% endblock %}
 {% block body %}
 <div class="page-head">
-  <div class="titles"><div class="eyebrow">{{ env.name }}</div><h1>{{ _('inbox.title') }}</h1></div>
+  <div class="titles"><div class="eyebrow"><a href="/?env={{ env.id }}">← {{ _('nav.today') }}</a> · {{ env.name }}</div><h1>{{ _('inbox.title') }}</h1></div>
   {% if items %}<div class="tools"><span class="pill outline">{{ _('inbox.position', i=i + 1, n=items|length) }}</span></div>{% endif %}
 </div>
 {% if items %}<div class="progress"><span data-w="{{ ((i + 1) * 100 / items|length)|round|int }}"></span></div>{% endif %}

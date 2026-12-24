@@ -5,6 +5,7 @@
   <div class="titles"><div class="eyebrow">{{ env.name }}</div><h1>{{ _('att.title') }}</h1>
     <div class="sub">{{ _('att.intro') }}</div></div>
   <div class="tools">
+    <a class="btn" href="/e/{{ env.id }}/detect">{{ _('dt.title') }}</a>
     <div class="seg" role="group">{% for d in (1, 7, 14, 30) %}<a class="{{ 'on' if d == days }}" href="?days={{ d }}{{ ('&tactic=' ~ tactic|urlencode) if tactic }}">{{ _('att.days', d=d) }}</a>{% endfor %}</div>
   </div>
 </div>

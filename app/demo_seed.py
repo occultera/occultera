@@ -48,6 +48,17 @@ def extra_alerts(now: datetime) -> list[dict]:
     return out
 
 
+def _detection(at: str) -> list[dict]:
+    """Three finished detection tests: one good, one too quiet, one gap."""
+    from .detect import TESTS
+    rows = [("ssh_guess", "db01", "detected", {"rule": "5712", "level": 10, "desc": "sshd: brute force trying to get access to the system."}, None),
+            ("web_attack", "web01", "weak", {"rule": "31103", "level": 6, "desc": "SQL injection attempt."}, None),
+            ("cron_file", "web01", "missed", None, {"code": "fim"})]
+    return [{"id": f"d-demo-{i}", "test": k, "title": "", "host": h, "marker": f"occtdemo{i}", "technique": TESTS[k].technique,
+             "command": TESTS[k].command.format(m=f"occtdemo{i}"), "status": st, "started_at": at, "checked_at": at, "by": "demo",
+             "alert": al, "minutes": 1, "why": why} for i, (k, h, st, al, why) in enumerate(rows)]
+
+
 async def seed_demo(rt) -> dict:
     """Fill the demo with sample watch events, one AI round and a masking profile. Returns a summary."""
     out: dict = {}
@@ -82,6 +93,7 @@ async def seed_demo(rt) -> dict:
                 e["notified_at"] = stamp
             e["status"] = "notified"
             await er.repo.save_event(e)
+        await er.repo.put_state("detect", {"runs": _detection(now_iso())})
         await er.repo.put_state("watch", {
             "cursor": now.strftime("%Y-%m-%dT%H:%M:%S.000Z"), "disconnected": sorted(disconnected or []),
             "last_scan": {"at": stamp, "from": frm.strftime("%Y-%m-%dT%H:%M:%S.000Z"), "found": len(events),

@@ -109,7 +109,10 @@ class Runtime(KnowledgeIOMixin, RunMixin, ExternalMixin, ReviewMixin, RuleDeploy
     def llm_cfg(self, env: Environment) -> LLMConfig:
         return self.settings.llm_for(env)
 
-    def llm_for(self, env: Environment):
+    def llm_for(self, env: Environment, only: LLMConfig | None = None):
+        """The (masking) client of an environment. ``only``: one model without its fallback, for the connection test."""
+        if only is not None:
+            return make_llm(only.model_copy(update={"fallback": None}))      # sends a fixed "ping", no environment data
         cfg = self.llm_cfg(env)
         key = id(cfg)
         if key not in self._llms:

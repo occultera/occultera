@@ -5,6 +5,39 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-12-24
+
+Everything that waits for you is on the Today page, and a new page shows what Occultera receives, what it sends, and
+whether each connection works. Update from 1.3.0 without configuration changes. Helm chart 0.16.0.
+
+### Added
+- **Connections page** (Administration → Connections). Two lists per environment: what comes in (Wazuh, Prometheus,
+  Loki, Kubernetes) and what goes out (AI provider, notifications, DefectDojo, MCP, tickets, rules, backup, anonymous
+  usage data). Each row says in one sentence what the connection is for and shows its state; a failed one shows the
+  error. What is not set up is listed separately with a link to the instructions. Opening the page repeats the
+  connection test when the last one is older than 15 minutes, without calling the AI.
+- **Detection test** (Analysis → Attack techniques → Detection test): would Wazuh tell you about this attack? Eight harmless
+  commands for Linux and Windows and your own test, for example a penetration test finding. You run the command, Occultera
+  looks for its unique marker in the alerts; a gap shows its reason (no rule, or the log does not arrive, from logtest on
+  4.x), appears on Today and can be handed to the AI as a rule request.
+- **A second model for outages** (`llm.fallback`, `LLM_FALLBACK_*`): when the first model fails, for example without
+  balance, the round continues with the second one. The report, the summary message and the Connections page say so.
+- **Vulnerabilities page** (Analysis → Vulnerabilities) for environments with DefectDojo: the open findings of the product
+  type from every scanner, with severity, product, scanner, age and time left. Read only; `defectdojo.ui_url` is the
+  address for links when `url` is a cluster-internal name.
+- **A failed DefectDojo export stays visible** on that page until the next successful send.
+- Wiki: [DefectDojo](https://github.com/occultera/occultera/wiki/DefectDojo) setup page.
+
+### Changed
+- **Today holds everything that waits for you:** findings, questions, rule changes, knowledge base proposals, open items,
+  the urgent alerts of the last 24 hours and the Wazuh health flags. Questions, proposals and open items are settled on
+  the page. The separate *Work list* tab and the second list at the bottom of the overview are gone; links from
+  notifications still open the finding.
+- **The audit report moved** from Administration to Reports.
+- **Clearer names and order under Analysis:** Alert summary (was Overview), Attack techniques (ATT&CK), Noisy rules
+  (Noise map), Cluster status (Cluster pulse), Occultera's impact (Impact). Addresses are unchanged. Each page starts
+  with the question it answers.
+
 ## [1.3.0] — 2026-12-24
 
 Occultera tells administrators when a newer version is available, and fixes errors seen in anonymous error reports.

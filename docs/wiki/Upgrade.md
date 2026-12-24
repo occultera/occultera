@@ -70,6 +70,18 @@ you took before the upgrade.
 
 ## Version notes
 
+### 1.4.0 (from 1.3.0)
+
+- **No configuration change.** Replace the image (Kustomize `newTag` / `?ref=v1.4.0`, Helm chart 0.16.0).
+- New page **Administration → Connections**: what comes in, what goes out, and the state of each connection
+  ([User guide](User-Guide#connections)).
+- Optional: `llm.fallback`, a second model for outages ([Configuration](Configuration)). New: **Detection test**
+  ([User guide](User-Guide#detection-test)).
+- With DefectDojo configured, **Analysis → Vulnerabilities** shows its open findings. Optional: `defectdojo.ui_url` for links.
+- **Today** now lists all open work on one page; the *Work list* tab is gone. The audit report is under **Reports**.
+- The Analysis tabs have clearer names: Overview → Alert summary, ATT&CK → Attack techniques, Noise map → Noisy rules,
+  Cluster pulse → Cluster status, Impact → Occultera's impact. Addresses are unchanged.
+
 ### 1.3.0 (from 1.2.0)
 
 - **No configuration change.** Replace the image (Kustomize `newTag` / `?ref=v1.3.0`, Helm chart 0.15.0).
@@ -109,7 +121,7 @@ you took before the upgrade.
 
 ### 0.21.1
 
-- **The start page is now Today**; the former overview is under **Analysis → Overview** (`/overview`). Bookmarks of
+- **The start page is now Today**; the former overview is under **Analysis → Alert summary** (`/overview`). Bookmarks of
   `/?env=…&period=…` still open (Today ignores the period); links to `/overview?…` keep the period.
 - The left sidebar is replaced by a two-row top bar. Nothing to configure: replace the image (Kustomize `newTag` /
   `?ref=v0.21.1`, Helm chart 0.11.0). The theme choice (light / dark / system) is kept per browser.

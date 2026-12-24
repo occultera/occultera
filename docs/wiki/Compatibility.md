@@ -29,7 +29,7 @@ that version.
 
 | Feature | Indexer | Wazuh API | Extra |
 |---|---|---|---|
-| Alert analysis, daily report, noise map, anomalies | required | – | – |
+| Alert analysis, daily report, noisy rules, anomalies | required | – | – |
 | Vulnerability summary and SLA | required, vulnerability index | – | – |
 | Agent and daemon health, coverage | – | read-only user | – |
 | Rule definitions, ID collision check, logtest | – | read-only user | – |

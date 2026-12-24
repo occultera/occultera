@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ _('dv.title') }} · {{ env.name }}{% endblock %}
+{% macro q(sev=severity, prod=product, pg=0) %}?severity={{ sev }}{% if prod %}&amp;product={{ prod }}{% endif %}{% if pg %}&amp;page={{ pg }}{% endif %}{% endmacro %}
+{% block body %}
+<div class="page-head">
+  <div class="titles"><div class="eyebrow">{{ env.name }}</div><h1>{{ _('dv.title') }}</h1>
+    <div class="sub">{{ _('dv.intro') }}</div></div>
+  <div class="tools">
+    {% if v and v.products|length > 1 %}<select data-autosubmit-get="product" aria-label="{{ _('dv.c_product') }}">
+      <option value="">{{ _('dv.all_products') }}</option>
+      {% for p in v.products %}<option value="{{ p.id }}" {{ 'selected' if p.id == product }}>{{ p.name }}</option>{% endfor %}</select>{% endif %}
+    {% if base %}<a class="btn" href="{{ base }}" target="_blank" rel="noopener">DefectDojo</a>{% endif %}
+  </div>
+</div>
+{% if not v %}
+<div class="card err"><b>{{ _('dv.error') }}</b>{% if can.run and err %}<pre class="code">{{ err }}</pre>{% endif %}</div>
+{% else %}
+<nav class="tcounts dv-counts" aria-label="{{ _('dash.sev') }}">
+  {% for s, color in [('Critical', 'red'), ('High', 'amber'), ('Medium', 'blue'), ('Low', 'gray')] %}{% set n = v.counts[s] %}
+  <a class="tc tc-{{ color }} {{ 'zero' if not n }} {{ 'on' if severity == s }}" href="{{ q('' if severity == s else s) }}"{% if severity == s %} aria-current="true"{% endif %}><b>{{ n|n }}</b><span>{{ _('sev.' ~ s|lower) }}</span></a>{% endfor %}
+  <div class="tc tc-green {{ 'zero' if not v.accepted }}"><b>{{ v.accepted|n }}</b><span>{{ _('dv.accepted') }}</span></div>
+</nav>
+<div class="card table-card scrollx">
+<table class="tbl">
+  <thead><tr><th>{{ _('dv.c_sev') }}</th><th>{{ _('dv.c_finding') }}</th><th>{{ _('dv.c_product') }}</th><th>{{ _('dv.c_source') }}</th><th class="r">{{ _('dv.c_age') }}</th><th class="r">{{ _('dv.c_sla') }}</th></tr></thead>
+  <tbody>
+  {% for r in v.rows %}<tr>
+    <td><span class="sevb sev-{{ r.severity }}">{{ _('sev.' ~ r.severity) }}</span></td>
+    <td>{% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a>{% else %}{{ r.title }}{% endif %}
+      <div class="small muted">{% if r.cve and r.cve not in r.title %}{{ r.cve }}{{ ' · ' if r.component }}{% endif %}{{ r.component }}</div></td>
+    <td class="small">{{ r.product }}</td><td class="small">{{ r.source }}</td>
+    <td class="r small">{% if r.age is not none %}{{ _('dv.days', n=r.age) }}{% endif %}</td>
+    <td class="r small">{% if r.sla is none %}<span class="muted">—</span>{% elif r.sla < 0 %}<span class="bad">{{ _('dv.overdue', n=-r.sla) }}</span>{% else %}{{ _('dv.days', n=r.sla) }}{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6"><div class="empty"><b>{{ _('dv.none') }}</b></div></td></tr>{% endfor %}
+  </tbody>
+</table></div>
+<div class="row small">{% if v.rows %}<span class="muted">{{ v.first|n }}–{{ v.last|n }} / {{ v.total|n }}</span>{% endif %}<span class="spacer"></span>
+  {% if v.page %}<a class="btn small" href="{{ q(pg=v.page - 1) }}">← {{ _('dv.prev') }}</a>{% endif %}
+  {% if v.more %}<a class="btn small" href="{{ q(pg=v.page + 1) }}">{{ _('dv.next') }} →</a>{% endif %}</div>
+{% endif %}
+{% endblock %}

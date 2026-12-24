@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
+from .. import worklist
 from ..rules import extract_xml
 from ..wazuh.schema import schema_for
 from .common import ctx as _ctx
@@ -22,40 +23,19 @@ from .ui import tpl
 router = APIRouter()
 
 
-SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
-
-
-def _is_urgent(f: dict) -> bool:
-    return f.get("label") in ("real_incident", "detection_gap") or f.get("severity") in ("critical", "high")
-
-
 @router.get("/", response_class=HTMLResponse)
 async def today(request: Request, env: str | None = None):
-    """Landing page: what needs a person today in one environment (urgent, decisions, questions, Wazuh health)."""
+    """Landing page: everything that waits for a person in one environment (app/worklist.py)."""
     rt = _rt(request)
     vis = _visible(request)
     lid = env or request.cookies.get("occ_env")
     er = next((x for x in vis if x.env.id == lid), vis[0] if vis else None)
     if er is None:
         return tpl.TemplateResponse(request, "today.html", _ctx(request, t=None, sel=None))
-    runs = await _safe(er.repo.list_runs(8, light=True), [], request=request)
-    last = next((r for r in runs if r.get("status") == "done"), None)
-    inbox = await _safe(rt.inbox(er.env.id), [], request=request)
-    flags = list((last or {}).get("flags") or [])
-    flag_text = {(f.get("message") or "").strip().lower() for f in flags}
-    health, work = [], []
-    for n, it in enumerate(inbox):
-        title = (it["finding"].get("title") or "").strip().lower()
-        (health if title and title in flag_text else work).append(dict(it, idx=n))
-    by_msg = {(it["finding"].get("title") or "").strip().lower(): it for it in health}
-    hflags = [{"f": f, "item": by_msg.get((f.get("message") or "").strip().lower())} for f in flags]
-    hflags.sort(key=lambda x: (x["f"].get("severity") == "info", x["item"] is None))
-    work.sort(key=lambda it: (SEV_RANK.get(it["finding"].get("severity"), 5),))
-    urgent = [it for it in work if _is_urgent(it["finding"])]
-    waiting = [it for it in work if not _is_urgent(it["finding"])]
-    live = await _safe(rt.liveness_state(er.env.id), None, request=request) if er.env.liveness.enabled else None
-    t = {"env": er.env, "last": last, "urgent": urgent, "waiting": waiting, "questions": _open_questions(runs)[:6],
-         "health": hflags, "live": live, "running": er.current_run}
+
+    async def read(coro, default):
+        return await _safe(coro, default, request=request)
+    t = await worklist.build(rt, er, read)
     return tpl.TemplateResponse(request, "today.html", _ctx(request, t=t, sel=er.env))
 
 
@@ -76,8 +56,7 @@ async def dashboard(request: Request, env: str | None = None, period: str = "24h
         last = next((r for r in runs if r.get("status") == "done"), None)
         live = await _safe(rt.liveness_state(er.env.id), None, request=request) if er.env.liveness.enabled else None
         waiting = await _safe(rt.inbox(er.env.id), [], request=request) if len(vis) > 1 else []
-        urgent_n = sum(1 for it in waiting if it["finding"].get("label") in ("real_incident", "detection_gap")
-                       or it["finding"].get("severity") in ("critical", "high"))
+        urgent_n = sum(1 for it in waiting if worklist.is_urgent(it["finding"]))
         tiles.append({"env": er.env, "ov": ov, "last": last, "live": live, "on": sel is er,
                       "waiting": len(waiting), "urgent": urgent_n})
     cards = []
@@ -85,21 +64,8 @@ async def dashboard(request: Request, env: str | None = None, period: str = "24h
         runs = await _safe(er.repo.list_runs(8, light=True), [], request=request)
         last = next((r for r in runs if r.get("status") == "done"), None)
         props = await _safe(er.repo.list_knowledge(status="proposed"), [], request=request)
-        open_q = sum(1 for q in (last or {}).get("questions") or [] if not q.get("answer"))
-        new_f = sum(1 for f in (last or {}).get("findings") or []
-                    if f.get("user_status") == "new" and f.get("label") in ("real_incident", "investigate", "detection_gap"))
         inbox = await _safe(rt.inbox(er.env.id), [], request=request)
-        top = [dict(it, idx=i) for i, it in enumerate(inbox)][:10]
-        urgent = sum(1 for it in inbox if it["finding"].get("label") in ("real_incident", "detection_gap")
-                     or it["finding"].get("severity") in ("critical", "high"))
-        questions = _open_questions(runs)
-        kb = await _safe(er.repo.list_knowledge(status=["proposed", "active"], size=500), [], request=request)
-        rules = sorted([k for k in kb if k["kind"] == "rule_draft"],
-                       key=lambda k: (k["status"] != "proposed", ((k.get("deploy") or {}).get("state") == "deployed"),
-                                      k.get("updated_at", "")), reverse=False)
-        requests = [k for k in kb if k["kind"] == "request" and k["status"] == "active"]
-        open_items = [k for k in kb if k["kind"] == "open_item" and k["status"] == "active"]
-        other_props = [k for k in kb if k["status"] == "proposed" and k["kind"] != "rule_draft"]
+        urgent = sum(1 for it in inbox if worklist.is_urgent(it["finding"]))
         live = await _safe(rt.liveness_state(er.env.id), None, request=request) if er.env.liveness.enabled else None
         st = await _safe(rt.env_settings(er), None, request=request)
         setup = [   # first-run checklist on the dashboard: shown until every step is done
@@ -110,10 +76,8 @@ async def dashboard(request: Request, env: str | None = None, period: str = "24h
             ("privacy", getattr(er.env.privacy, "mode", "off") == "mask", wiki_url(lang, "Privacy")),
         ]
         cards.append({"env": er.env, "last": last, "setup": [] if all(d for _, d, _ in setup) else setup, "running": er.current_run, "next": rt.next_run(er.env, lang), "live": live,
-                      "proposals": len(props), "open_q": open_q, "new_f": new_f, "inbox": len(inbox),
-                      "top": top, "urgent": urgent, "questions": questions[:6], "rules": rules[:6],
-                      "requests": requests[:6], "open_items": open_items[:6],
-                      "report_open": (last or {}).get("open_items") or [], "other_props": other_props[:6]})
+                      "proposals": len(props), "inbox": len(inbox), "urgent": urgent,
+                      "questions": worklist.open_questions(runs)})
     ov = next((t["ov"] for t in tiles if t["on"]), None)
     return tpl.TemplateResponse(request, "dashboard.html", _ctx(request, cards=cards, tiles=tiles, ov=ov,
                                                                 period=period, periods=list(PERIODS),
@@ -180,24 +144,12 @@ async def report_page(request: Request, env_id: str, run_id: str):
                                                              hourly=hourly, hmax=mx, proposals=props))
 
 
-def _open_questions(runs: list[dict]) -> list[dict]:
-    """Unanswered questions across recent runs (newest first, the same question once)."""
-    questions, seen_q = [], set()
-    for r in runs:
-        for q in r.get("questions") or []:
-            k = (q.get("question") or "").strip().lower()
-            if not q.get("answer") and k and k not in seen_q:
-                seen_q.add(k)
-                questions.append({"q": q, "run_id": r["run_id"], "at": r.get("started_at")})
-    return questions
-
-
 @router.get("/e/{env_id}/inbox", response_class=HTMLResponse)
 async def inbox_page(request: Request, env_id: str, i: int = 0, key: str | None = None):
     er = _env(request, env_id)
     items = await _safe(_rt(request).inbox(env_id), [], request=request)
     runs = await _safe(er.repo.list_runs(8, light=True), [], request=request)
-    questions = _open_questions(runs)[:10]
+    questions = worklist.open_questions(runs)[:10]
     if key:   # deep link from a notification: the item may have moved since the message was sent
         i = next((n for n, g in enumerate(items) if g["key"] == key), i)
     i = max(0, min(i, len(items) - 1)) if items else 0
@@ -321,6 +273,34 @@ async def impact_page(request: Request, env_id: str, days: int = 30):
     v = await _safe(value.build(_rt(request), env_id, days), None, request=request)
     return tpl.TemplateResponse(request, "impact.html", _ctx(request, er=er, env=er.env, v=v, days=days,
                                                              periods=value.PERIODS))
+
+
+@router.get("/e/{env_id}/vulnerabilities", response_class=HTMLResponse)
+async def vulnerabilities_page(request: Request, env_id: str, severity: str = "", product: str = "", page: int = 0):
+    """Open findings from DefectDojo (app/dojo_view.py)."""
+    from .. import dojo_view
+    from ..dojo import DojoError
+    er = _env(request, env_id)
+    cfg = er.env.defectdojo
+    if not dojo_view.ready(cfg):
+        raise HTTPException(404, "DefectDojo is not configured for this environment")
+    pid, v, err = int(product) if product.isdecimal() else 0, None, ""
+    try:
+        v = await dojo_view.load(env_id, cfg, severity, pid, max(0, min(page, 2000)), _rt(request).notify_transport)
+    except DojoError as e:
+        err = str(e)
+    return tpl.TemplateResponse(request, "vulnerabilities.html", _ctx(
+        request, er=er, env=er.env, v=v, err=err, severity=severity if severity in dojo_view.SEVERITIES else "",
+        product=pid, base=dojo_view.link_base(cfg)))
+
+
+@router.get("/e/{env_id}/connections", response_class=HTMLResponse)
+async def connections_page(request: Request, env_id: str):
+    from .. import connections
+    er = _env(request, env_id)
+    c = await _safe(connections.build(_rt(request), env_id), None, request=request)
+    links = {k: wiki_url(ui_lang(request), p) for k, p in connections.WIKI.items()}
+    return tpl.TemplateResponse(request, "connections.html", _ctx(request, er=er, env=er.env, c=c, links=links))
 
 
 @router.get("/e/{env_id}/k/noise-pack", response_class=HTMLResponse)

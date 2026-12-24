@@ -16,14 +16,14 @@ changes in Wazuh without human approval.
 Try the MCP server in one line, with demo data — no Wazuh needed:
 
 ```sh
-docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:1.3.0 python -m app.mcp_stdio
+docker run -i --rm -e WDT_DEMO=true ghcr.io/occultera/occultera:1.4.0 python -m app.mcp_stdio
 ```
 
 Or the web interface with demo data from a Wazuh 4.x and a Wazuh 5.0 source; open http://127.0.0.1:8080, no sign-in:
 
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 -e WDT_DEMO=true -e WDT_PUBLIC_DEMO=full -e APP_PASSWORD=demo \
-  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:1.3.0
+  -e LLM_PROVIDER=mock -e ENVIRONMENT=development ghcr.io/occultera/occultera:1.4.0
 ```
 
 **An on-call companion for [Wazuh](https://wazuh.com) SIEM.** A rule-based watch tells you within minutes when
@@ -84,7 +84,7 @@ instead of silencing.
 - **Personal data stays in.** E-mail addresses, phone numbers, national IDs, IBANs, cards and secrets are
   masked before anything is sent to the model. On by default.
 - **MCP server.** The same read-only tools for Claude Desktop, Cursor, VS Code or any MCP client.
-- **Cluster pulse (Prometheus).** For Kubernetes and OpenShift — one or several clusters per Wazuh: outbound
+- **Cluster status (Prometheus).** For Kubernetes and OpenShift — one or several clusters per Wazuh: outbound
   transfer per workload, ingress errors, secret reads, DNS, CPU outliers, restarts, certificates, blind spots and the
   cluster's own firing alerts, explained by the AI on request. The watch can announce an unusual outbound transfer
   (possible data leak) and new cluster alerts.

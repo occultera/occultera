@@ -2,7 +2,7 @@
 
 Occultera bugün ne yapıyor, şu an ne geliştiriliyor, sırada ne var. Wazuh 4.x ve 5.x yan yana destekleniyor; 5.x 1.0'dan beri, Wazuh 5.0.0 GA'da doğrulandı.
 
-Güncel sürüm: **1.3.0** · Güncellendi 2026-12-24
+Güncel sürüm: **1.4.0** · Güncellendi 2026-12-24
 
 ## ✅ Yayında
 
@@ -13,7 +13,7 @@ Güncel sürüm: **1.3.0** · Güncellendi 2026-12-24
 | **KVKK / GDPR maskeleme** | Algılanan kişisel veriler yapay zekâya ve her MCP istemcisine gitmeden takma adla değiştirilir; sırlar silinir. |
 | **Yapay zekâsız acil alarm nöbeti** | Kritik alarm, başarısız denemelerden sonra giriş, ani artış, susan ajan, olağandışı dışarı aktarım — dakikalar içinde. |
 | **Güvenilir kural taslakları** | İki haftalık gerçek alarmlarda denenir, iki yönlü logtest, geri almalı yayılım, canlı doğrulama. |
-| **Küme nabzı** | Prometheus ve Thanos, bir Wazuh arkasında birden çok Kubernetes ve OpenShift kümesi, yapay zekâyla açıklanan alarmlar. |
+| **Küme durumu** | Prometheus ve Thanos, bir Wazuh arkasında birden çok Kubernetes ve OpenShift kümesi, yapay zekâyla açıklanan alarmlar. |
 | **Aylık denetim raporu ve PDF** | Hacim, kararlar, kural değişiklikleri, kesintiler, ajan kapsamı, zafiyet SLA — ISMS kanıtı. |
 | **Helm, Kustomize, Docker Compose; imzalı imajlar** | Tek container, ek veritabanı yok, salt okunur dosya sistemi; sürüm imajları cosign ile imzalı, her derlemede SBOM. |
 | **Wazuh 5 için iç hazırlık (0.17)** | Occultera ile Wazuh arasında şema katmanı; 4.x sorguları değişmedi, altın raporla doğrulandı. |
@@ -29,6 +29,8 @@ Güncel sürüm: **1.3.0** · Güncellendi 2026-12-24
 | **Wazuh 5.x özel kurallarına istisna — 1.1** | Bulgudan kurala canlı ve doğrulanmış filtre: alanlar bulgulardan, neyi düşüreceği, logtest, detector kontrolü, başarısız geri almadan sonra temizlik; space'ler ve paket dosyaları arası sapma. |
 | **Açık zafiyetler DefectDojo'ya — 1.2** | Wazuh 4.x ya da 5.x'ten ajan, CVE ve paket başına bir bulgu; düzelenler kapanır; liste eksikse gönderim durur. Varsayılan kapalı, kuru çalıştırmalı. |
 | **Sürüm notlarıyla güncelleme bildirimi — 1.3** | Yöneticiler yeni sürümü ve içindekileri arayüzde ve bildirim kanallarında görür. Günde bir kez herkese açık bir dosya indirilir, veri gönderilmez, kapatılabilir. |
+| **Bağlantılar sayfası — 1.4** | Ortam başına tek sayfa: ne geliyor, ne gidiyor, her bağlantı çalışıyor mu; çalışmıyorsa hatası. |
+| **Tespit testi — 1.4** | Bu saldırı olsa Wazuh haber verir miydi? İşaretli, zararsız komutlar neyin yakalandığını, neyin sessiz kaldığını, neyin kaçtığını ve sebebini gösterir. |
 | **Denetim raporunda ISO 27001 Annex A eşlemesi** | Aylık raporun her bölümü kanıtladığı kontrollere bağlanır. |
 
 ## ⬜ Daha sonra

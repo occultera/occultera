@@ -20,7 +20,7 @@ aynı kurulumda yan yana çalışır.
 | Algılama | Manager'da XML kurallar | Indexer'da Security Analytics dedektörlerinin çalıştırdığı Sigma tarzı kurallar | kural taslakları Sigma tarzı YAML'dır, indexer Content Manager üzerinden dağıtılır |
 | Özel XML kurallar | var | otomatik taşınmıyor | aşağıdaki geçiş aracına bakın |
 | Kural testi | `wazuh-logtest`, API `/logtest` | indexer Content Manager (`/_plugins/_content_manager/logtest`) | iki sürümde de iki yönlü logtest: Occultera kural canlıya çıkmadan gerçek olayları oynatır |
-| Kural kimliği | sayı (5710) | UUID (özel kurallarda alan başına bir Security Analytics kimliği) | gürültü haritası ve bilgi tabanı kural kimliği ve başlığıyla eşleşir |
+| Kural kimliği | sayı (5710) | UUID (özel kurallarda alan başına bir Security Analytics kimliği) | Gürültülü kurallar sayfası ve bilgi tabanı kural kimliği ve başlığıyla eşleşir |
 | Manager yolları | `/var/ossec`, `ossec.conf` | `/var/wazuh-manager`, `wazuh-manager.conf` | promotion betikleri |
 | Indexer | OpenSearch 2.x | OpenSearch 3.x | sorgular ikisinde de test edilir |
 
@@ -94,7 +94,7 @@ seviyesi taşımayan olaylar üzerinde çalışır), `frequency` / `timeframe`, 
 ### Önizlemeyi deneyin (0.18)
 
 ```sh
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:1.3.0 \
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w ghcr.io/occultera/occultera:1.4.0 \
   python -m app.migrate /w/local_rules.xml --events /w/alerts.jsonl --out /w/migrate-out --json
 ```
 

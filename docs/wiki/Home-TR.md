@@ -24,7 +24,7 @@ açıklar ve neyin ayarlanması gerektiğini önerir. Kararı siz verirsiniz; on
 
 ![Bugün](images/today.png)
 
-**Sürüm:** 1.3.0 · **Lisans:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x (5.0.0 GA'da doğrulandı) ([Wazuh 5](Wazuh-5-TR))
+**Sürüm:** 1.4.0 · **Lisans:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x (5.0.0 GA'da doğrulandı) ([Wazuh 5](Wazuh-5-TR))
 
 ## Nedir, ne değildir
 
@@ -49,7 +49,7 @@ açıklar ve neyin ayarlanması gerektiğini önerir. Kararı siz verirsiniz; on
 5. **Yapılan işi göstermek.** Kararlar, kural değişiklikleri ve kesintiler gözden geçirme toplantısı için aylık
    bir raporda toplanır.
 6. **Wazuh'un çevresindeki kümeleri görmek.** Bir Prometheus kaynağıyla — Kubernetes, OpenShift (Thanos Querier),
-   bir Wazuh arkasında birden çok küme — [küme nabzı](Cluster-Pulse-TR) her kümeden ne çıktığını, girişte kapıyı
+   bir Wazuh arkasında birden çok küme — [Küme durumu](Cluster-Pulse-TR) sayfası her kümeden ne çıktığını, girişte kapıyı
    kimin çaldığını, secret'ları kimin okuduğunu ve kümenin kendisinin hangi alarmları ateşlediğini gösterir; bu
    alarmları istenince yapay zekâ yorumlar.
 
@@ -76,10 +76,10 @@ Prometheus'undan yeni bir alarm. Sessiz saatlerde kritik olaylar dışındakiler
 - Kendi verisinin şifreli yedeği (indirme ya da S3) ve bir indeks silme politikası onu silecekse uyarı.
 - Eğilim grafikleri, önem bantları, en sık kural, ajan ve kaynaklarla bir pano ve alarmların **MITRE ATT&CK**
   görünümü (taktik şeridi, teknik matrisi, yeni teknikler, alarmı olmayan taktikler) — hepsi yapay zekâsız.
-- Prometheus'u olan her ortam için **küme nabzı**: iş yükü başına dışarı aktarım, girişte 401/403/5xx, secret
+- Prometheus'u olan her ortam için **Küme durumu** sayfası: iş yükü başına dışarı aktarım, girişte 401/403/5xx, secret
   okumaları, DNS, CPU sapmaları, yeniden başlatmalar, sertifikalar, izlemenin kör noktaları ve kümenin kendi
   ateşlenen alarmları (yapay zekâ yorumuyla) — bir ya da birden çok Kubernetes / OpenShift kümesi için.
-  → [Küme nabzı](Cluster-Pulse-TR)
+  → [Küme durumu](Cluster-Pulse-TR)
 - Ayarlar sayfası, salt okunur görüntüleyici rolü (parolayla ya da Keycloak/Authentik arkasında SSO grubuyla),
   aylık denetim raporu.
 

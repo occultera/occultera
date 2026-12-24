@@ -251,7 +251,7 @@ class DojoMixin:
             await dojo.close()
         if out["sent"]:
             await rt.repo.put_state(STATE, {**(prev or {}), "count": len(items), "target": target,
-                                            "sent_at": now_iso(), "test_id": out["test_id"]})
+                                            "sent_at": now_iso(), "test_id": out["test_id"], "error": None})
         return out
 
     async def _dojo_scheduled(self, env_id: str) -> None:
@@ -261,11 +261,20 @@ class DojoMixin:
         except Exception as e:  # noqa: BLE001 — a silent failure would leave DefectDojo out of date unnoticed
             log.error("%s: DefectDojo export failed: %s", env_id, e)
             env = self.get(env_id).env                       # type: ignore[attr-defined]
+            await self._dojo_failed(env_id, e)
             cfg = self.settings.notify_for(env)              # type: ignore[attr-defined]
             if cfg.enabled and cfg.channels:
                 lang = self.lang(env)                        # type: ignore[attr-defined]
                 await notify_send(cfg, plain_message(t(lang, "dojo.failed", env=env.name), [str(e)[:500]]),
                                   transport=self.notify_transport)  # type: ignore[attr-defined]
+
+    async def _dojo_failed(self, env_id: str, e: Exception) -> None:
+        """The Connections page shows the failure until the next successful send."""
+        try:
+            repo = self.get(env_id).repo                     # type: ignore[attr-defined]
+            await repo.put_state(STATE, {**(await repo.get_state(STATE) or {}), "error": str(e)[:500]})
+        except Exception as e2:  # noqa: BLE001 — the message below must still go out
+            log.warning("%s: the failed DefectDojo export could not be stored: %s", env_id, e2)
 
     async def _dojo_tick(self) -> None:
         now = datetime.now(self.tz)                          # type: ignore[attr-defined]

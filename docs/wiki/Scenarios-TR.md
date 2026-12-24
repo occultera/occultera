@@ -38,7 +38,7 @@ dakikada bir modelsiz çalışan **canlılık kontrolü** yüzde 90'da bildirir,
 haber verir.
 
 **Siz** alarmlar indekslenmez hâle gelmeden önce harekete geçersiniz: saklama süresi, depolama ya da en
-gürültülü kurallar ([gürültü haritası](User-Guide-TR)). Kesinti yaşanırsa aylık denetim raporunda görünür.
+gürültülü kurallar ([Gürültülü kurallar sayfası](User-Guide-TR)). Kesinti yaşanırsa aylık denetim raporunda görünür.
 
 ## 4. Daha önce görülmemiş bir kural ID'si
 

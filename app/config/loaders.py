@@ -38,6 +38,10 @@ def llm_from_env() -> dict:
         llm["max_retries"] = int(E("LLM_MAX_RETRIES"))
     if E("LLM_MAX_TOOL_STEPS"):
         llm["max_tool_steps"] = int(E("LLM_MAX_TOOL_STEPS"))
+    if E("LLM_FALLBACK_MODEL"):
+        llm["fallback"] = {"provider": E("LLM_FALLBACK_PROVIDER") or "openai", "model": E("LLM_FALLBACK_MODEL"),
+                           "api_key": E("LLM_FALLBACK_API_KEY", ""), "base_url": E("LLM_FALLBACK_BASE_URL") or None,
+                           "max_tokens": llm.get("max_tokens", 4096)}
     return llm
 
 

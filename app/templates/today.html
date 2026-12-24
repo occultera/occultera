@@ -12,6 +12,32 @@
   {% if it.seen > 1 %}<span class="tn">{{ it.seen }}×</span>{% endif %}
   <span class="go">{{ _('td.open') }} →</span>
 </a>{% endmacro %}
+{% macro rest_of(items, n) %}{% if items|length > n %}{{ _('td.more', n=items|length - n) }}{% endif %}{% endmacro %}
+{% macro head(id, color, title, n, href='', link='') %}<div class="bhead"><h2 class="sech sech-{{ color }}">{{ title }}</h2><span class="count">{{ n }}</span><span class="spacer"></span>
+  {% if href %}<a class="small" href="{{ href }}">{{ link }} →</a>{% endif %}</div>{% endmacro %}
+{% macro krow(k, env, can) %}{% set d = k.deploy or {} %}
+<article class="brow" data-k="/api/e/{{ env.id }}/k/{{ k.id }}">
+  <div class="row"><span class="pill {{ 'red' if d.state in ('failed', 'failed_dirty', 'interrupted') else 'green' if k.status == 'active' and k.kind in ('rule_draft', 'rule_exception') else 'purple' }}">
+      {%- if d.state in ('failed', 'failed_dirty', 'interrupted') %}{{ _('rd.state.' ~ d.state) }}{% elif k.status == 'active' and k.kind in ('rule_draft', 'rule_exception') %}{{ _('td.not_deployed') }}{% else %}{{ _('kind.' ~ k.kind) }}{% endif %}</span>
+    <a class="bt" href="/e/{{ env.id }}/k?kind={{ k.kind }}#k-{{ k.id }}">{{ k.title }}</a></div>
+  {% if k.body and k.kind not in ('rule_draft', 'rule_exception') %}<div class="bd">{{ (k.body|md|striptags)|truncate(180) }}</div>{% endif %}
+  {% if d.error %}<div class="bd">{{ d.error|truncate(160) }}</div>{% endif %}
+  {% if can.knowledge %}<div class="row small tdo">
+    {% if k.kind in ('rule_draft', 'rule_exception') %}<a class="btn small primary" href="/e/{{ env.id }}/k?kind={{ k.kind }}#k-{{ k.id }}">{{ _('td.open') }}</a>
+      {% if k.status == 'proposed' %}<button class="btn small" data-set="active">{{ _('rd.approve_only') }}</button><button class="btn small" data-set="rejected">{{ _('kb.reject') }}</button>{% endif %}
+    {% elif k.status == 'proposed' %}<button class="btn small primary" data-set="active">{{ _('kb.approve') }}</button><button class="btn small" data-set="rejected">{{ _('kb.reject') }}</button>
+    {% else %}<button class="btn small" data-set="closed">{{ _('kb.close') }}</button>{% endif %}</div>{% endif %}
+</article>{% endmacro %}
+{% macro klist(items, env, can, n=5) %}{% for k in items[:n] %}{{ krow(k, env, can) }}{% endfor %}
+  {% if items|length > n %}<details class="tmore"><summary class="small">{{ rest_of(items, n) }}</summary>{% for k in items[n:] %}{{ krow(k, env, can) }}{% endfor %}</details>{% endif %}
+  {% if not items %}<div class="bempty">✓ {{ _('td.none') }}</div>{% endif %}{% endmacro %}
+{% macro question(x, env, can) %}<div class="tq">
+  <div class="bt">{{ x.q.question }}</div>
+  {% if x.q.why %}<div class="small muted">{{ x.q.why }}</div>{% endif %}
+  {% if can.decide %}<div class="row qa" data-answer="/api/e/{{ env.id }}/r/{{ x.run_id }}/q/{{ x.q.id }}">
+    <textarea rows="1" placeholder="{{ _('rep.answer_ph') }}"></textarea><button class="btn small primary" data-save>{{ _('rep.send') }}</button>
+  </div>{% endif %}
+</div>{% endmacro %}
 {% block body %}
 {% if not t %}
   <div class="card empty">{{ _('td.no_env') }}</div>
@@ -23,13 +49,17 @@
       {% if t.last %}<a href="/e/{{ env.id }}/r/{{ t.last.run_id }}">{{ _('td.last', t=t.last.started_at|ts) }}</a>{% else %}{{ _('td.no_report') }}{% endif %}
       {% if t.live %}{% set lp = t.live.problems or {} %} · <span class="{{ 'red' if lp else 'green' }}">{{ _('live.bad', n=lp|length) if lp else _('live.ok') }}</span>{% endif %}
       {% if t.running %} · <span class="amber">{{ _('td.running') }}</span>{% endif %}</div></div>
+  <div class="tools"><button class="btn primary" data-run="{{ env.id }}" {{ 'disabled' if t.running or not can.run }}>{{ _('run.running') if t.running else _('run.now') }}</button></div>
 </div>
+<div class="runstate small" data-runstate="{{ env.id }}" {% if t.running %}data-poll="{{ t.running }}"{% endif %}></div>
 
-<div class="tcounts">
-  <a class="tc tc-red" href="#urgent"><b>{{ t.urgent|length }}</b><span>{{ _('td.urgent') }}</span></a>
-  <a class="tc tc-amber" href="#waiting"><b>{{ t.waiting|length }}</b><span>{{ _('td.waiting') }}</span></a>
-  <a class="tc tc-purple" href="#questions"><b>{{ t.questions|length }}</b><span>{{ _('td.questions') }}</span></a>
-</div>
+{% set n_open = t['items']|length + t.report_items|length + t.gaps|length %}
+<nav class="tcounts" aria-label="{{ _('nav.sections') }}">
+  {% for id, color, n, label in [('urgent', 'red', t.urgent|length, _('td.urgent')), ('waiting', 'amber', t.waiting|length, _('td.waiting')),
+      ('questions', 'purple', t.questions|length, _('td.questions')), ('rules', 'blue', t.rules|length, _('td.rules')),
+      ('proposals', 'green', t.proposals|length, _('td.proposals')), ('items', 'gray', n_open, _('td.items'))] %}
+  <a class="tc tc-{{ color }} {{ 'zero' if not n }}" href="#{{ id }}"><b>{{ n }}</b><span>{{ label }}</span></a>{% endfor %}
+</nav>
 
 {% if t.live and t.live.problems %}
 <div class="flags">{% for code, p in t.live.problems.items() %}<div class="flag red">{{ p.msg }} <span class="small muted">· {{ _('live.since', t=p.since|ts) }}</span></div>{% endfor %}</div>
@@ -37,31 +67,19 @@
 
 <div class="today-grid">
 <div>
-  {% if not t.urgent and not t.waiting %}<div class="card empty"><b>✓</b>{{ _('td.nothing') }}</div>{% endif %}
-  {% if t.urgent %}
-  <section id="urgent"><h2 class="sech sech-red">{{ _('td.h_urgent') }}</h2>
-    <div class="tlist tl-red">{% for it in t.urgent %}{{ row(it, env) }}{% endfor %}</div></section>
-  {% endif %}
-  {% if t.waiting %}
-  <section id="waiting"><h2 class="sech sech-amber">{{ _('td.h_waiting') }}</h2>
-    <div class="tlist tl-amber">{% for it in t.waiting %}{{ row(it, env) }}{% endfor %}</div></section>
-  {% endif %}
-  {% if t.urgent or t.waiting %}<p class="small"><a href="/e/{{ env.id }}/inbox">{{ _('td.all') }} →</a></p>{% endif %}
-</div>
-<aside>
-  <section id="questions"><h2 class="sech sech-purple">{{ _('td.h_questions') }}</h2>
-  {% if t.questions %}
-    {% for x in t.questions %}
-    <div class="tq">
-      <div class="bt">{{ x.q.question }}</div>
-      {% if x.q.why %}<div class="small muted">{{ x.q.why }}</div>{% endif %}
-      {% if can.decide %}<div class="row qa" data-answer="/api/e/{{ env.id }}/r/{{ x.run_id }}/q/{{ x.q.id }}">
-        <textarea rows="1" placeholder="{{ _('rep.answer_ph') }}"></textarea><button class="btn small primary" data-save>{{ _('rep.send') }}</button>
-      </div>{% endif %}
-    </div>
-    {% endfor %}
-  {% else %}<p class="small muted">—</p>{% endif %}
-  </section>
+  <section id="urgent">{{ head('urgent', 'red', _('td.h_urgent'), t.urgent|length) }}
+    {% if t.urgent %}<div class="tlist tl-red">{% for it in t.urgent %}{{ row(it, env) }}{% endfor %}</div>
+    {% else %}<div class="bempty">✓ {{ _('td.none') }}</div>{% endif %}</section>
+  <section id="waiting">{{ head('waiting', 'amber', _('td.h_waiting'), t.waiting|length) }}
+    {% if t.waiting %}<div class="tlist tl-amber">{% for it in t.waiting[:8] %}{{ row(it, env) }}{% endfor %}</div>
+    {% if t.waiting|length > 8 %}<details class="tmore"><summary class="small">{{ rest_of(t.waiting, 8) }}</summary><div class="tlist tl-amber">{% for it in t.waiting[8:] %}{{ row(it, env) }}{% endfor %}</div></details>{% endif %}
+    {% else %}<div class="bempty">✓ {{ _('td.none') }}</div>{% endif %}</section>
+  <section id="watch">{{ head('watch', 'blue', _('td.h_watch'), t.events|length, '/e/' ~ env.id ~ '/watch', _('nav.watch')) }}
+    {% if t.events %}<div class="tlist">{% for e in t.events[:6] %}
+      <a class="trow" href="/e/{{ env.id }}/watch"><span class="sevb sev-{{ e.severity or 'info' }}">{{ _('sev.' ~ (e.severity or 'info')) }}</span>
+        <span class="tt">{{ e.title or e.key }}<small>{{ e.created_at|ts }} · {{ _('watch.trigger.' ~ e.trigger) }}{% if e.agents %} · {{ e.agents[:3]|join(', ') }}{% endif %}{% if e.verdict %} · {{ _('watch.verdict.' ~ e.verdict) }}{% endif %}</small></span>
+        {% if e.count and e.count > 1 %}<span class="tn">{{ e.count|n }}×</span>{% endif %}</a>{% endfor %}</div>
+    {% else %}<div class="bempty">✓ {{ _('td.no_events') }}</div>{% endif %}</section>
   <section><h2 class="sech sech-green">{{ _('td.h_health') }}</h2>
   {% if t.health %}
     <div class="thealth">{% for h in t.health %}
@@ -70,6 +88,18 @@
     {% endfor %}</div>
   {% elif t.last %}<div class="okline">✓ {{ _('td.health_ok') }}</div>{% endif %}
   </section>
+</div>
+<aside>
+  <section id="questions">{{ head('questions', 'purple', _('td.h_questions'), t.questions|length) }}
+    {% for x in t.questions[:5] %}{{ question(x, env, can) }}{% else %}<div class="bempty">✓ {{ _('td.none') }}</div>{% endfor %}
+    {% if t.questions|length > 5 %}<details class="tmore"><summary class="small">{{ rest_of(t.questions, 5) }}</summary>{% for x in t.questions[5:] %}{{ question(x, env, can) }}{% endfor %}</details>{% endif %}</section>
+  <section id="rules">{{ head('rules', 'blue', _('dash.rules_title'), t.rules|length) }}{{ klist(t.rules, env, can) }}</section>
+  <section id="proposals">{{ head('proposals', 'green', _('dash.props_title'), t.proposals|length, '/e/' ~ env.id ~ '/k', _('nav.knowledge')) }}{{ klist(t.proposals, env, can) }}</section>
+  <section id="items">{{ head('items', 'gray', _('dash.open_title'), n_open) }}
+    {% if n_open %}{% if t['items'] %}{{ klist(t['items'], env, can) }}{% endif %}
+    {% for g in t.gaps %}<div class="brow"><div class="row"><span class="pill red">{{ _('dt.st.missed') }}</span><a class="bt" href="/e/{{ env.id }}/detect">{{ g.title or _('dt.t.' ~ g.test) }}{% if g.host %} · {{ g.host }}{% endif %}</a></div></div>{% endfor %}
+    {% for o in t.report_items %}<div class="brow"><div class="row"><span class="pill gray">{{ _('dash.from_report') }}</span><span class="bt">{{ o }}</span></div></div>{% endfor %}
+    {% else %}<div class="bempty">✓ {{ _('td.none') }}</div>{% endif %}</section>
 </aside>
 </div>
 {% endif %}

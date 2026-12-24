@@ -278,6 +278,7 @@ def _v5_envs(rts) -> set[str]:
 
 
 def ctx(request: Request, **kw):
+    from ..dojo_view import ready as dojo_ready
     lang = ui_lang(request)
     rt = request.app.state.rt
     role_ = role(request)
@@ -295,6 +296,7 @@ def ctx(request: Request, **kw):
             "ftext": lambda f, context=None: finding_text(f, lang, context),
             "qtext": lambda q, context=None: question_text(q, lang, context),
             "v5_envs": _v5_envs(visible(request)),
+            "dojo_ids": {r.env.id for r in visible(request) if dojo_ready(r.env.defectdojo)},
             "pulse_ids": {r.env.id for r in visible(request)
                           if rt.demo or (getattr(r, "sources", None) or {}).get("prometheus")},
             **kw}

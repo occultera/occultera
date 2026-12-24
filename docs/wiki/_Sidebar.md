@@ -1,4 +1,4 @@
-**Occultera 1.3.0**
+**Occultera 1.4.0**
 *Find the signal in the dark.*
 
 [English](Home) · [Türkçe](Home-TR) · [Español](Home-ES) · [Français](Home-FR) · [Deutsch](Home-DE)
@@ -22,8 +22,9 @@
 - [User guide: dashboard, ATT&CK](User-Guide)
 - [Rule lifecycle](Rule-Lifecycle)
 - [Watch (urgent alerts)](Watch)
-- [Cluster pulse (Prometheus)](Cluster-Pulse)
+- [Cluster status (Prometheus)](Cluster-Pulse)
 - [MCP server](MCP)
+- [DefectDojo](DefectDojo)
 - [Features](Features)
 
 **Security and privacy**
@@ -37,7 +38,7 @@
 - [Backup and retention](Backup)
 - [Upgrade](Upgrade)
 - [Compatibility](Compatibility)
-- [Wazuh 5 (coming in 1.0)](Wazuh-5)
+- [Wazuh 5](Wazuh-5)
 
 **Contribute**
 - [Development](Development)
@@ -66,6 +67,7 @@
 - [Kural yaşam döngüsü](Rule-Lifecycle-TR)
 - [Nöbet (acil uyarılar)](Watch-TR)
 - [MCP sunucusu](MCP-TR)
+- [DefectDojo](DefectDojo-TR)
 - [Özellikler](Features-TR)
 
 **Güvenlik ve gizlilik**
@@ -79,7 +81,7 @@
 - [Yedekleme ve silme kuralları](Backup-TR)
 - [Yükseltme](Upgrade-TR)
 - [Uyumluluk](Compatibility-TR)
-- [Wazuh 5 (test modu)](Wazuh-5-TR)
+- [Wazuh 5](Wazuh-5-TR)
 
 **Katkı**
 - [Geliştirme](Development-TR)

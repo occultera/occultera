@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ _('dt.title') }} · {{ env.name }}{% endblock %}
+{% set COLOR = {'detected': 'green', 'weak': 'amber', 'missed': 'red', 'waiting': 'blue', 'unsure': 'gray'} %}
+{% block body %}
+<div class="page-head">
+  <div class="titles"><div class="eyebrow"><a href="/e/{{ env.id }}/attack">← {{ _('nav.attack') }}</a> · {{ env.name }}</div><h1>{{ _('dt.title') }}</h1>
+    <div class="sub">{{ _('dt.intro') }}</div></div>
+</div>
+{% if not d %}<div class="card err">{{ _('dt.error') }}</div>{% else %}
+<p class="small muted">{{ _('dt.safe', n=d.wait) }}</p>
+
+{% if d.runs %}
+<section class="card"><h2>{{ _('dt.results') }}</h2>
+  <ul class="cn-list">{% for r in d.runs[:30] %}
+  <li class="cn-row"{% if r.status == 'waiting' and can.run %} data-detect-wait="/api/e/{{ env.id }}/detect/{{ r.id }}/check"{% endif %}>
+    <div class="cn-head"><b>{{ r.title or _('dt.t.' ~ r.test) }}{% if r.host %} · {{ r.host }}{% endif %}</b><span class="pill {{ COLOR[r.status] }}">{{ _('dt.st.' ~ r.status) }}</span></div>
+    <p class="small muted">{{ r.started_at|ts }}{% if r.technique %} · {{ r.technique }}{% endif %} · <code>{{ r.marker }}</code></p>
+    {% if r.status == 'waiting' %}
+      {% if r.command %}<p>{{ _('dt.run_now', os=_('dt.os.' ~ ('windows' if r.test.startswith('win_') else 'linux')), h=r.host or '—') }}</p>
+      <pre class="code">{{ r.command }}</pre><button class="btn small" data-copy-prev>{{ _('rep.copy') }}</button>
+      {% else %}<p>{{ _('dt.run_own') }}</p>{% endif %}
+    {% elif r.alert %}<p>{{ _('dt.found', m=r.minutes, r=r.alert.rule, l=r.alert.level) }} {{ r.alert.desc }}</p>
+      {% if r.status == 'weak' %}<p class="small">{{ _('dt.weak_note', l=env.high_level) }}</p>{% endif %}
+    {% elif r.why %}<p>{{ _('dt.why.' ~ r.why.code, r=r.why.rule or '—', l=r.why.level or 0, n=r.why.n or 0) }}</p>{% endif %}
+    <div class="row small tdo">
+      {% if can.run and r.status in ('waiting', 'missed', 'unsure') %}<button class="btn small {{ 'primary' if r.status == 'waiting' }}" data-post="/api/e/{{ env.id }}/detect/{{ r.id }}/check">{{ _('dt.check') }}</button>{% endif %}
+      {% if r.request %}<a href="/e/{{ env.id }}/k?kind=request#k-{{ r.request }}">{{ _('dt.requested') }} →</a>
+      {% elif can.knowledge and r.status in ('missed', 'weak') and not (r.why and r.why.code in ('fim', 'no_log', 'silent')) %}<button class="btn small" data-post="/api/e/{{ env.id }}/detect/{{ r.id }}/request">{{ _('dt.request') }}</button>{% endif %}
+      {% if can.run %}<button class="btn small ghost" data-post="/api/e/{{ env.id }}/detect/{{ r.id }}/remove">{{ _('kb.delete') }}</button>{% endif %}</div>
+  </li>{% endfor %}</ul></section>
+{% endif %}
+
+{% if can.run %}
+<section class="card" data-detect="/api/e/{{ env.id }}/detect"><h2>{{ _('dt.new') }}</h2>
+  <div class="row"><label for="dt-host">{{ _('dt.host') }}</label>
+    <input id="dt-host" list="dt-hosts" value="{{ host }}" placeholder="{{ d.hosts[0] if d.hosts else '' }}" autocomplete="off">
+    <datalist id="dt-hosts">{% for h in d.hosts %}<option value="{{ h }}"></option>{% endfor %}</datalist><span class="small saved" role="status"></span></div>
+  <ul class="cn-list">{% for x in d.tests %}{% set last = d.last.get(x.id) %}
+  <li class="cn-row"><div class="cn-head"><b>{{ _('dt.t.' ~ x.id) }}</b>
+      <span class="row">{% if last %}<span class="pill {{ COLOR[last.status] }}">{{ _('dt.st.' ~ last.status) }}</span>{% endif %}
+      <button class="btn small" data-detect-start="{{ x.id }}">{{ _('dt.start') }}</button></span></div>
+    <p>{{ _('dt.d.' ~ x.id) }} <span class="small muted">{{ _('dt.os.' ~ x.os) }} · <a href="{{ attack_url(x.technique) }}" target="_blank" rel="noopener">{{ x.technique }}</a></span></p></li>{% endfor %}
+  <li class="cn-row"><b>{{ _('dt.custom') }}</b><p>{{ _('dt.custom_help') }}</p>
+    <div class="row"><input data-dt-title placeholder="{{ _('dt.custom_title') }}" maxlength="200"><input data-dt-marker placeholder="{{ _('dt.custom_marker') }}" maxlength="80">
+    <button class="btn small" data-detect-start="custom">{{ _('dt.start') }}</button></div></li></ul>
+</section>{% endif %}
+{% endif %}
+{% endblock %}

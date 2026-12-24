@@ -26,7 +26,7 @@ Wazuh sans votre accord.
 
 ![Aujourd’hui](images/today.png)
 
-**Version :** 1.3.0 · **Licence :** AGPL-3.0-only · **Python :** 3.11–3.15 · **Wazuh :** 4.x · 5.x (vérifié sur 5.0.0 GA) ([Wazuh 5](Wazuh-5))
+**Version :** 1.4.0 · **Licence :** AGPL-3.0-only · **Python :** 3.11–3.15 · **Wazuh :** 4.x · 5.x (vérifié sur 5.0.0 GA) ([Wazuh 5](Wazuh-5))
 
 ## Ce que c'est, et ce que ce n'est pas
 
@@ -51,7 +51,7 @@ Wazuh sans votre accord.
 5. **Montrer le travail accompli.** Décisions, modifications de règles et interruptions figurent dans un rapport
    mensuel.
 6. **Voir les clusters autour de Wazuh.** Avec une source Prometheus — Kubernetes, OpenShift (Thanos Querier),
-   plusieurs clusters par Wazuh — le [pouls du cluster](Cluster-Pulse) montre ce qui sort de chaque cluster, qui
+   plusieurs clusters par Wazuh — le [état du cluster](Cluster-Pulse) montre ce qui sort de chaque cluster, qui
    frappe à l'entrée, qui lit les secrets et quelles alertes le cluster déclenche lui-même ; l'IA les explique sur
    demande.
 

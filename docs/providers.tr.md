@@ -103,6 +103,28 @@ LLM_API_KEY=
 Alarm verisi ağınızdan çıkmaz. Araç kullanımı güvenilir bir model seçin; küçük modeller erken durabilir ya da
 `submit_report`'u atlayabilir.
 
+## Kesintiler için ikinci model
+
+`fallback` yazılırsa ilk model hata verdiğinde (bakiye bitti, anahtar yanlış, kesinti) ikinci model devralır ve tur kaldığı
+yerden sürer. Rapor, bildirim özeti ve Bağlantılar sayfası bunu yazar; ilk model on dakika sonra yeniden denenir.
+
+```yaml
+llm:
+  provider: openai
+  base_url: https://api.deepseek.com
+  model: deepseek-chat
+  api_key: ${LLM_API_KEY}
+  fallback:
+    provider: openai
+    base_url: http://ollama:11434/v1
+    model: ${LLM_FALLBACK_MODEL:-}      # boş = yedek yok
+    api_key: ${LLM_FALLBACK_API_KEY:-}
+```
+
+YAML dosyası yoksa: `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_MODEL`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_BASE_URL`.
+Yedek model aynı (maskelenmiş) veriyi alır. Bir ortam, veri dışarı çıkmasın diye yerel model kullanıyorsa yedeği de yerel
+olsun ya da hiç olmasın; kendi `llm` bloğu olan ortam genel yedeği devralmaz.
+
 ## Ortam başına farklı model
 
 ```yaml

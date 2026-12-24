@@ -9,24 +9,33 @@ it, what to expect, security effect, what to check when it does not work.
 **Purpose.** The start page after sign-in: what needs you today in the chosen environment.
 
 **Where.** **Today** in the top bar. The environment switcher at the top left picks the environment; the second
-row of the top bar holds the four sections — **Today** (Today, Work list, Watch), **Reports**, **Analysis**
-(Overview, ATT&CK, Cluster pulse, Noise map, Impact) and **Administration** (Knowledge base, Audit, Settings,
-MCP access, About) — and the tabs of the section you are in. The moon menu switches between light, dark and the
-system theme.
+row of the top bar holds the four sections — **Today** (Today, Watch), **Reports** (Daily reports, Audit report),
+**Analysis** (Alert summary, Attack techniques, Noisy rules, Vulnerabilities, Cluster status, Occultera's impact) and
+**Administration** (Knowledge base, Connections, Settings, MCP access, About) — and the tabs of the section you are
+in. The moon menu switches between light, dark and the system theme.
 
 ![Today](images/today.png)
 
-**What it shows.** Three counts (urgent, waiting for a decision, questions); the **urgent** items (critical or
-high severity, real incidents, detection gaps) and then the rest, each row starting with its severity; the
-assistant's open questions with an answer box; and **Wazuh health** — the health flags of the last report, shown
-once there and not repeated as work items. **Decide** next to a flag opens it in the work list.
+**What it shows.** Everything that waits for you, on one page. The six counts at the top jump to their list:
 
-## The overview
+| List | What it holds | What you do there |
+|---|---|---|
+| Urgent | critical or high findings, real incidents, detection gaps | open and decide |
+| Waiting for a decision | the other findings | open and decide |
+| Questions | what the assistant could not find out | answer on the page |
+| Rule changes | drafts to review, approved ones not deployed yet, failed deployments | open, approve or reject |
+| Knowledge base proposals | known noise, decisions and lessons the AI proposed | approve or reject on the page |
+| Requests and open items | what you or a report left open | close on the page |
+
+Below them: the urgent alerts of the last 24 hours (details under **Watch**) and **Wazuh health**, the health flags of
+the last report. **Decide** next to a flag opens it. What you have decided leaves the page.
+
+## Alert summary
 
 **Purpose.** One page that tells you whether the SIEM is healthy, what the alerts look like, and what is
 waiting for you.
 
-**Where.** **Analysis → Overview**.
+**Where.** **Analysis → Alert summary**.
 
 ![Dashboard](images/dashboard.png)
 
@@ -41,7 +50,6 @@ waiting for you.
 | Severity | the alerts split into critical (12–15), high (your high level–11), medium and low |
 | MITRE ATT&CK tactics | the 14 tactics; the colour gets darker with more alerts, the small number is the alerts at the high level. Click a tactic to open the matrix filtered to it |
 | Top rules, agents, source addresses | where the high-level volume comes from; the orange part of a bar is the high-level share |
-| Work queue | recommendations waiting for a decision, open questions, rule changes, requests and open items |
 
 The numbers come from deterministic queries on the Indexer (no AI) and are cached for a minute. A red increase
 in the high or critical figure is worth a look; the alert total alone often grows with noise.
@@ -49,8 +57,8 @@ in the high or critical figure is worth a look; the alert total alone often grow
 **Security effect.** Reading the dashboard needs only the read permission. **Run check now** needs the
 administrator role; viewers see it disabled.
 
-**If it does not work.** "The numbers could not be loaded" means the Indexer did not answer; the work queue still
-works because it reads stored reports. See [Troubleshooting](Troubleshooting).
+**If it does not work.** "The numbers could not be loaded" means the Indexer did not answer; **Today** still
+lists the open work. See [Troubleshooting](Troubleshooting).
 
 ## Daily runs
 
@@ -181,11 +189,38 @@ stays as "…". Edit it, download it, or open it as a Zammad ticket or a Jira is
 **Security effect.** The record contains real values. A ticket sends them to that ticket system. The draft is
 the model's reading of the evidence; a person must check it before it becomes a record.
 
+## Connections
+
+**Where.** **Administration → Connections**.
+
+![Connections](images/connections.png)
+
+| | What | For |
+|---|---|---|
+| **In** | Wazuh indexer | alerts, vulnerabilities; Occultera's own records are stored here too |
+| | Wazuh API | state of agents and manager |
+| | Prometheus | cluster metrics and firing alerts: Cluster status and AI review |
+| | Loki | application logs, read only while the AI review looks into something |
+| | Kubernetes | pods, nodes, events and pod logs; never secrets |
+| | DefectDojo | open findings of every scanner: Vulnerabilities page |
+| **Out** | AI provider | alert summaries and the details it asks for |
+| | Notifications | urgent findings and summaries |
+| | DefectDojo | open vulnerabilities ([DefectDojo](DefectDojo)) |
+| | MCP | answers to the assistant you connected |
+| | Zammad, Jira | a record, only when you open one |
+| | Rules to Wazuh | an approved rule, only when you deploy it |
+| | Backup (S3) | Occultera's own records |
+| | Usage data | error types and feature counts ([Telemetry](Telemetry)) |
+
+**States.** *Works* and *Problem* come from the last connection test, the last AI round or the last delivery; a
+problem shows its error. *On* means switched on, with nothing to test. When the last test is older than 15 minutes,
+opening the page repeats it without calling the AI. **Test connections** also asks the AI provider for one word.
+
 ## The monthly audit report
 
 **Purpose.** A summary of a month's monitoring activity for a review meeting.
 
-**Where.** **Audit report** in the environment menu; PDF or Markdown.
+**Where.** **Reports → Audit report**; PDF or Markdown.
 
 **Contents.** Alert volume, runs, findings and your decisions, rule changes (who, when, what was lowered), SIEM
 outages seen by the liveness check, agent coverage, vulnerability SLA. No AI is involved; the same month always
@@ -225,9 +260,39 @@ at all.
 
 **Security effect.** Read only; no AI. Choose 1, 7, 14 or 30 days at the top right.
 
-## Noise map
+## Detection test
 
-**Where.** **Noise map** in the environment menu, without AI. It shows the busiest rules of the last 1, 7, 14 or
+**Purpose.** Alerts show what Wazuh saw. This shows what it would miss: "if this attack happened, would we hear about it?"
+
+**Where.** **Analysis → Attack techniques → Detection test**. *(1.4)*
+
+**How.**
+
+1. Choose the server and press **Start** next to a test: password guessing, a new user, a user made administrator, a new
+   scheduled job, a web attack, and three for Windows.
+2. Copy the command and run it on that server. Occultera runs nothing itself. The command holds a unique name and removes
+   what it created.
+3. Leave the page open or press **Check now**. Occultera looks for the name in the alerts for 15 minutes.
+
+| Result | Meaning | Next |
+|---|---|---|
+| detected | an alert at or above your high level | nothing |
+| recorded, low level | an alert below the high level: it is there, but nobody will look | ask the AI for a rule |
+| no alert | a gap, also listed on **Today** | see the reason below |
+| unclear | the server sent more alerts than were read | search for the text in Wazuh |
+
+On Wazuh 4.x the reason of a gap comes from logtest: either **no rule** records the line, or a rule would match and the
+**log does not arrive**. On 5.x there is no logtest for this, so the page says less.
+
+**Your own test** is for findings of a penetration test: do the step again and name a text that must be in the log (user
+name, address, path).
+
+**Limits.** A good result shows that this action is seen on this server, not that an attacker is always seen. Failed
+logins to `127.0.0.1` can trigger your own blocking rules. Tell the people on call before you start.
+
+## Noisy rules
+
+**Where.** **Analysis → Noisy rules**, without AI. It shows the busiest rules of the last 1, 7, 14 or
 30 days, their share of all alerts and of the high-level band, and candidates for a level reduction. From a rule
 you can ask the next run for a draft or create a skeleton draft yourself. Details: [Features](Features).
 

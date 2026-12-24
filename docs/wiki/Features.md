@@ -66,17 +66,17 @@ hint for a detection gap, not a measured coverage. The dashboard shows the same 
 Report findings carry the technique ids of their rules (plus the model's own, when the evidence supports it) as
 links to attack.mitre.org. Details: [User guide](User-Guide).
 
-## Cluster pulse
+## Cluster status
 
 With a Prometheus source, a page per environment shows the last 24 hours against the daily average of the six
 days before: outbound transfer per workload, ingress 401/403/404/5xx and the routes behind them, Kubernetes API
 reads of secrets, DNS, CPU outliers, restarts, certificates and scrape targets that are down — plus the alerts the
 cluster's own Prometheus is firing, with an **Explain with AI** button. Several clusters get a selector. The watch
-can announce an unusual outbound transfer and new cluster alerts. → [Cluster pulse](Cluster-Pulse)
+can announce an unusual outbound transfer and new cluster alerts. → [Cluster status](Cluster-Pulse)
 
-## Noise map
+## Noisy rules
 
-**Noise map** in the environment menu (no AI) answers "where does the volume come from?":
+**Analysis → Noisy rules** (no AI) answers "where does the volume come from?":
 
 - the busiest rules of the last 1 / 7 / 14 / 30 days: alerts per day, share of all alerts and of the high-level
   band, change against the previous period, the dominant agent and log location;
@@ -131,7 +131,7 @@ incident:
 Sends the open vulnerabilities of an environment to DefectDojo, on Wazuh 4.x and 5.x: one finding per agent, CVE and
 package. Fixed ones are closed there. `python -m app.dojo --env <id>` is a dry run; `--send` or a daily `time` sends.
 The export stops without sending when the list is incomplete, empty or much shorter than last time.
-Details: [docs/defectdojo.md](https://github.com/occultera/occultera/blob/main/docs/defectdojo.md).
+Setup, step by step: [DefectDojo](DefectDojo).
 
 ```yaml
 defectdojo:
@@ -170,7 +170,7 @@ Secrets and configmaps are never read. Also allow the egress in your NetworkPoli
 ### Several clusters behind one Wazuh
 
 When one Wazuh watches several Kubernetes or OpenShift clusters, give each extra cluster a name. The
-[cluster pulse](Cluster-Pulse) page gets a selector, the watch's outbound-transfer trigger checks every cluster
+[Cluster status](Cluster-Pulse) page gets a selector, the watch's outbound-transfer trigger checks every cluster
 (event key `egress:<cluster>:<namespace>/<workload>`) and the AI's `prom_query` / `prom_range` tools take a
 `cluster` argument (`list_environments` lists the names).
 
@@ -201,7 +201,7 @@ YAML
 oc -n openshift-monitoring get secret occultera-reader-token -o jsonpath='{.data.token}' | base64 -d
 ```
 
-The OpenShift router counts responses by class only, so the cluster pulse shows 4xx instead of 401/403 there.
+The OpenShift router counts responses by class only, so the Cluster status page shows 4xx instead of 401/403 there.
 Namespaces matching `openshift-*` are left out of the per-workload panels by default.
 
 ## Health without the AI
@@ -268,7 +268,7 @@ nothing is sent anywhere. Wazuh 5 follows after 5.0 is generally available.
 
 ## Impact
 
-**Analysis → Impact** shows what Occultera did for an environment over 7, 30 or 90 days, from measured numbers
+**Analysis → Occultera's impact** shows what Occultera did for an environment over 7, 30 or 90 days, from measured numbers
 only — no estimates and no AI: alerts the AI rounds reviewed and the alert volume against the period before; SIEM
 outages the liveness check noticed; findings that needed a person, how many were decided and the median time from
 the report to the decision; urgent watch events, how many were notified and the median minutes from the alert to

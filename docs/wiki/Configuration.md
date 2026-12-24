@@ -171,6 +171,8 @@ llm:                                 # omit the block to use LLM_* variables
   api_key: ${LLM_API_KEY}
   max_tokens: 8000
   max_tool_steps: 16
+  # a second model for outages; empty model = none (docs/providers.md)
+  fallback: {provider: openai, base_url: "${LLM_FALLBACK_BASE_URL:-}", model: "${LLM_FALLBACK_MODEL:-}", api_key: "${LLM_FALLBACK_API_KEY:-}"}
 
 notify:                              # omit to use NOTIFY_*/SMTP_*/... variables
   ui_url: ${NOTIFY_UI_URL:-}

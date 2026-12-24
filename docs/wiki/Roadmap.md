@@ -2,7 +2,7 @@
 
 What Occultera does today, what is being built and what comes next. Wazuh 4.x and 5.x are supported side by side; 5.x since 1.0, checked against Wazuh 5.0.0 GA.
 
-Current release: **1.3.0** · Updated 2026-12-24
+Current release: **1.4.0** · Updated 2026-12-24
 
 ## ✅ Shipped
 
@@ -13,7 +13,7 @@ Current release: **1.3.0** · Updated 2026-12-24
 | **GDPR / KVKK masking** | Detected personal data is pseudonymised before the AI and every MCP client; secrets are removed. |
 | **Urgent-alert watch without an AI call** | Critical alerts, login after failures, spikes, silent agents, unusual outbound transfer — within minutes. |
 | **Rule drafts you can trust** | Replayed on two weeks of real alerts, logtest in both directions, deployment with rollback, live verification. |
-| **Cluster pulse** | Prometheus and Thanos, several Kubernetes and OpenShift clusters per Wazuh, firing alerts explained by AI. |
+| **Cluster status** | Prometheus and Thanos, several Kubernetes and OpenShift clusters per Wazuh, firing alerts explained by AI. |
 | **Monthly audit report and PDF** | Volume, decisions, rule changes, outages, agent coverage, vulnerability SLA — ISMS evidence. |
 | **Helm, Kustomize, Docker Compose; signed images** | One container, no extra database, read-only file system; release images signed with cosign, SBOM per build. |
 | **Internal groundwork for Wazuh 5 (0.17)** | A schema layer between Occultera and Wazuh; 4.x queries unchanged, checked against a golden report. |
@@ -29,6 +29,8 @@ Current release: **1.3.0** · Updated 2026-12-24
 | **Exceptions on Wazuh 5.x custom rules — 1.1** | From a finding to a live, verified filter on the rule: fields from the findings, what it would drop, logtest, detector check, clean-up after a failed rollback; drift between spaces and package files. |
 | **Open vulnerabilities to DefectDojo — 1.2** | One finding per agent, CVE and package from Wazuh 4.x or 5.x; fixed ones are closed; the export stops when the list is incomplete. Off by default, with a dry run. |
 | **Update notice with release notes — 1.3** | Administrators see when a newer version is available and what is in it, in the UI and on the notification channels. One daily download of a public file, no data sent, can be switched off. |
+| **Connections page — 1.4** | One page per environment: what comes in, what goes out, and whether each connection works, with the error when it does not. |
+| **Detection test — 1.4** | Would Wazuh tell you about this attack? Harmless commands with a marker show what is detected, what is too quiet and what is missed, and why. |
 | **ISO 27001 Annex A mapping in the audit report** | Each section of the monthly report linked to the controls it evidences. |
 
 ## ⬜ Later

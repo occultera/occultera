@@ -270,6 +270,7 @@ class DefectDojoCfg(BaseModel):
     token: str = ""                      # API v2 key of a separate, non-superuser account
     verify_tls: bool = True
     ca_file: str | None = None
+    ui_url: str = ""                     # address for links in the browser, when `url` is a cluster-internal name
     product_type: str = ""               # must already exist in DefectDojo; it is never created
     product: str = ""                    # default: "Wazuh - <environment name>"; created when missing
     engagement: str = "Wazuh vulnerabilities"
@@ -344,6 +345,20 @@ class LLMConfig(BaseModel):
     max_tool_steps: int = 14
     max_retries: int = 4              # retries on 429/5xx/overload with backoff (honours Retry-After)
     timeout: float = 180.0
+
+    fallback: LLMConfig | None = None  # a second model when this one fails; empty = none (app/llm/fallback.py)
+
+    @field_validator("fallback", mode="before")
+    @classmethod
+    def _fallback(cls, v):
+        """``fallback: {model: ${LLM_FALLBACK_MODEL:-}}`` with an empty model is no fallback."""
+        return None if isinstance(v, dict) and not v.get("model") and v.get("provider") != "mock" else v
+
+    @model_validator(mode="after")
+    def _one_fallback(self):
+        if self.fallback and (self.fallback.fallback or self.fallback.provider == "none"):
+            raise ValueError("llm.fallback is one more model: no provider 'none' and no fallback of its own")
+        return self
 
     @field_validator("temperature", mode="before")
     @classmethod

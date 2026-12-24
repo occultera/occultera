@@ -138,7 +138,7 @@ yoldan. Uygulamanın yazdığı her şey o tek dosyadadır; manager üzerinde
 ## 8. Wazuh 5.x: özel kurala istisna (1.1)
 
 Wazuh 5.x'te gürültü yapan **özel** bir kurala ikinci bir kural yazılmaz, filtre eklenir. **Kurallar → İstisna
-ekle** (ya da gürültü haritasında **İstisna ekle**) kuralı tüm kimlikleriyle gösterir, bulgularında ortak olan
+ekle** (ya da Gürültülü kurallar sayfasında **İstisna ekle**) kuralı tüm kimlikleriyle gösterir, bulgularında ortak olan
 alanları seçili getirir ve **Ne yapar?** sorusunu yanıtlar (14 günde düşen/kalan, kaçı yüksek ya da kritik,
 filtre genişse uyarı). **Öneriyi oluştur** bir *Kural istisnası* kaydeder: kurala `filter_<ad>` ve
 `and not filter_<ad>` eklenir, başka hiçbir şey değişmez. **Approve and deploy** (filtre adını yazarak) kuralı

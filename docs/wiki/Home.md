@@ -24,7 +24,7 @@ saw, explains it and suggests what to tune. You decide; nothing changes in Wazuh
 
 ![Today](images/today.png)
 
-**Current release:** 1.3.0 · **Licence:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x (checked on 5.0.0 GA) ([Wazuh 5](Wazuh-5))
+**Current release:** 1.4.0 · **Licence:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x (checked on 5.0.0 GA) ([Wazuh 5](Wazuh-5))
 
 ## What it is, and what it is not
 
@@ -48,7 +48,7 @@ saw, explains it and suggests what to tune. You decide; nothing changes in Wazuh
    the same limits and masking.
 5. **Showing the work.** Decisions, rule changes and outages end up in a monthly report for the review meeting.
 6. **Seeing the clusters around Wazuh.** With a Prometheus source — Kubernetes, OpenShift (Thanos Querier), several
-   clusters per Wazuh — the [cluster pulse](Cluster-Pulse) shows what leaves each cluster, who knocks at the
+   clusters per Wazuh — the [Cluster status](Cluster-Pulse) page shows what leaves each cluster, who knocks at the
    ingress, who reads secrets and which alerts the cluster itself is firing; an AI explains those alerts on request.
 
 ## Two loops
@@ -75,9 +75,9 @@ cluster's own Prometheus. Quiet hours hold everything but critical events. The w
 - Encrypted backups of its own data (download or S3), and a warning when an index retention policy would delete it.
 - A dashboard with trend charts, severity bands and top rules, agents and sources, and a **MITRE ATT&CK** view of
   the alerts (tactic strip, technique matrix, new techniques, tactics without alerts) — all without AI.
-- A **cluster pulse** per environment with Prometheus: outbound transfer per workload, ingress 401/403/5xx, secret
+- A **Cluster status** page per environment with Prometheus: outbound transfer per workload, ingress 401/403/5xx, secret
   reads, DNS, CPU outliers, restarts, certificates, monitoring blind spots and the cluster's own firing alerts with
-  an AI explanation — for one or several Kubernetes / OpenShift clusters. → [Cluster pulse](Cluster-Pulse)
+  an AI explanation — for one or several Kubernetes / OpenShift clusters. → [Cluster status](Cluster-Pulse)
 - A settings page, a read-only viewer role (by password, or by SSO group behind Keycloak/Authentik), a monthly
   audit report.
 

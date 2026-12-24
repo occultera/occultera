@@ -132,6 +132,7 @@ environments:
     #   enabled: false          # try it first without sending: python -m app.dojo --env prod
     #   url: "https://defectdojo.example.com"
     #   token: "${DEFECTDOJO_TOKEN:-}"
+    #   ui_url: ""              # address for links in the browser, when url is a cluster-internal name
     #   product_type: "Infrastructure"    # must already exist in DefectDojo
     #   product: ""             # default: "Wazuh - <environment name>"
     #   min_severity: High      # Critical | High | Medium | Low

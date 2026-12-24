@@ -63,7 +63,7 @@
 {% endif %}
 {% if kind == 'context' and not rows %}<div class="card empty"><b>{{ _('kb.ctx_empty') }}</b>{{ _('kb.ctx_empty_help') }}</div>{% endif %}
 {% for r in rows %}
-<article class="card k st-{{ r.status }}" data-k="/api/e/{{ env.id }}/k/{{ r.id }}">
+<article class="card k st-{{ r.status }}" id="k-{{ r.id }}" data-k="/api/e/{{ env.id }}/k/{{ r.id }}">
   <div class="row">
     <span class="pill purple">{{ _('kind.' ~ r.kind) }}</span>
     <span class="pill {{ {'proposed':'amber','active':'green','closed':'gray','rejected':'gray'}[r.status] }}">{{ _('kst.' ~ r.status) }}</span>

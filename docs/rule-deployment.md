@@ -198,7 +198,7 @@ not share the lock.
 way to tune one standard rule: the user overrides of the standard space cover only whole integrations (on/off,
 detector on/off) and filters, which drop the events before detection; removing a rule from the standard detector
 through Security Analytics is undone by the next content rebuild. So on 5.x the AI (and "Propose a draft" on the
-noise map) proposes **known noise** — a `baseline` knowledge entry with the rule's UUID, what is routine and what
+Noisy rules page) proposes **known noise** — a `baseline` knowledge entry with the rule's UUID, what is routine and what
 would be abnormal — and a `request` describing the change the rule needs in Wazuh. Once a person approves the
 baseline, reports treat the rule as known noise and the watch stops announcing it (critical findings are never
 muted this way).
@@ -239,7 +239,7 @@ as safe as the indexer admin's and do not reuse it elsewhere.
 ## Exceptions on existing custom rules (Wazuh 5.x)
 
 A noisy **custom** rule (one of your packages, or one Occultera deployed) is quieted by adding to it, not by a
-second rule. **Rules → Add exception** (or **Add exception** on the noise map):
+second rule. **Rules → Add exception** (or **Add exception** on the Noisy rules page):
 
 1. Occultera resolves the rule behind the finding — the Security Analytics id the finding carries, its Content
    Manager id, Sigma id, integration and (with `rule_deploy.package_dir`) its file — and lists the fields its

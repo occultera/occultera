@@ -28,7 +28,7 @@ geliştirmede kullanıldı demektir.
 
 | Özellik | Indexer | Wazuh API | Ek |
 |---|---|---|---|
-| Alarm analizi, günlük rapor, gürültü haritası, anomaliler | gerekli | – | – |
+| Alarm analizi, günlük rapor, gürültülü kurallar, anomaliler | gerekli | – | – |
 | Zafiyet özeti ve SLA | gerekli, zafiyet indeksi | – | – |
 | Ajan ve daemon sağlığı, kapsam | – | salt okunur kullanıcı | – |
 | Kural tanımları, ID çakışma denetimi, logtest | – | salt okunur kullanıcı | – |

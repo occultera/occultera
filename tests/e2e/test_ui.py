@@ -20,7 +20,7 @@ if not os.environ.get("OCC_E2E"):
 pw = pytest.importorskip("playwright.sync_api")
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGES = ["/", "/overview", "/e/demo/inbox", "/e/demo/watch", "/e/demo", "/e/demo/attack", "/e/demo/pulse", "/e/demo/noise", "/e/demo/impact", "/e/demo/k/noise-pack",
+PAGES = ["/", "/overview", "/e/demo/inbox", "/e/demo/watch", "/e/demo", "/e/demo/attack", "/e/demo/pulse", "/e/demo/noise", "/e/demo/impact", "/e/demo/detect", "/e/demo/k/noise-pack",
          "/e/demo/k", "/e/demo/audit", "/e/demo/settings", "/mcp-access", "/about", "/e/demo5/inbox", "/e/demo5/noise"]
 
 
@@ -170,7 +170,7 @@ def test_today_lists_urgent_items_first_and_health_apart(page, base):
     sev = page.locator(".tlist.tl-red .sevb").all_inner_texts()
     assert all(s.strip().lower() in ("critical", "high") for s in sev), sev
     health = " ".join(page.locator(".thealth .ht").all_inner_texts())
-    rows = " ".join(page.locator(".tlist .tt").all_inner_texts())
+    rows = " ".join(page.locator(".tl-red .tt, .tl-amber .tt").all_inner_texts())
     assert "mail01" in health and "mail01" not in rows          # a health flag is not repeated as a work item
 
 

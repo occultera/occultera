@@ -22,7 +22,7 @@ flowchart LR
 ## 1. A draft appears
 
 **Where it comes from.** The model proposes one when it sees repeating noise or a detection gap. You can ask for
-one from the [noise map](User-Guide), or create a skeleton and edit it. Drafts live in the knowledge base as
+one from the [Noisy rules page](User-Guide), or create a skeleton and edit it. Drafts live in the knowledge base as
 *Rule draft*.
 
 **What is already checked.** XML syntax, known OS_Regex pitfalls, rule IDs inside the allowed range and not
@@ -131,7 +131,7 @@ deployment. Everything the application ever wrote is in the one file; on the man
 ## 8. Wazuh 5.x: an exception on a custom rule (1.1)
 
 On Wazuh 5.x a noisy **custom** rule gets a filter instead of a second rule. **Rules → Add exception** (or
-**Add exception** on the noise map) shows the rule with all its ids, pre-selects the fields its findings share
+**Add exception** on the Noisy rules page) shows the rule with all its ids, pre-selects the fields its findings share
 and answers **What would it do?** (dropped / kept in 14 days, how many high or critical, warnings when the
 filter is broad). **Create the proposal** stores a *Rule exception*: `filter_<name>` and
 `and not filter_<name>` are added, nothing else of the rule changes. **Approve and deploy** (type the filter

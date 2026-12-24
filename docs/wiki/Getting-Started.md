@@ -39,17 +39,16 @@ with `WDT_DEMO=true` added above another `WDT_DEMO=` line; the last line wins. U
 
 Open <http://127.0.0.1:8080> and sign in with `demo-password-change-me` (the `APP_PASSWORD` in `.env.demo`).
 
-**Expected:** the **Overview** dashboard: key figures with trend lines, the alert volume chart, the ATT&CK
-tactic strip and the work queue with a finished report, open questions and waiting
-recommendations. The demo has two sources with the same story: **Demo Wazuh** (4.x, shown first) and **Demo Wazuh
-5.0 (preview)** — Wazuh 5.x in test mode; switch between them with the environment tiles.
+**Expected:** the **Today** page: urgent findings, an open question, a rule draft and open items from a finished
+report. **Analysis → Alert summary** shows the figures and charts. The demo has two sources with the same story: **Demo Wazuh** (4.x, shown first) and **Demo Wazuh
+5.0 (preview)** — Wazuh 5.x in test mode; switch between them at the top left.
 
 **If not:** a login that returns to the login page means `COOKIE_SECURE=true` over plain HTTP. `.env.demo` sets
 it to `false`; check that you did not change it.
 
 ## Step 3 — Start a run on the demo data
 
-Press **Run check now** on **Analysis → Overview** (top right) or on the **Reports** page in the top bar.
+Press **Run check now** on **Today**, on **Analysis → Alert summary** or on the **Reports** page in the top bar.
 
 **Expected:** the button shows *Running…*, then *Done — open report*. The demo uses the `mock` provider: it
 writes a placeholder report without calling a model, so the run takes seconds and costs nothing.
@@ -144,7 +143,7 @@ knowledge base. The next run reads them.
 - Urgent alerts between AI rounds: [Watch](Watch).
 - More than one Wazuh: [Installation](Installation) (A3) and [Configuration](Configuration).
 
-*Applies to 1.3.0 · demo steps 2–4 run on the 0.19.0 code (step 1 on 0.15.0), steps 5–8 checked against the 0.18.0 code · 2026-11-30*
+*Applies to 1.4.0 · demo steps 2–4 run on the 0.19.0 code (step 1 on 0.15.0), steps 5–8 checked against the 0.18.0 code · 2026-11-30*
 
 ---
 

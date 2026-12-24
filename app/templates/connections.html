@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ _('cn.title') }} · {{ env.name }}{% endblock %}
+{% macro row(r) %}
+<li class="cn-row">
+  <div class="cn-head"><b>{{ _('cn.n.' ~ r.key) }}</b>
+    <span class="pill {{ {'ok': 'green', 'on': 'green', 'bad': 'red', 'unknown': 'gray'}[r.state] }}">{{ _('cn.st.' ~ r.state) }}</span></div>
+  <p>{{ _('cn.d.' ~ r.key) }}</p>
+  <p class="small muted">
+    {%- set notes = [] %}
+    {%- if r.names %}{% set _x = notes.append(r.names|join(' · ')) %}{% endif %}
+    {%- if r.key == 'ai' and r.fallback %}{% set _x = notes.append(_('cn.fallback', m=r.fallback) ~ (' (' ~ _('cn.st.' ~ ('ok' if r.fallback_ok else 'bad')) ~ ')' if r.fallback_ok is not none else '')) %}{% endif %}
+    {%- if r.key == 'ai' %}{% set _x = notes.append(_('cn.masked') if r.masked else _('cn.unmasked')) %}{% endif %}
+    {%- if r.key == 'defectdojo' %}{% set _x = notes.append(_('cn.dojo_sev', s=r.severity)) %}{% set _x = notes.append(_('cn.dojo_time', t=r.time) if r.time else _('cn.dojo_manual')) %}{% endif %}
+    {%- if r.at %}{% set _x = notes.append((_('cn.last_count', t=r.at|ts, n=r.count) if r.count is defined and r.count is not none else _('cn.last', t=r.at|ts))) %}{% endif %}
+    {{- notes|join(' · ') }}
+    {%- if r.key == 'prometheus' and env.id in pulse_ids %} <a href="/e/{{ env.id }}/pulse">{{ _('nav.pulse') }} →</a>{% endif %}
+    {%- if r.key == 'dojo_read' %} <a href="/e/{{ env.id }}/vulnerabilities">{{ _('dv.title') }} →</a>{% endif %}
+    {%- if r.key == 'mcp' and not public_demo %} <a href="/mcp-access">{{ _('mca.nav') }} →</a>{% endif %}
+    {%- if r.key == 'telemetry' %} <a href="/about#telemetry">{{ _('nav.about') }} →</a>{% endif %}</p>
+  {% if r.state == 'bad' and r.detail and can.run %}<details open><summary class="small">{{ _('cn.why') }}</summary><pre class="code">{{ r.detail }}</pre></details>{% endif %}
+</li>{% endmacro %}
+{% block body %}
+<div class="page-head">
+  <div class="titles"><div class="eyebrow">{{ env.name }}</div><h1>{{ _('cn.title') }}</h1>
+    <div class="sub">{{ _('cn.intro') }}</div></div>
+  {% if can.run and c %}<div class="tools"><button class="btn" data-connections="{{ env.id }}"{% if c.stale and not public_demo %} data-auto{% endif %}>{{ _('cn.test') }}</button></div>{% endif %}
+</div>
+{% if not c %}<div class="card err">{{ _('cn.error') }}</div>{% else %}
+<div id="connections" aria-live="polite">
+  <p class="cn-sum">{% if c.bad %}<b class="bad">{{ _('cn.sum_bad', n=c.bad) }}</b>{% elif c.at %}<b>{{ _('cn.sum_ok') }}</b>{% endif %}
+    <span class="small muted">{{ _('cn.tested', t=c.at|ts) if c.at else _('cn.untested') }}</span></p>
+  <div class="cn-cols">
+    <section class="card"><h2>{{ _('cn.in') }}</h2><p class="small muted">{{ _('cn.in_sub') }}</p>
+      <ul class="cn-list">{% for r in c.receives %}{{ row(r) }}{% endfor %}</ul></section>
+    <section class="card"><h2>{{ _('cn.out') }}</h2><p class="small muted">{{ _('cn.out_sub') }}</p>
+      <ul class="cn-list">{% for r in c.sends %}{{ row(r) }}{% endfor %}</ul></section>
+  </div>
+  {% if c.missing %}<details class="card cn-missing"><summary><b>{{ _('cn.missing', n=c.missing|length) }}</b></summary>
+    <ul class="cn-list">{% for k in c.missing %}<li class="cn-row"><div class="cn-head"><b>{{ _('cn.n.' ~ k) }}</b>
+      <a class="small" href="{{ links[k] }}" target="_blank" rel="noopener">{{ _('ab.howto') }}</a></div><p>{{ _('cn.d.' ~ k) }}</p></li>{% endfor %}</ul></details>{% endif %}
+</div>{% endif %}
+{% endblock %}

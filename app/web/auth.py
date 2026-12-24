@@ -107,6 +107,8 @@ def explicit_perm(method: str, path: str) -> str | None:
         return authz.ADMINISTER          # also for GET: the settings page and the profile export are admin-only
     if method in SAFE_METHODS:
         return authz.READ
+    if re.match(r"/api/e/[^/]+/detect(/|$)", path):      # detection test: records only, nothing runs on a host
+        return authz.KNOWLEDGE if path.endswith("/request") else authz.RUN
     if path.endswith("/watch/scan"):
         return authz.RUN
     if path == "/logout":

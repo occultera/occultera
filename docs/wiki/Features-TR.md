@@ -66,17 +66,17 @@ değil, bir tespit boşluğu ipucudur. Pano aynı 14 taktiği bir şerit olarak 
 Rapor bulguları, kurallarının teknik kimliklerini (ve kanıt desteklediğinde modelin kendi eşlemesini)
 attack.mitre.org bağlantıları olarak taşır. Ayrıntı: [Kullanıcı rehberi](User-Guide-TR).
 
-## Küme nabzı
+## Küme durumu
 
 Prometheus kaynağı olan her ortam için bir sayfa, son 24 saati önceki altı günün günlük ortalamasıyla gösterir:
 iş yükü başına dışarı aktarım, girişte 401/403/404/5xx ve arkasındaki rotalar, Kubernetes API'de secret okumaları,
 DNS, CPU sapmaları, yeniden başlatmalar, sertifikalar ve düşük izleme hedefleri — ayrıca kümenin kendi
 Prometheus'unun ateşlediği alarmlar ve **AI ile yorumla** düğmesi. Birden çok küme için seçici gelir. Nöbet olağan
-dışı dışarı aktarımı ve yeni küme alarmlarını bildirebilir. → [Küme nabzı](Cluster-Pulse-TR)
+dışı dışarı aktarımı ve yeni küme alarmlarını bildirebilir. → [Küme durumu](Cluster-Pulse-TR)
 
-## Gürültü haritası
+## Gürültülü kurallar
 
-Ortam menüsündeki **Gürültü haritası** (yapay zekâsız) "hacim nereden geliyor?" sorusunu cevaplar:
+**Analiz → Gürültülü kurallar** sayfası (yapay zekâsız) "hacim nereden geliyor?" sorusunu cevaplar:
 
 - son 1 / 7 / 14 / 30 günün en çok alarm üreten kuralları: günlük alarm, tüm alarmlar ve yüksek seviyeli
   alarmlar içindeki payı, önceki döneme göre değişim, baskın ajan ve log kaynağı;
@@ -131,7 +131,7 @@ incident:
 Bir ortamın açık zafiyetlerini Wazuh 4.x ve 5.x'te DefectDojo'ya gönderir: ajan, CVE ve paket başına bir bulgu.
 Düzelenler orada kapanır. `python -m app.dojo --env <id>` kuru çalıştırmadır; `--send` ya da günlük `time` gönderir.
 Liste eksikse, boşsa ya da öncekinden çok kısaysa hiçbir şey göndermeden durur.
-Ayrıntılar: [docs/defectdojo.md](https://github.com/occultera/occultera/blob/main/docs/defectdojo.md).
+Adım adım kurulum: [DefectDojo](DefectDojo-TR).
 
 ```yaml
 defectdojo:
@@ -170,7 +170,7 @@ Secret ve configmap asla okunmaz. NetworkPolicy'de çıkış izni vermeyi unutma
 ### Tek Wazuh arkasında birden çok küme
 
 Bir Wazuh birden çok Kubernetes ya da OpenShift kümesini izliyorsa her ek kümeye bir ad verin.
-[Küme nabzı](Cluster-Pulse-TR) sayfasına bir seçici gelir, nöbetin dışarı aktarım tetikleyicisi her kümeye bakar
+[Küme durumu](Cluster-Pulse-TR) sayfasına bir seçici gelir, nöbetin dışarı aktarım tetikleyicisi her kümeye bakar
 (olay anahtarı `egress:<küme>:<namespace>/<iş yükü>`) ve yapay zekânın `prom_query` / `prom_range` araçları bir
 `cluster` parametresi alır (adları `list_environments` verir).
 
@@ -201,7 +201,7 @@ YAML
 oc -n openshift-monitoring get secret occultera-reader-token -o jsonpath='{.data.token}' | base64 -d
 ```
 
-OpenShift router yanıtları yalnız sınıf olarak sayar; bu yüzden küme nabzı orada 401/403 yerine 4xx gösterir.
+OpenShift router yanıtları yalnız sınıf olarak sayar; bu yüzden Küme durumu sayfası orada 401/403 yerine 4xx gösterir.
 `openshift-*` namespace'leri iş yükü panellerinde varsayılan olarak dışarıda kalır.
 
 ## Yapay zekâsız sağlık kontrolleri
@@ -269,7 +269,7 @@ gelecek.
 
 ## Etki
 
-**Analiz → Etki**, Occultera'nın bir ortam için 7, 30 ya da 90 günde yaptıklarını yalnız ölçülmüş sayılarla gösterir;
+**Analiz → Occultera'nın katkısı**, Occultera'nın bir ortam için 7, 30 ya da 90 günde yaptıklarını yalnız ölçülmüş sayılarla gösterir;
 tahmin ve yapay zekâ yoktur: yapay zekâ turlarının incelediği alarmlar ve önceki döneme göre alarm hacmi; canlılık
 denetiminin fark ettiği SIEM kesintileri; bir kişi gerektiren bulgular, kaçının karara bağlandığı ve rapordan karara
 ortanca süre; acil nöbet olayları, kaçının bildirildiği ve alarmdan mesaja ortanca dakika; bilinen gürültü kayıtları

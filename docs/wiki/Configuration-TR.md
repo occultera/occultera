@@ -171,6 +171,8 @@ llm:                                 # bloğu atlarsanız LLM_* değişkenleri k
   api_key: ${LLM_API_KEY}
   max_tokens: 8000
   max_tool_steps: 16
+  # kesintiler için ikinci model; empty model = none (docs/providers.md)
+  fallback: {provider: openai, base_url: "${LLM_FALLBACK_BASE_URL:-}", model: "${LLM_FALLBACK_MODEL:-}", api_key: "${LLM_FALLBACK_API_KEY:-}"}
 
 notify:                              # atlarsanız NOTIFY_*/SMTP_*/... kullanılır
   ui_url: ${NOTIFY_UI_URL:-}

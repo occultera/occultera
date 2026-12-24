@@ -1,7 +1,11 @@
 # Open vulnerabilities to DefectDojo (optional)
 
 Occultera reads the open vulnerabilities of an environment from the Wazuh indexer and sends them to DefectDojo as
-*Generic Findings Import*, on Wazuh 4.x and 5.x alike. It is off by default. Nothing is read back from DefectDojo.
+*Generic Findings Import*, on Wazuh 4.x and 5.x alike. It is off by default.
+
+With `url`, `token` and `product_type` set, **Analysis → Vulnerabilities** also shows the open findings of that product type
+from every scanner (read only, also while `enabled` is false). Decisions made in DefectDojo do not change Occultera's own
+SLA figures.
 
 ```yaml
 environments:
@@ -10,6 +14,7 @@ environments:
       enabled: true
       url: "https://defectdojo.example.com"
       token: "${DEFECTDOJO_TOKEN:-}"
+      ui_url: ""                       # address for links, when url is a cluster-internal name
       product_type: "Infrastructure"   # must already exist
       product: ""                      # default: "Wazuh - <environment name>", created when missing
       min_severity: High
@@ -52,4 +57,5 @@ CVEs: `privacy.mode` masks what goes to the AI, not this export.
 
 With the Kubernetes NetworkPolicy enabled, allow egress from the Occultera pod to DefectDojo.
 
-Written against DefectDojo 3.5 and tested with a simulated API. Start with the dry run and `min_severity: Critical`.
+Checked against a live DefectDojo 3.5.300 (open source) with Wazuh 4.14: a second send left the number of findings
+unchanged. Start with the dry run and `min_severity: Critical`. Step by step: [wiki](https://github.com/occultera/occultera/wiki/DefectDojo).

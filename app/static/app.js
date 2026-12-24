@@ -471,6 +471,43 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.disabled = false; btn.textContent = tr("test");
   }));
 
+  // Connections page: test, then show the page's new state; runs by itself when the last test is old (without AI)
+  document.querySelectorAll("[data-connections]").forEach(btn => {
+    const label = btn.textContent;
+    const run = async (quick) => {
+      btn.disabled = true; btn.textContent = tr("testing");
+      try {
+        await api(`/api/e/${btn.dataset.connections}/check${quick ? "?quick=true" : ""}`, "POST");
+        const page = new DOMParser().parseFromString(await (await fetch(location.href, { credentials: "same-origin" })).text(), "text/html");
+        const now = document.getElementById("connections"), next = page.getElementById("connections");
+        if (now && next) now.replaceWith(next);
+        btn.textContent = label;
+      } catch (e) { btn.textContent = label; alertInline(btn, tr("error") + " " + e.message); }
+      btn.disabled = false;
+    };
+    btn.addEventListener("click", () => run(false));
+    if ("auto" in btn.dataset) run(true);
+  });
+
+  // detection test: start one, and look for the marker every 20 s while a result is open
+  document.querySelectorAll("[data-detect]").forEach(box => {
+    const host = box.querySelector("#dt-host");
+    box.querySelectorAll("[data-detect-start]").forEach(b => b.addEventListener("click", async () => {
+      b.disabled = true;
+      try {
+        await api(box.dataset.detect, "POST", { test: b.dataset.detectStart, host: host.value,
+          title: box.querySelector("[data-dt-title]").value, marker: box.querySelector("[data-dt-marker]").value });
+        location.href = `${location.pathname}?host=${encodeURIComponent(host.value)}`;
+      } catch (e) { alertInline(b, tr("error") + " " + e.message); b.disabled = false; }
+    }));
+  });
+  const waiting = [...document.querySelectorAll("[data-detect-wait]")];
+  if (waiting.length) setInterval(async () => {
+    if (document.hidden) return;
+    const r = await Promise.all(waiting.map(w => api(w.dataset.detectWait, "POST").catch(() => null)));
+    if (r.some(x => x && x.status !== "waiting")) location.reload();
+  }, 20000);
+
   // notification test
   document.querySelectorAll("[data-notify-test]").forEach(btn => btn.addEventListener("click", async () => {
     const box = document.getElementById("checks");
@@ -697,6 +734,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll("select[data-autosubmit-get]").forEach(s => s.addEventListener("change", () => {
     const u = new URL(location.href);
+    u.searchParams.delete("page");                       // another list starts at its first page
     if (s.value) u.searchParams.set(s.dataset.autosubmitGet, s.value); else u.searchParams.delete(s.dataset.autosubmitGet);
     location.href = u.toString();
   }));

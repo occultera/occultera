@@ -1,4 +1,4 @@
-# Küme nabzı
+# Küme durumu
 
 [English](Cluster-Pulse) · **Türkçe**
 
@@ -11,7 +11,7 @@ Menü girişi yalnız `sources.prometheus` ya da `sources.prometheus_extra` tan�
 [Özellikler](Features-TR#tek-wazuh-arkasında-birden-çok-küme)); birden çok küme varsa üstteki seçici aralarında geçiş yapar. Sayfa
 bir dakika önbellekte tutulur.
 
-![Küme nabzı](images/pulse.png)
+![Küme durumu](images/pulse.png)
 
 ## Paneller
 

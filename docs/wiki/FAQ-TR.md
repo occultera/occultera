@@ -31,7 +31,7 @@ Alarm analizi için evet. Ajan ve daemon sağlığı, kural tanımları, logtest
 
 **Model maliyetini nasıl denetim altında tutarım?**
 Günde bir ya da iki AI turu, koşu başına araç adımı sınırı (`max_tool_steps`) ve hacminize uygun bir model.
-Nöbet, canlılık kontrolü, gürültü haritası ve denetim raporu modeli hiç çağırmaz.
+Nöbet, canlılık kontrolü, Gürültülü kurallar sayfası ve denetim raporu modeli hiç çağırmaz.
 
 **Hangi modeli kullanmalıyım?**
 Araç çağırması güvenilir olan bir model. Bunun ötesinde genel bir sıralamaya güvenmek yerine kendi incelediğiniz
