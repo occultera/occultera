@@ -263,6 +263,36 @@ class RuleDeployCfg(BaseModel):
         return v
 
 
+class DefectDojoCfg(BaseModel):
+    """Optional: send open vulnerabilities to DefectDojo (app/dojo.py, docs/defectdojo.md). Off by default."""
+    enabled: bool = False
+    url: str = ""
+    token: str = ""                      # API v2 key of a separate, non-superuser account
+    verify_tls: bool = True
+    ca_file: str | None = None
+    product_type: str = ""               # must already exist in DefectDojo; it is never created
+    product: str = ""                    # default: "Wazuh - <environment name>"; created when missing
+    engagement: str = "Wazuh vulnerabilities"
+    min_severity: Literal["Critical", "High", "Medium", "Low"] = "High"
+    time: str = ""                       # HH:MM in app.timezone, once a day; empty = only by command
+    max_drop_percent: int = Field(30, ge=0, le=99)   # fewer findings than this stops the export
+    timeout: float = Field(300, gt=0, le=3600)
+
+    @field_validator("time")
+    @classmethod
+    def _time(cls, v):
+        if v and not _HM.fullmatch(v):
+            raise ValueError("defectdojo.time must be HH:MM")
+        return v
+
+    @model_validator(mode="after")
+    def _complete(self):
+        missing = [k for k in ("url", "token", "product_type") if not getattr(self, k)]
+        if self.enabled and missing:
+            raise ValueError(f"defectdojo.enabled needs {', '.join(missing)}")
+        return self
+
+
 _HM = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
 
 

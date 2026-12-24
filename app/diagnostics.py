@@ -125,6 +125,15 @@ class DiagnosticsMixin:
                 r = await src["kubernetes"].get("nodes", limit=50)
                 return f"{r['count']} nodes, " + f"{sum(1 for n in r['items'] if n.get('ready') == 'True')} ready"
             await step("kubernetes", k8s())
+        if env.defectdojo.enabled:
+            async def defectdojo():
+                from .dojo import Dojo
+                d = Dojo(env.defectdojo, self.notify_transport)
+                try:
+                    return await d.preflight()
+                finally:
+                    await d.close()
+            await step("defectdojo", defectdojo())
         if with_llm:
             await step("llm", llm())
         return out

@@ -17,6 +17,7 @@ from ..wazuh.v5.schema import V5, bands_from
 from .base import LANGUAGES
 from .models import (
     ComplianceCfg,
+    DefectDojoCfg,
     Endpoint,
     IncidentCfg,
     IndexerHealthCfg,
@@ -100,6 +101,7 @@ class Environment(BaseModel):
     inventory_file: str | None = None    # one agent name per line (# comments allowed)
     sources: SourcesCfg = Field(default_factory=SourcesCfg)
     incident: IncidentCfg = Field(default_factory=IncidentCfg)
+    defectdojo: DefectDojoCfg = Field(default_factory=DefectDojoCfg)
     anomaly: bool = True                  # deterministic rule×agent anomalies against a 14-day baseline
     run_retention_days: int = Field(default=0, ge=0)   # 0 = keep runs forever; knowledge is never pruned
 

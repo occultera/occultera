@@ -14,6 +14,7 @@ The behaviour lives in focused mixins so each file stays reviewable:
 - ``watch.py`` — rule-based alerts between AI rounds (no model), verdict hand-over
 - ``admin.py`` — settings document, storage safety (lost indices, retention policies)
 - ``backup.py`` — encrypted export/import, S3
+- ``dojo.py`` — open vulnerabilities to DefectDojo
 
 ``Runtime`` itself only builds the environments and keeps the shared caches; existing imports
 (``normalize_report``, ``_compact``, ``demo_enabled``, ``build_sources``) are re-exported here.
@@ -30,6 +31,7 @@ from .admin import AdminMixin
 from .backup import BackupMixin
 from .config import Environment, LLMConfig, Settings
 from .diagnostics import DiagnosticsMixin
+from .dojo import DojoMixin
 from .external import ExternalMixin
 from .incident_ops import IncidentMixin
 from .jobs import Jobs
@@ -60,7 +62,7 @@ __all__ = ["Runtime", "EnvRuntime", "build_sources", "demo_enabled", "normalize_
 
 
 class Runtime(KnowledgeIOMixin, RunMixin, ExternalMixin, ReviewMixin, RuleDeployMixin, RuleExceptionMixin, RuleDriftMixin, IncidentMixin, DiagnosticsMixin,
-              WatchMixin, AdminMixin, BackupMixin, WeeklyMixin, SchedulerMixin):
+              WatchMixin, AdminMixin, BackupMixin, WeeklyMixin, DojoMixin, SchedulerMixin):
     def __init__(self, settings: Settings, demo: bool = False):
         self.settings = settings
         self.demo = demo

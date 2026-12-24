@@ -1232,6 +1232,7 @@ MESSAGES: dict[str, str] = {
     'pl.c.since': 'Başlangıç',
     'pl.c.summary': 'Özet',
     # ---- wk
+    'dojo.failed': '[{env}] Zafiyetler DefectDojo’ya gönderilemedi',
     'wk.title': '[Occultera] {env} — haftalık özet {a} → {b}',
     'wk.alerts': '{total} alarm ({tp}), {high} tanesi {l}+ seviyede ({hp}) — önceki haftaya göre',
     'wk.no_counts': 'Alarm sayıları alınamadı ({e})',

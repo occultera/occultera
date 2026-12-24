@@ -127,6 +127,15 @@ environments:
     #   template_file: incident-template.md   # optional; {id} {title} {by} are filled in (or template: inline)
     #   zammad: {url: "https://zammad.example.com", token: "${ZAMMAD_TOKEN:-}", group: "SecOps", customer: "secops@example.com"}
     #   jira: {url: "https://wazuh.atlassian.net", email: "${JIRA_EMAIL:-}", token: "${JIRA_TOKEN:-}", project: "SEC", issue_type: "Incident"}
+    # defectdojo:               # open vulnerabilities to DefectDojo, off by default — docs/defectdojo.md
+    #   enabled: false          # try it first without sending: python -m app.dojo --env prod
+    #   url: "https://defectdojo.example.com"
+    #   token: "${DEFECTDOJO_TOKEN:-}"
+    #   product_type: "Infrastructure"    # must already exist in DefectDojo
+    #   product: ""             # default: "Wazuh - <environment name>"
+    #   min_severity: High      # Critical | High | Medium | Low
+    #   time: "06:30"           # once a day; leave empty to send only by command
+    #   max_drop_percent: 30    # stop instead of closing findings when the number drops by more
     # anomaly: true             # rule × agent spikes / new pairs vs. 14 days (no AI)
     # llm:                      # optional per-environment model, e.g. a local model for regulated data
     #   provider: openai

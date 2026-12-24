@@ -1232,6 +1232,7 @@ MESSAGES: dict[str, str] = {
     'pl.c.since': 'Depuis',
     'pl.c.summary': 'Résumé',
     # ---- wk
+    'dojo.failed': '[{env}] L’envoi des vulnérabilités à DefectDojo a échoué',
     'wk.title': '[Occultera] {env} — synthèse hebdomadaire {a} → {b}',
     'wk.alerts': '{total} alertes ({tp}), {high} au niveau {l}+ ({hp}) par rapport à la semaine précédente',
     'wk.no_counts': 'Nombre d’alertes indisponible ({e})',

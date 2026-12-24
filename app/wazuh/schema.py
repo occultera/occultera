@@ -102,6 +102,15 @@ class Schema:
         return self
 
 
+# Optional detail of a vulnerability document, read by the DefectDojo export only. Same path on 4.x and 5.x and
+# never queried, so not part of the schema (no mapping check, not in the AI's query vocabulary).
+VULN_DESC = "vulnerability.description"
+VULN_REF = "vulnerability.reference"
+VULN_SCORE = "vulnerability.score.base"
+VULN_SCORE_VERSION = "vulnerability.score.version"
+VULN_PUBLISHED = "vulnerability.published_at"
+
+
 V4 = Schema(
     version=4, alerts_index="wazuh-alerts-4.x-*", vuln_index="wazuh-states-vulnerabilities-*",
     capabilities=frozenset({"alerts", "vulnerabilities", "agents", "logtest", "rule_deploy", "rule_simulate"}),

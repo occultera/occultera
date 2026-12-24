@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Open vulnerabilities to DefectDojo (optional, off by default).** `python -m app.dojo --env <id>` shows what
+  would be sent; `--send` or a daily `defectdojo.time` sends it. Works the same on Wazuh 4.x and 5.x, one
+  finding per agent, CVE and package. Fixed vulnerabilities are closed by the reimport; the export stops without
+  sending when the list is incomplete or drops by more than `max_drop_percent`. [docs/defectdojo.md](docs/defectdojo.md)
+
 ### Fixed
 - **A missing storage permission is named instead of a bare 403.** When the indexer user may not create or write
   Occultera's own indices (`<storage_prefix>-*`), the error now says which user, which index, and that the role

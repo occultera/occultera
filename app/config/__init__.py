@@ -54,6 +54,9 @@ from .models import (
     _HM as _HM,
 )
 from .models import (
+    DefectDojoCfg as DefectDojoCfg,
+)
+from .models import (
     Endpoint as Endpoint,
 )
 from .models import (
