@@ -66,6 +66,29 @@ hint for a detection gap, not a measured coverage. The dashboard shows the same 
 Report findings carry the technique ids of their rules (plus the model's own, when the evidence supports it) as
 links to attack.mitre.org. Details: [User guide](User-Guide).
 
+## Detection test
+
+*Since 1.4.* **Analysis → Attack techniques → Detection test** answers "would Wazuh tell us about this attack?" It shows
+eight harmless commands for Linux and Windows, each with a unique marker, and takes your own test, such as a penetration
+test finding. You run the command; Occultera looks for the marker in the alerts. The result is *detected*, *recorded, low
+level* or *no alert*; on Wazuh 4.x a gap also shows its reason (no rule, or the log does not arrive). Gaps appear on
+**Today**. → [User guide](User-Guide#detection-test)
+
+## Vulnerabilities
+
+*Since 1.4, with DefectDojo.* **Analysis → Vulnerabilities** lists the open findings of every scanner that writes to
+DefectDojo. Records of a Windows build that is no longer installed are not counted (1.4.1). → [DefectDojo](DefectDojo)
+
+## Connections
+
+*Since 1.4.* **Administration → Connections** shows what comes in, what goes out and whether each connection works.
+→ [User guide](User-Guide#connections)
+
+## Fallback model
+
+*Since 1.4.* `llm.fallback` names a second model. It continues the round when the first one fails, and the report says so.
+→ [Providers](https://github.com/occultera/occultera/blob/main/docs/providers.md)
+
 ## Cluster status
 
 With a Prometheus source, a page per environment shows the last 24 hours against the daily average of the six

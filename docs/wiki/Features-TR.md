@@ -66,6 +66,29 @@ değil, bir tespit boşluğu ipucudur. Pano aynı 14 taktiği bir şerit olarak 
 Rapor bulguları, kurallarının teknik kimliklerini (ve kanıt desteklediğinde modelin kendi eşlemesini)
 attack.mitre.org bağlantıları olarak taşır. Ayrıntı: [Kullanıcı rehberi](User-Guide-TR).
 
+## Tespit testi
+
+*1.4'ten beri.* **Analiz → Saldırı teknikleri → Tespit testi**, "bu saldırı olsa Wazuh haber verir miydi?" sorusunu cevaplar.
+Linux ve Windows için, her biri benzersiz işaretli sekiz zararsız komut gösterir; sızma testi bulgusu gibi kendi denemenizi
+de alır. Komutu siz çalıştırırsınız, Occultera işareti alarmlarda arar. Sonuç *yakalandı*, *kayıtlı, seviyesi düşük* ya da
+*alarm yok* olur; Wazuh 4.x'te boşluğun sebebi de görünür (kural yok ya da log gelmiyor). Boşluklar **Bugün** sayfasına
+düşer. → [Kullanıcı rehberi](User-Guide-TR#tespit-testi)
+
+## Açıklıklar
+
+*1.4'ten beri, DefectDojo ile.* **Analiz → Açıklıklar**, DefectDojo'ya yazan bütün tarayıcıların açık bulgularını listeler.
+Artık kurulu olmayan Windows sürümüne ait kayıtlar sayılmaz (1.4.1). → [DefectDojo](DefectDojo-TR)
+
+## Bağlantılar
+
+*1.4'ten beri.* **Yönetim → Bağlantılar**: ne geliyor, ne gidiyor, her bağlantı çalışıyor mu?
+→ [Kullanıcı rehberi](User-Guide-TR#bağlantılar)
+
+## Yedek model
+
+*1.4'ten beri.* `llm.fallback` ikinci bir model tanımlar. İlki hata verince turu o sürdürür, rapor da bunu yazar.
+→ [Sağlayıcılar](https://github.com/occultera/occultera/blob/main/docs/providers.tr.md)
+
 ## Küme durumu
 
 Prometheus kaynağı olan her ortam için bir sayfa, son 24 saati önceki altı günün günlük ortalamasıyla gösterir:

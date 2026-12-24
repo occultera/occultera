@@ -84,6 +84,8 @@ aynı sayı bir besleme olayıdır", "sıfır, kuralın çalıştığını göst
   kartlar ve sırlar modele bir şey gönderilmeden önce maskelenir (KVKK / GDPR). Varsayılan olarak açık.
 - **MCP sunucusu.** Aynı salt okunur araçlar Claude Desktop, Cursor, VS Code ya da herhangi bir MCP istemcisi
   için.
+- **Tespit testi.** Benzersiz işaretli, zararsız komutlar Wazuh'un hangi saldırıları bildireceğini, hangilerinin sessiz
+  kaldığını ve hangilerinin neden kaçtığını gösterir. Siz çalıştırırsınız; Occultera sunucularınızda bir şey çalıştırmaz.
 - **Küme durumu (Prometheus).** Kubernetes ve OpenShift için — bir Wazuh arkasında bir ya da birden çok küme: iş
   yükü başına dışarı aktarım, giriş hataları, secret okumaları, DNS, CPU sapmaları, yeniden başlatmalar,
   sertifikalar, kör noktalar ve kümenin kendi ateşlenen alarmları; istenince yapay zekâ yorumlar. Nöbet olağan dışı

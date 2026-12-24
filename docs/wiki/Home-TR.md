@@ -76,6 +76,8 @@ Prometheus'undan yeni bir alarm. Sessiz saatlerde kritik olaylar dışındakiler
 - Kendi verisinin şifreli yedeği (indirme ya da S3) ve bir indeks silme politikası onu silecekse uyarı.
 - Eğilim grafikleri, önem bantları, en sık kural, ajan ve kaynaklarla bir pano ve alarmların **MITRE ATT&CK**
   görünümü (taktik şeridi, teknik matrisi, yeni teknikler, alarmı olmayan taktikler) — hepsi yapay zekâsız.
+- **Tespit testi:** işaretli, zararsız komutlar Wazuh'un hangi saldırıları bildireceğini, diğerlerini neden kaçırdığını
+  gösterir. → [Kullanıcı rehberi](User-Guide-TR#tespit-testi)
 - Prometheus'u olan her ortam için **Küme durumu** sayfası: iş yükü başına dışarı aktarım, girişte 401/403/5xx, secret
   okumaları, DNS, CPU sapmaları, yeniden başlatmalar, sertifikalar, izlemenin kör noktaları ve kümenin kendi
   ateşlenen alarmları (yapay zekâ yorumuyla) — bir ya da birden çok Kubernetes / OpenShift kümesi için.

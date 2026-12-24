@@ -75,6 +75,8 @@ cluster's own Prometheus. Quiet hours hold everything but critical events. The w
 - Encrypted backups of its own data (download or S3), and a warning when an index retention policy would delete it.
 - A dashboard with trend charts, severity bands and top rules, agents and sources, and a **MITRE ATT&CK** view of
   the alerts (tactic strip, technique matrix, new techniques, tactics without alerts) — all without AI.
+- A **detection test**: harmless commands with a marker show which attacks Wazuh would report, and why others are missed.
+  → [User guide](User-Guide#detection-test)
 - A **Cluster status** page per environment with Prometheus: outbound transfer per workload, ingress 401/403/5xx, secret
   reads, DNS, CPU outliers, restarts, certificates, monitoring blind spots and the cluster's own firing alerts with
   an AI explanation — for one or several Kubernetes / OpenShift clusters. → [Cluster status](Cluster-Pulse)

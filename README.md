@@ -84,6 +84,8 @@ instead of silencing.
 - **Personal data stays in.** E-mail addresses, phone numbers, national IDs, IBANs, cards and secrets are
   masked before anything is sent to the model. On by default.
 - **MCP server.** The same read-only tools for Claude Desktop, Cursor, VS Code or any MCP client.
+- **Detection test.** Harmless commands with a unique marker show which attacks Wazuh would report, which are too quiet and
+  which are missed, and why. You run them; Occultera runs nothing on your servers.
 - **Cluster status (Prometheus).** For Kubernetes and OpenShift — one or several clusters per Wazuh: outbound
   transfer per workload, ingress errors, secret reads, DNS, CPU outliers, restarts, certificates, blind spots and the
   cluster's own firing alerts, explained by the AI on request. The watch can announce an unusual outbound transfer
