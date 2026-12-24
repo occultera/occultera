@@ -4,6 +4,41 @@ entries:
   - annotations:
       artifacthub.io/images: |
         - name: occultera
+          image: ghcr.io/occultera/occultera:1.4.0
+      artifacthub.io/license: AGPL-3.0
+      artifacthub.io/links: |
+        - name: Documentation
+          url: https://github.com/occultera/occultera
+    apiVersion: v2
+    appVersion: 1.4.0
+    created: "2026-12-24T12:38:45.181341958Z"
+    description: Occultera — AI-assisted alert triage for the Wazuh SIEM
+    digest: 81d032e3009add25d1820d9fc8da9198351eed9fcf9b5f4ca2a8bf324afd3361
+    home: https://occultera.dev
+    icon: https://raw.githubusercontent.com/occultera/occultera/main/app/static/icon.svg
+    keywords:
+    - wazuh
+    - siem
+    - security
+    - soc
+    - llm
+    - triage
+    - opensearch
+    kubeVersion: '>=1.25-0'
+    maintainers:
+    - email: hello@occultera.dev
+      name: Rüstem Duru
+      url: https://github.com/dururustem68
+    name: occultera
+    sources:
+    - https://github.com/occultera/occultera
+    type: application
+    urls:
+    - https://occultera.github.io/occultera/occultera-0.16.0.tgz
+    version: 0.16.0
+  - annotations:
+      artifacthub.io/images: |
+        - name: occultera
           image: ghcr.io/occultera/occultera:1.3.0
       artifacthub.io/license: AGPL-3.0
       artifacthub.io/links: |
@@ -11,7 +46,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 1.3.0
-    created: "2026-12-24T08:29:51.718504351Z"
+    created: "2026-12-24T12:38:45.180672404Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: 57e7672d6703dfe19752049a91a8f76455c867f6a534e0441ec7a0c2620ea2de
     home: https://occultera.dev
@@ -46,7 +81,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 1.2.0
-    created: "2026-12-24T08:29:51.717604008Z"
+    created: "2026-12-24T12:38:45.179921562Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: bcbb4a71a0513f1a60b2fd3e498de7780ee1d1d8f8e8492919873b46014e8ad4
     home: https://occultera.dev
@@ -81,7 +116,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 1.1.0
-    created: "2026-12-24T08:29:51.717067778Z"
+    created: "2026-12-24T12:38:45.178412299Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: b8cc17e1c1d2a25f4f26abe918205da3a50ff4940acb6f8a4763030a5012083b
     home: https://occultera.dev
@@ -116,7 +151,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 1.0.3
-    created: "2026-12-24T08:29:51.716558378Z"
+    created: "2026-12-24T12:38:45.177793954Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: 1015b0ac407af81ccfb814902036d1e3d6f24f9dc09b20028a863694e303f6c0
     home: https://occultera.dev
@@ -151,7 +186,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 1.0.2
-    created: "2026-12-24T08:29:51.716018914Z"
+    created: "2026-12-24T12:38:45.177190566Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: 4538e4762e6e36f4fb6fbab52f480b03ee9bc6e5eb750ad64e2571ded22e4d45
     home: https://occultera.dev
@@ -186,7 +221,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 1.0.1
-    created: "2026-12-24T08:29:51.715525738Z"
+    created: "2026-12-24T12:38:45.176586264Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: cf5f4e2f0b91d97a8ac6c78590992167e554de3d986e98c56bdacde84ec686c5
     home: https://occultera.dev
@@ -221,7 +256,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-24T08:29:51.715000254Z"
+    created: "2026-12-24T12:38:45.175976838Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: 9a0a63821a753284beee309ce6a6e369aac9c4b4d2bfff5773a5454bf896b02c
     home: https://occultera.dev
@@ -256,7 +291,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 0.21.1
-    created: "2026-12-24T08:29:51.714457455Z"
+    created: "2026-12-24T12:38:45.175313701Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: 15c1c777db6ac41c3770104361678194ff123ea1dca489f8a9b5e1d8df07a98c
     home: https://occultera.dev
@@ -291,7 +326,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 0.21.0
-    created: "2026-12-24T08:29:51.713895156Z"
+    created: "2026-12-24T12:38:45.174667358Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: 6af2d22b1a6bca4dddb853bd9575edb59e8fb28355faa28b2010943dc33a0ff3
     home: https://occultera.dev
@@ -326,7 +361,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 0.20.0
-    created: "2026-12-24T08:29:51.713283243Z"
+    created: "2026-12-24T12:38:45.173959881Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: c4690187fa15016f3081b384cda1d17234f5df3fcd012f76ed6ea7cfc6ffcf02
     home: https://occultera.dev
@@ -358,7 +393,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 0.19.0
-    created: "2026-12-24T08:29:51.724412768Z"
+    created: "2026-12-24T12:38:45.18908566Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: 77deffeaba2c4a61488eb1066ae984ba6970144ae420165954254ab66d0d8d5a
     home: https://occultera.dev
@@ -390,7 +425,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 0.18.1
-    created: "2026-12-24T08:29:51.723909978Z"
+    created: "2026-12-24T12:38:45.188426238Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: 5f6355ad1c9cfe64eb3e4c0a805dfb55faa7163e0713029164c6a03a145d313b
     home: https://occultera.dev
@@ -422,7 +457,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 0.18.0
-    created: "2026-12-24T08:29:51.723420208Z"
+    created: "2026-12-24T12:38:45.187234003Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: f2b64f5e2acf3dbd521e5a1155c43b2601ec29e1f3817e430d0a0069d5ff6387
     home: https://occultera.dev
@@ -454,7 +489,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 0.17.0
-    created: "2026-12-24T08:29:51.722915355Z"
+    created: "2026-12-24T12:38:45.186232941Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: 157cb00cefdf03e3d8fbce427d8238df9aba2e6f141aab4f4eb4f222e36c8afe
     home: https://occultera.dev
@@ -486,7 +521,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 0.16.0
-    created: "2026-12-24T08:29:51.722424262Z"
+    created: "2026-12-24T12:38:45.185633517Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: ec6bf1aff12881aad1d95e31e9371a7597d4b708dc03c0c0264fab9c270468c4
     home: https://occultera.dev
@@ -518,7 +553,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 0.15.0
-    created: "2026-12-24T08:29:51.721923055Z"
+    created: "2026-12-24T12:38:45.185010481Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: 44b7a4fe942b437f1ab6e9b59be2d23d382540ce146f62e5bc4b1e3ab1f8558f
     home: https://occultera.dev
@@ -550,7 +585,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 0.14.0
-    created: "2026-12-24T08:29:51.721427225Z"
+    created: "2026-12-24T12:38:45.184421953Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: 63b4e33125873455c7887ef5bf3de3abcbd6999d52569525aa6ef18ec40a6756
     home: https://occultera.dev
@@ -582,7 +617,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 0.13.0
-    created: "2026-12-24T08:29:51.720908612Z"
+    created: "2026-12-24T12:38:45.183836293Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: de55a41a4f77bff04ba2319b140099f96927163081a3fa2feda463f045a5135a
     home: https://occultera.dev
@@ -614,7 +649,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 0.12.3
-    created: "2026-12-24T08:29:51.720411761Z"
+    created: "2026-12-24T12:38:45.183126848Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: f96d54d0deda4f257c1353ea8a73a4a94f4f4334723dfa294e6a5e2b791e244b
     home: https://occultera.dev
@@ -646,7 +681,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 0.12.2
-    created: "2026-12-24T08:29:51.719817584Z"
+    created: "2026-12-24T12:38:45.182550455Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: 04b5f23b0f1fd1ba69fbf71ab85490cb8d4fec2c1ee932c96f1e31f5f05d844d
     home: https://github.com/occultera/occultera
@@ -677,7 +712,7 @@ entries:
           url: https://github.com/occultera/occultera
     apiVersion: v2
     appVersion: 0.12.1
-    created: "2026-12-24T08:29:51.719246192Z"
+    created: "2026-12-24T12:38:45.181954767Z"
     description: Occultera — AI-assisted alert triage for the Wazuh SIEM
     digest: 4b8f9d11931ebea2e4c7f4b6c1efc9d02284306eeb204763a9004b793f3f4300
     home: https://github.com/occultera/occultera
@@ -709,7 +744,7 @@ entries:
           url: https://github.com/dururustem68/wazuh-daily-triage
     apiVersion: v2
     appVersion: 0.11.1
-    created: "2026-12-24T08:29:51.729390989Z"
+    created: "2026-12-24T12:38:45.194831787Z"
     description: AI-assisted daily review for the Wazuh SIEM
     digest: e356d4abf8aafb89b893368e4a38ab5c4f6ea442a7f2e9d5df141cb640f5678d
     home: https://github.com/dururustem68/wazuh-daily-triage
@@ -740,7 +775,7 @@ entries:
           url: https://github.com/dururustem68/wazuh-daily-triage
     apiVersion: v2
     appVersion: 0.11.0
-    created: "2026-12-24T08:29:51.728914959Z"
+    created: "2026-12-24T12:38:45.19420903Z"
     description: AI-assisted daily review for the Wazuh SIEM
     digest: b1b667ca02479a36fa988362f87d37065314270af0647b29b4707286debb828c
     home: https://github.com/dururustem68/wazuh-daily-triage
@@ -771,7 +806,7 @@ entries:
           url: https://github.com/dururustem68/wazuh-daily-triage
     apiVersion: v2
     appVersion: 0.10.1
-    created: "2026-12-24T08:29:51.728450637Z"
+    created: "2026-12-24T12:38:45.193640843Z"
     description: AI-assisted daily review for the Wazuh SIEM
     digest: 22f635732c2cc2fcbdacdd45231730e069a6e1143ebc9cd3b4edb3966f94ee42
     home: https://github.com/dururustem68/wazuh-daily-triage
@@ -802,7 +837,7 @@ entries:
           url: https://github.com/dururustem68/wazuh-daily-triage
     apiVersion: v2
     appVersion: 0.10.0
-    created: "2026-12-24T08:29:51.727965974Z"
+    created: "2026-12-24T12:38:45.19300814Z"
     description: AI-assisted daily review for the Wazuh SIEM
     digest: 684cf39d13f59e61d6d0ab37ee2e8c0b23cd903724cc0a6c136d87725b0c8e4b
     home: https://github.com/dururustem68/wazuh-daily-triage
@@ -833,7 +868,7 @@ entries:
           url: https://github.com/dururustem68/wazuh-daily-triage
     apiVersion: v2
     appVersion: 0.9.2
-    created: "2026-12-24T08:29:51.727489193Z"
+    created: "2026-12-24T12:38:45.192402961Z"
     description: AI-assisted daily review for the Wazuh SIEM
     digest: 3bfe6cfb3ae5c63beaeaa4e2af1b013bbfea7d692254b3a3fa5f54553ee468c8
     home: https://github.com/dururustem68/wazuh-daily-triage
@@ -864,7 +899,7 @@ entries:
           url: https://github.com/dururustem68/wazuh-daily-triage
     apiVersion: v2
     appVersion: 0.9.0
-    created: "2026-12-24T08:29:51.727002036Z"
+    created: "2026-12-24T12:38:45.191459084Z"
     description: AI-assisted daily review for the Wazuh SIEM
     digest: 0d1a0c7f5a3a5a05b3581c5833b9b8066f95b558bc5350b714ff25e814310e20
     home: https://github.com/dururustem68/wazuh-daily-triage
@@ -895,7 +930,7 @@ entries:
           url: https://github.com/dururustem68/wazuh-daily-triage
     apiVersion: v2
     appVersion: 0.8.0
-    created: "2026-12-24T08:29:51.726534759Z"
+    created: "2026-12-24T12:38:45.190788397Z"
     description: AI-assisted daily review for the Wazuh SIEM
     digest: ff139d5479b77a2762e804c1e8ad0acc318d21e74de27ca056702f7e8101389e
     home: https://github.com/dururustem68/wazuh-daily-triage
@@ -926,7 +961,7 @@ entries:
           url: https://github.com/dururustem68/wazuh-daily-triage
     apiVersion: v2
     appVersion: 0.6.4
-    created: "2026-12-24T08:29:51.725975825Z"
+    created: "2026-12-24T12:38:45.190235388Z"
     description: AI-assisted daily review for the Wazuh SIEM
     digest: 7e6dece717bde942ecd199e6ace7f52507ccbca6e0e5ce02a5a5ab884d4d3b04
     home: https://github.com/dururustem68/wazuh-daily-triage
@@ -957,7 +992,7 @@ entries:
           url: https://github.com/dururustem68/wazuh-daily-triage
     apiVersion: v2
     appVersion: 0.6.3
-    created: "2026-12-24T08:29:51.725474277Z"
+    created: "2026-12-24T12:38:45.189688914Z"
     description: AI-assisted daily review for the Wazuh SIEM
     digest: 2efdfdfeb0fbbe470929d2b509253734d74858ef908b7fbcfa882f56b810ce0b
     home: https://github.com/dururustem68/wazuh-daily-triage
@@ -981,4 +1016,4 @@ entries:
     urls:
     - https://occultera.github.io/occultera/wazuh-daily-triage-0.1.1.tgz
     version: 0.1.1
-generated: "2026-12-24T08:29:51.712559564Z"
+generated: "2026-12-24T12:38:45.173009726Z"
