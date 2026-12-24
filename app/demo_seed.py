@@ -19,6 +19,7 @@ import logging
 import os
 from datetime import UTC, datetime, timedelta
 
+from .connections import remember
 from .demo import AGENTS, RULES, _ev
 from .store import now_iso
 from .watch import Scanner
@@ -99,6 +100,9 @@ async def seed_demo(rt) -> dict:
             "last_scan": {"at": stamp, "from": frm.strftime("%Y-%m-%dT%H:%M:%S.000Z"), "found": len(events),
                           "new": len(events), "sent": len(events), "quiet": False, "errors": [], "gap": None}})
         run = await rt.run_triage(er, f"{env_id}-demo-seed", trigger="schedule")
+        await rt.notify_run(er, run)                             # the channels of the demo are in memory (demo_net.py)
+        await rt.dojo_export(env_id, send=True)
+        await remember(er, await rt.check(env_id))               # the Connections page opens with results
         out[env_id] = {"events": len(events), "run": run.get("status"),
                        "judged": (run.get("watch") or {}).get("judged", 0)}
         log.info("demo: sample data for %s — %d watch event(s), AI round %s", env_id, len(events), run.get("status"))

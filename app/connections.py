@@ -90,11 +90,13 @@ async def build(rt: Any, env_id: str) -> dict:
     tickets = [n for n, c in (("Zammad", env.incident.zammad), ("Jira", env.incident.jira)) if c]
     s3 = rt.settings.backup.s3
 
+    mcp_on = mcp_enabled() and env.id in mcp_envs(list(rt.envs))
+
     receives: list[tuple[str, bool, dict]] = [
         ("wazuh", True, _tested(checks, "indexer", "alerts", "vulns")),
         ("api", bool(er.api), _tested(checks, "api")),
-        ("prometheus", bool(clusters) or rt.demo,
-         {**(_tested(checks, "prometheus") if clusters else {"state": "on"}),
+        ("prometheus", bool(clusters),
+         {**_tested(checks, "prometheus"),
           "names": list(clusters) if len(clusters) > 1 else []}),
         ("loki", bool(er.sources.get("loki")), _tested(checks, "loki")),
         ("kubernetes", env.sources.kubernetes.enabled, _tested(checks, "kubernetes")),
@@ -108,7 +110,7 @@ async def build(rt: Any, env_id: str) -> dict:
         ("notify", bool(notify.enabled and notify.channels), {**_delivered(runs), "names": list(notify.channels)}),
         ("defectdojo", dojo.enabled, {**_dojo(checks, await er.repo.get_state(DOJO_STATE) or {}),
                                       "severity": dojo.min_severity, "time": dojo.time}),
-        ("mcp", mcp_enabled() and env.id in mcp_envs(list(rt.envs)), {"state": "on"}),
+        ("mcp", mcp_on or rt.demo, {"state": "on" if mcp_on else "sample"}),
         ("ticket", bool(tickets), {"state": "on", "names": tickets}),
         ("deploy", rt.deploy_ready(env), {"state": "on"}),
         ("backup", bool(s3.endpoint and s3.bucket), {"state": "on"}),

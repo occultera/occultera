@@ -70,6 +70,11 @@ you took before the upgrade.
 
 ## Version notes
 
+### 1.4.2 (from 1.4.1)
+
+- **No configuration change.** Replace the image (`?ref=v1.4.2`, Helm chart 0.16.2).
+- New for administrators: **Check for updates** on the About page. The demo now shows every integration.
+
 ### 1.4.1 (from 1.4.0)
 
 - **No configuration change.** Replace the image (`?ref=v1.4.1`, Helm chart 0.16.1).

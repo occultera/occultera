@@ -1458,4 +1458,5 @@ MESSAGES: dict[str, str] = {
     'upd.none': 'Vous utilisez la version la plus récente.',
     'upd.off': 'La recherche de mise à jour est désactivée (UPDATE_CHECK ou TELEMETRY).',
     'upd.failed': 'La liste des versions n’a pas pu être lue ({e}). Le HTTPS sortant est-il autorisé ?',
+    'cn.st.sample': 'Désactivé dans la démo',
 }

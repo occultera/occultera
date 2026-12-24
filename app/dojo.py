@@ -241,7 +241,7 @@ class DojoMixin:
             out["problem"] = str(e)
         if not (cfg.url and cfg.token):
             return out
-        dojo = Dojo(cfg, transport)
+        dojo = Dojo(cfg, transport or self.notify_transport)     # type: ignore[attr-defined]
         try:
             out["defectdojo"] = await dojo.preflight()
             if send:

@@ -83,6 +83,8 @@ only Wazuh: severity, product, scanner, age and time left. It appears when `url`
 while `enabled` is `false`. It only reads and keeps a page for one minute. Duplicates, false positives and out-of-scope
 findings are left out; accepted risks are counted apart. *(1.4)*
 
+![Vulnerabilities page with findings from Wazuh and Trivy](images/vulnerabilities.png)
+
 If `url` is a cluster-internal name, set `ui_url` to the address you open in the browser; the findings then link to
 DefectDojo.
 

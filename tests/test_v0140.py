@@ -127,7 +127,7 @@ def test_pulse_alerts_panel_and_explain_demo():
         r = c.get("/e/demo/pulse")
         assert r.status_code == 200 and "Firing alerts" in r.text and "KubePersistentVolumeFillingUp" in r.text
         assert "data-explain=" in r.text and "Watchdog" not in r.text
-        r = c.post("/api/e/demo/pulse/explain")
+        r = c.post("/api/e/demo/pulse/explain?wait=1")
         assert r.status_code == 200 and "KubePodCrashLooping" in r.json()["html"] and r.json()["ai"] is False
     with TestClient(app) as v:
         v.post("/login", data={"password": "vwpw"})

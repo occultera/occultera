@@ -1458,4 +1458,5 @@ MESSAGES: dict[str, str] = {
     'upd.none': 'En yeni sürümü kullanıyorsunuz.',
     'upd.off': 'Güncelleme denetimi kapalı (UPDATE_CHECK ya da TELEMETRY).',
     'upd.failed': 'Sürüm listesi okunamadı ({e}). Dışarı HTTPS çıkışı açık mı?',
+    'cn.st.sample': 'Demoda kapalı',
 }

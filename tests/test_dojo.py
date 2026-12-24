@@ -158,6 +158,7 @@ async def test_schedule_runs_once_a_day_and_reports_failure(monkeypatch):
     monkeypatch.setattr(rt, "dojo_export", export)
     monkeypatch.setattr(dojo, "notify_send", notify)
     from app.notify import NotifyCfg
+    rt.envs = {eid: rt.envs[eid]}
     rt.envs[eid].env.notify = NotifyCfg(enabled=True, ntfy={"topic": "https://ntfy.test/x"})
     for _ in range(2):
         await rt._dojo_tick()

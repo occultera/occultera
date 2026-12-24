@@ -39,7 +39,8 @@ line wins. Open <http://127.0.0.1:8080>, sign in with `demo-password-change-me`,
 The demo starts with sample data on every page: a finished report, the **Watch** switched on with six events
 of the last 24 hours (a successful SSH login after failed attempts, an Active Response block, a lost agent …)
 already judged by the AI round, two tuning suggestions waiting in **Settings**, and a masking profile with one
-custom detector. `WDT_DEMO_SEED=false` starts it empty. The demo uses `config/demo.yaml` and
+custom detector. Every integration is connected to an invented system inside the process: Prometheus, Loki, Kubernetes,
+DefectDojo, notifications, tickets and S3 (1.4.2). `WDT_DEMO_SEED=false` starts it empty. The demo uses `config/demo.yaml` and
 synthetic data; no Wazuh connection is attempted. `WDT_DEMO=true` must never be combined with
 `ENVIRONMENT=production` — startup refuses it. (The pulled 0.7.0 image additionally needed
 `WDT_CONFIG=config/demo.yaml`; fixed in 0.8.0.)
@@ -105,7 +106,7 @@ run. Notifications have their own **Test notifications** button.
 > part of the value.
 
 > **Pin the image for production.** `docker-compose.yml` uses `:latest` so the demo always works. Replace it with
-> `ghcr.io/occultera/occultera:1.4.1` (or your own digest) so an upgrade is a deliberate change.
+> `ghcr.io/occultera/occultera:1.4.2` (or your own digest) so an upgrade is a deliberate change.
 
 ### A3. Several Wazuh environments
 
@@ -187,7 +188,7 @@ placeholders.
 cp -r deploy/kubernetes/example ~/triage-overlay
 cd ~/triage-overlay
 # outside the repository the relative "../base" no longer resolves — point it at the pinned remote base:
-sed -i 's#^  - ../base.*#  - https://github.com/occultera/occultera//deploy/kubernetes/base?ref=v1.4.1#' kustomization.yaml
+sed -i 's#^  - ../base.*#  - https://github.com/occultera/occultera//deploy/kubernetes/base?ref=v1.4.2#' kustomization.yaml
 cp secret.env.example secret.env
 vi secret.env environments.yaml context.md
 kubectl apply -k .

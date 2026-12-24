@@ -8,6 +8,14 @@ llm:
   model: ${LLM_MODEL:-}
   api_key: ${LLM_API_KEY:-}
   base_url: ${LLM_BASE_URL:-}
+# Every address below is answered in memory by app/demo_net.py; nothing leaves the demo.
+notify:
+  on_run_summary: true
+  slack: {webhook_url: "https://slack.demo.invalid/hook"}
+  teams: {webhook_url: "https://teams.demo.invalid/hook"}
+  webhook: {url: "https://webhook.demo.invalid/hook"}
+backup:
+  s3: {endpoint: "https://s3.demo.invalid", bucket: occultera-demo, access_key: demo, secret_key: demo}
 environments:
   - id: demo
     name: Demo Wazuh
@@ -23,6 +31,14 @@ environments:
     mail: {alert_level: 7, max_per_hour: 12}    # analyse e-mail channel saturation (ossec.conf email_maxperhour)
     vuln_sla: {critical: 15, high: 30, medium: 90}
     inventory: [web01, db01, jenkins, k8s-cp1, k8s-w1, k8s-w2, laptop-ops, mail01, backup01]
+    sources: &sources
+      prometheus: {name: demo, url: "https://prometheus.demo.invalid"}
+      loki: {url: "https://loki.demo.invalid"}
+      kubernetes: {enabled: true, in_cluster: false, api_url: "https://kubernetes.demo.invalid", token: demo}
+    incident: &incident
+      zammad: {url: "https://zammad.demo.invalid", token: demo}
+      jira: {url: "https://jira.demo.invalid", email: demo@example.com, token: demo, project: SEC}
+    defectdojo: &defectdojo {enabled: true, url: "https://defectdojo.demo.invalid", token: demo, product_type: demo, min_severity: High, time: "06:30"}
     promote: {mode: host, rules_file: /var/ossec/etc/rules/local_rules.xml}
   - id: demo5
     name: Demo Wazuh 5.0
@@ -39,3 +55,6 @@ environments:
     rule_deploy: {enabled: true}   # demo: deploys into the in-memory Content Manager (app/demo5_cm.py)
     vuln_sla: {critical: 15, high: 30, medium: 90}
     inventory: [web01, db01, jenkins, k8s-cp1, k8s-w1, k8s-w2, laptop-ops, mail01, backup01]
+    sources: *sources
+    incident: *incident
+    defectdojo: {<<: *defectdojo, product_type: demo5}

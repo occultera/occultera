@@ -51,12 +51,6 @@ async def api_pulse_explain(request: Request, env_id: str, c: str = ""):
     er = _env(request, env_id)
     cs = clusters_of(er.sources)
     rt, lang = _rt(request), ui_lang(request)
-    if not cs and rt.demo:                       # demo: no model, no cluster — a plain list of the sample alerts
-        from ..clusteralerts import group
-        from ..demo_pulse import DEMO_ALERTS
-        from ..pulse_ai import _plain
-        md = _plain(group(DEMO_ALERTS), lang)
-        return {"cluster": "demo", "md": md, "ai": False, "html": str(tpl.env.filters["md"](md)), "at": now_iso()}
     if not cs:
         raise HTTPException(404, "no Prometheus source for this environment")
     name = c if c in cs else next(iter(cs))

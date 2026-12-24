@@ -1458,4 +1458,5 @@ MESSAGES: dict[str, str] = {
     'upd.none': 'Sie verwenden die neueste Version.',
     'upd.off': 'Die Update-Prüfung ist ausgeschaltet (UPDATE_CHECK oder TELEMETRY).',
     'upd.failed': 'Die Versionsliste konnte nicht gelesen werden ({e}). Ist ausgehendes HTTPS erlaubt?',
+    'cn.st.sample': 'In der Demo aus',
 }

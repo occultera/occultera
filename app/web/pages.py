@@ -101,9 +101,6 @@ async def pulse_page(request: Request, env_id: str, c: str = ""):
     from ..settingsdoc import EGRESS_EXCLUDE
     er = _env(request, env_id)
     clusters = clusters_of(er.sources)
-    if not clusters and _rt(request).demo:
-        from ..demo_pulse import DemoPrometheus
-        clusters = {"demo": DemoPrometheus()}
     if not clusters:
         raise HTTPException(404, "no Prometheus source for this environment")
     name = c if c in clusters else next(iter(clusters))

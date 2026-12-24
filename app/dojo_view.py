@@ -37,7 +37,7 @@ def link_base(cfg: DefectDojoCfg) -> str:
     if cfg.ui_url:
         return cfg.ui_url.rstrip("/")
     host = urlsplit(cfg.url).hostname or ""
-    return "" if "." not in host or host.endswith((".svc", ".cluster.local")) else cfg.url.rstrip("/")
+    return "" if "." not in host or host.endswith((".svc", ".cluster.local", ".invalid")) else cfg.url.rstrip("/")
 
 
 def _row(f: dict, base: str) -> dict:

@@ -169,7 +169,7 @@ async def test_weekly_summary_and_rule_effect(monkeypatch):
     cfg = rt.settings.notify_for(rt.get(env_id).env)
     cfg.telegram.bot_token, cfg.telegram.chat_id = "1:x", "1"
     r = await rt.weekly_summary(env_id, transport=httpx.MockTransport(handler), force=True)
-    assert r["result"] == {"telegram": "ok"} and len(r["lines"]) >= 5
+    assert r["result"]["telegram"] == "ok" and len(r["lines"]) >= 5
     assert "AI round" in " ".join(r["lines"])
     assert await rt.weekly_summary(env_id) == {}                 # off unless notify.on_weekly
 

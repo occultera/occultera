@@ -82,6 +82,8 @@ tarayıcılardan listeler: önem, ürün, tarayıcı, yaş ve kalan süre. `url`
 `enabled: false` iken de çalışır. Yalnız okur ve sayfayı bir dakika saklar. Çift kayıtlar, yanlış pozitifler ve kapsam
 dışı bulgular gösterilmez; kabul edilen riskler ayrı sayılır. *(1.4)*
 
+![Wazuh ve Trivy bulgularıyla Açıklıklar sayfası](images/vulnerabilities.png)
+
 `url` küme içi bir adsa, tarayıcıda açtığınız adresi `ui_url` olarak yazın; bulgular o zaman DefectDojo'ya bağlanır.
 
 ## secureCodeBox ile birlikte

@@ -26,24 +26,6 @@ DEMO_ALERTS = [
 ]
 
 
-class DemoPrometheus:
-    """Stands in for a Prometheus source in the demo: the pulse page shows fixed data, other callers see nothing."""
-
-    demo = True
-
-    async def query(self, expr: str, at: str | None = None) -> dict:
-        return {"type": "vector", "series": [], "total_series": 0}
-
-    async def query_range(self, expr: str, start, end, step) -> dict:
-        return {"step": step, "series": [], "total_series": 0}
-
-    async def alerts(self) -> list[dict]:
-        return DEMO_ALERTS
-
-    async def close(self):
-        return None
-
-
 def _wave(n: int, base: float, amp: float, spike_at: int | None = None, spike: float = 0, phase: float = 0) -> list[float]:
     out = [max(0.0, base + amp * math.sin(i / 3.8 + phase)) for i in range(n)]
     if spike_at is not None:

@@ -124,7 +124,7 @@ class WeeklyMixin:
         msg = plain_message(t(lang, "wk.title", env=rt.env.name, a=f"{wk:%d.%m}", b=f"{now:%d.%m}"), lines,
                             f"{base}/?env={env_id}&period=7d" if base else "")
         msg["link_title"] = t(lang, "wk.open")
-        res = await notify_send(cfg, msg, transport=transport)
+        res = await notify_send(cfg, msg, transport=transport or self.notify_transport)
         log.info("%s: weekly summary sent: %s", env_id, res)
         return {"lines": lines, "result": res}
 

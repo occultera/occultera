@@ -5,9 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.2] — 2026-12-24
+
+The demo is complete: every integration has sample data. Update from 1.4.1 without configuration changes. Helm chart
+0.16.2.
+
 ### Added
 - **"Check for updates" on the About page** for administrators. The automatic check runs once a day, so a release that came
   out after it was only shown the next day.
+- **The demo shows every integration.** Prometheus, Loki, Kubernetes, DefectDojo with the Vulnerabilities page, Slack,
+  Teams and webhook notifications, Zammad and Jira tickets and the S3 backup are connected to invented systems. They are
+  answered inside the process with the same client code; the demo sends no request to any of them.
 
 ## [1.4.1] — 2026-12-24
 

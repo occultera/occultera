@@ -57,7 +57,7 @@ class ReviewMixin:
                 link = f"{cfg.ui_url.rstrip('/')}/e/{rt.env.id}/r/{run['run_id']}" if cfg.ui_url else ""
                 msg = plain_message(t(lang, "notify.summary_title", env=rt.env.name,
                                       health=t(lang, "health." + (run.get("health") or "ok"))), summary, link)
-            res = await notify_send(cfg, msg, transport=transport)
+            res = await notify_send(cfg, msg, transport=transport or self.notify_transport)
             run["notified"] = [{"key": i["key"], "ts": now_iso()} for i in items] + \
                 ([{"key": "summary", "ts": now_iso()}] if summary else [])
             run["notify_result"] = res
@@ -81,7 +81,7 @@ class ReviewMixin:
             link = f"{cfg.ui_url.rstrip('/')}/e/{rt.env.id}/k?kind=rule_draft" if cfg.ui_url else ""
             msg = plain_message(t(lang, "notify.rule_title", env=rt.env.name, state=t(lang, "rd.state." + rec["state"])),
                                 lines, link)
-            return await notify_send(cfg, msg, transport=transport)
+            return await notify_send(cfg, msg, transport=transport or self.notify_transport)
         except Exception:  # noqa: BLE001
             log.exception("rule notification failed")
             return {}
@@ -120,7 +120,7 @@ class ReviewMixin:
             if can and new:
                 lines = [("🔴 " if c in new else "• ") + v["msg"] for c, v in cur.items()]
                 sent = await notify_send(ncfg, plain_message(t(lang, "live.title_problem", env=env.name), lines, link),
-                                         transport=transport)
+                                         transport=transport or self.notify_transport)
                 for v in cur.values():
                     v["notified"] = iso(now)
             elif can and cur:
@@ -128,14 +128,14 @@ class ReviewMixin:
                 if last_n is None or (now - last_n).total_seconds() >= cfg.repeat_hours * 3600:
                     lines = [f"{v['msg']} — {t(lang, 'live.since', t=_fmt_local(v['since'], self.tz))}" for v in cur.values()]
                     sent = await notify_send(ncfg, plain_message(t(lang, "live.title_still", env=env.name), lines, link),
-                                             transport=transport)
+                                             transport=transport or self.notify_transport)
                     for v in cur.values():
                         v["notified"] = iso(now)
             if can and resolved and cfg.notify_recovery and not cur:
                 lines = [t(lang, "live.lasted", text=o["msg"], m=round((now - _parse(o["since"])).total_seconds() / 60))
                          for o in resolved.values()]
                 sent = await notify_send(ncfg, plain_message(t(lang, "live.title_ok", env=env.name), lines, link),
-                                         transport=transport)
+                                         transport=transport or self.notify_transport)
         except Exception:  # noqa: BLE001
             log.exception("liveness notification failed")
         if new or resolved:
@@ -231,7 +231,7 @@ class ReviewMixin:
         if base:
             msg["actions"] = [{"title": str(g["finding"].get("title", ""))[:40],
                                "url": f"{base}/e/{env_id}/inbox?key={quote(g['key'], safe='')}"} for g in old[:3]]
-        res = await notify_send(cfg, msg, transport=transport)
+        res = await notify_send(cfg, msg, transport=transport or self.notify_transport)
         log.info("%s: pending-decision reminder for %d item(s): %s", env_id, len(old), res)
         return {"waiting": len(old), "result": res}
 
@@ -270,7 +270,7 @@ class ReviewMixin:
         msg["title"] = t(lang, "notify.test_title", env=rt.env.name)
         msg["text"] = msg["title"] + "\n\n• " + t(lang, "notify.test_text")
         msg["link"] = cfg.ui_url or ""
-        return await notify_send(cfg, msg, transport=transport)
+        return await notify_send(cfg, msg, transport=transport or self.notify_transport)
 
     # ------------------------------------------------------------ recommendation inbox
     INBOX_RUNS = 14            # look back over this many finished runs (14 days at one run a day)

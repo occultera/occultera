@@ -31,7 +31,8 @@ DOCS = [
     ("knowledge", "/e/demo/k", 1000),
 ]
 WIKI = [(n, p, 1350) for n, p, _ in DOCS] + [("pulse", "/e/demo/pulse", 1350), ("about", "/about", 1350),
-                                           ("connections", "/e/demo/connections", 900), ("detect", "/e/demo/detect", 1350)]
+                                           ("connections", "/e/demo/connections", 1050), ("vulnerabilities", "/e/demo/vulnerabilities", 1000),
+                                           ("detect", "/e/demo/detect", 1350)]
 # occultera.dev: home page (English) and topic pages (one set per language, zoomed in)
 SITE = [("dashboard", "/?env=demo", 1012), ("inbox", "/e/demo/inbox", 1012), ("report", "/e/demo/r/latest", 1012), ("attack", "/e/demo/attack", 1012)]
 TOPICS = [("questions", "/e/demo/inbox", 500), ("watch", "/e/demo/watch", 500)]
@@ -39,7 +40,8 @@ TOPICS = [("questions", "/e/demo/inbox", 500), ("watch", "/e/demo/watch", 500)]
 DOC_CSS = "[data-demo-note], [data-demo-strip] { display: none !important; } * { caret-color: transparent; }"
 REVIEW = [("today", "/"), ("overview", "/overview"), ("inbox", "/e/demo/inbox"), ("watch", "/e/demo/watch"), ("reports", "/e/demo"),
           ("report", "/e/demo/r/latest"), ("attack", "/e/demo/attack"), ("pulse", "/e/demo/pulse"),
-          ("noise", "/e/demo/noise"), ("detect", "/e/demo/detect"), ("connections", "/e/demo/connections"), ("impact", "/e/demo/impact"), ("knowledge", "/e/demo/k"), ("audit", "/e/demo/audit"),
+          ("noise", "/e/demo/noise"), ("detect", "/e/demo/detect"), ("connections", "/e/demo/connections"), ("vulnerabilities", "/e/demo/vulnerabilities"),
+          ("impact", "/e/demo/impact"), ("knowledge", "/e/demo/k"), ("audit", "/e/demo/audit"),
           ("settings", "/e/demo/settings"), ("mcp", "/mcp-access"), ("about", "/about"),
           ("inbox5", "/e/demo5/inbox"), ("noise5", "/e/demo5/noise")]
 

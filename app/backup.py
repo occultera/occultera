@@ -239,7 +239,8 @@ class BackupMixin:
                 s3_err = "S3 is not configured"
             else:
                 try:
-                    s3_url = await s3_put(cfg.s3, f"{cfg.s3.prefix.strip('/')}/{env_id}/{name}", blob, transport)
+                    s3_url = await s3_put(cfg.s3, f"{cfg.s3.prefix.strip('/')}/{env_id}/{name}", blob,
+                                          transport or self.notify_transport)
                 except (BackupError, httpx.HTTPError) as e:
                     s3_err = str(e)[:200] if isinstance(e, BackupError) else type(e).__name__
                     log.warning("%s: S3 upload failed: %s", env_id, e)

@@ -72,6 +72,11 @@ etkisizdir. Eski sürüm yeni veriyle düzgün çalışmazsa yükseltmeden önce
 
 ## Sürüm notları
 
+### 1.4.2 (1.4.1'den)
+
+- **Yapılandırma değişikliği yok.** İmajı değiştirin (`?ref=v1.4.2`, Helm chart 0.16.2).
+- Yöneticiler için yeni: Hakkında sayfasında **Güncelleme var mı?** düğmesi. Demo artık bütün entegrasyonları gösterir.
+
 ### 1.4.1 (1.4.0'dan)
 
 - **Yapılandırma değişikliği yok.** İmajı değiştirin (`?ref=v1.4.1`, Helm chart 0.16.1).

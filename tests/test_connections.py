@@ -18,6 +18,8 @@ def _row(c, key):
 async def test_states_follow_the_last_test():
     rt = await _rt()
     er = rt.envs["demo"]
+    er.sources, er.env.defectdojo = {}, type(er.env.defectdojo)()          # an installation without them
+    await er.repo.put_state(connections.STATE, {})                         # the seeded demo starts with a finished test
     c = await connections.build(rt, "demo")
     assert c["stale"] and c["at"] is None and _row(c, "wazuh")["state"] == "unknown"
     ok = [{"key": k, "ok": True, "detail": "d"} for k in ("indexer", "alerts", "vulns", "llm")]

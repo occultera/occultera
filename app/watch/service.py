@@ -123,7 +123,7 @@ class WatchMixin:
         msg = plain_message(t(lang, "watch.title_critical" if crit else "watch.title", env=rt.env.name), lines, link)
         msg["link_title"] = t(lang, "watch.open")
         try:
-            return await notify_send(ncfg, msg, transport=transport)
+            return await notify_send(ncfg, msg, transport=transport or self.notify_transport)
         except Exception:  # noqa: BLE001 - a notification problem must never stop the watch
             log.exception("%s: watch notification failed", rt.env.id)
             return {}

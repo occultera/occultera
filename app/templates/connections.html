@@ -3,7 +3,7 @@
 {% macro row(r) %}
 <li class="cn-row">
   <div class="cn-head"><b>{{ _('cn.n.' ~ r.key) }}</b>
-    <span class="pill {{ {'ok': 'green', 'on': 'green', 'bad': 'red', 'unknown': 'gray'}[r.state] }}">{{ _('cn.st.' ~ r.state) }}</span></div>
+    <span class="pill {{ {'ok': 'green', 'on': 'green', 'bad': 'red', 'unknown': 'gray', 'sample': 'gray'}[r.state] }}">{{ _('cn.st.' ~ r.state) }}</span></div>
   <p>{{ _('cn.d.' ~ r.key) }}</p>
   <p class="small muted">
     {%- set notes = [] %}
@@ -15,7 +15,7 @@
     {{- notes|join(' · ') }}
     {%- if r.key == 'prometheus' and env.id in pulse_ids %} <a href="/e/{{ env.id }}/pulse">{{ _('nav.pulse') }} →</a>{% endif %}
     {%- if r.key == 'dojo_read' %} <a href="/e/{{ env.id }}/vulnerabilities">{{ _('dv.title') }} →</a>{% endif %}
-    {%- if r.key == 'mcp' and not public_demo %} <a href="/mcp-access">{{ _('mca.nav') }} →</a>{% endif %}
+    {%- if r.key == 'mcp' and r.state == 'on' and not public_demo %} <a href="/mcp-access">{{ _('mca.nav') }} →</a>{% endif %}
     {%- if r.key == 'telemetry' %} <a href="/about#telemetry">{{ _('nav.about') }} →</a>{% endif %}</p>
   {% if r.state == 'bad' and r.detail and can.run %}<details open><summary class="small">{{ _('cn.why') }}</summary><pre class="code">{{ r.detail }}</pre></details>{% endif %}
 </li>{% endmacro %}

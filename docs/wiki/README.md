@@ -31,7 +31,7 @@ any tool.
 | Name and logo | [`Name-and-Logo.md`](Name-and-Logo.md) | [`Name-and-Logo-TR.md`](Name-and-Logo-TR.md) | everyone |
 
 `_Sidebar.md` is the navigation that GitHub renders on every wiki page. `images/` holds the screenshots,
-taken from a running 1.4.1 demo instance.
+taken from a running 1.4.2 demo instance.
 
 ## Screenshots
 
@@ -41,6 +41,7 @@ taken from a running 1.4.1 demo instance.
 | `images/today.png` | Home, User guide | Today: urgent items, decisions, questions, Wazuh health |
 | `images/dashboard.png` | User guide | Analysis → Alert summary: key figures, alert volume, severity, ATT&CK tactic strip, top lists |
 | `images/connections.png` | User guide | Administration → Connections: what comes in, what goes out, state of each connection |
+| `images/vulnerabilities.png` | DefectDojo | Analysis → Vulnerabilities: open findings of every scanner |
 | `images/attack.png` | User guide | the MITRE ATT&CK matrix |
 | `images/detect.png` | User guide | the detection test: results and the list of tests |
 | `images/report.png` | Home, MCP | a daily report with findings and evidence |

@@ -77,7 +77,7 @@ class Runtime(KnowledgeIOMixin, RunMixin, ExternalMixin, ReviewMixin, RuleDeploy
         self._prune_last: dict[str, float] = {}
         self._tasks: set[asyncio.Task] = set()
         self._run_locks: dict[str, asyncio.Lock] = {}
-        self.notify_transport = None       # tests inject an httpx.MockTransport here
+        self.notify_transport: Any = None       # the demo and the tests put an httpx.MockTransport here
         self.live_state: dict[str, dict] = {}
         self._live_last: dict[str, float] = {}
         self._live_busy: set[str] = set()
@@ -86,6 +86,11 @@ class Runtime(KnowledgeIOMixin, RunMixin, ExternalMixin, ReviewMixin, RuleDeploy
         self._storage_last: dict[str, float] = {}
         self._backup_done: set[str] = set()
         self.jobs = Jobs()                 # background jobs: deploy, connection test, incident draft, what-if
+        net = None
+        if demo:                           # every external system of the demo is in memory (app/demo_net.py)
+            from .demo_net import DemoNet
+            net = DemoNet()
+            self.notify_transport = net.transport
         for e in settings.environments:
             ix: Any
             api: Any
@@ -101,6 +106,8 @@ class Runtime(KnowledgeIOMixin, RunMixin, ExternalMixin, ReviewMixin, RuleDeploy
                 api = WazuhAPI(e.api) if e.api else None
                 store = IndexStore(ix, e.storage_prefix)
             self.envs[e.id] = EnvRuntime(e, ix, api, store)
+            if net:
+                self.envs[e.id].sources = net.sources(e)
             adapt_clients(self.envs[e.id])   # wazuh_version: 5 reads through the 5.x adapters; 4.x unchanged
         from .ruleexception import register
         register(self)                       # the AI's rule_exception / 5.x rule tools reach this runtime

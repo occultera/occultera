@@ -38,7 +38,8 @@ Bunun yerine `.env.example` kopyasına `WDT_DEMO=true` eklemeyin: `.env` içinde
 **son** satır geçerlidir. <http://127.0.0.1:8080> adresini açın, `demo-password-change-me` ile giriş yapın ve
 bir kez **Run check now** düğmesine basın. Demo her sayfada örnek veriyle açılır: tamamlanmış bir rapor, açık **Nöbet** ve son 24 saatin AI turunda
 değerlendirilmiş altı olayı (başarısız denemelerden sonra başarılı SSH girişi, Active Response engellemesi, kopan
-ajan …), **Ayarlar**'da bekleyen iki öneri ve tek özel algılayıcılı bir maskeleme profili. `WDT_DEMO_SEED=false`
+ajan …), **Ayarlar**'da bekleyen iki öneri ve tek özel algılayıcılı bir maskeleme profili. Bütün entegrasyonlar (Prometheus, Loki, Kubernetes, DefectDojo, bildirimler, biletler, S3) uygulamanın
+içindeki uydurma sistemlere bağlıdır (1.4.2). `WDT_DEMO_SEED=false`
 ile boş açılır. Demo
 `config/demo.yaml` ve sentetik veri kullanır; Wazuh'a bağlanmaz. `WDT_DEMO=true` ile
 `ENVIRONMENT=production` birlikte kullanılamaz — uygulama açılmaz. (Hazır 0.7.0 imajı ayrıca
@@ -105,7 +106,7 @@ Bildirimlerin kendi **Bildirim testi** düğmesi vardır.
 > parçası sayar.
 
 > **Üretimde imajı sabitleyin.** `docker-compose.yml` demoyu kolaylaştırmak için `:latest` kullanır. Üretimde
-> `ghcr.io/occultera/occultera:1.4.1` (veya kendi digest'inizi) yazın; böylece yükseltme bilinçli
+> `ghcr.io/occultera/occultera:1.4.2` (veya kendi digest'inizi) yazın; böylece yükseltme bilinçli
 > bir adım olur.
 
 ### A3. Birden çok Wazuh ortamı
@@ -188,7 +189,7 @@ Depodan doğrudan: `helm install occultera ./deploy/helm/occultera -f my-values.
 cp -r deploy/kubernetes/example ~/triage-overlay
 cd ~/triage-overlay
 # depo dışında göreli "../base" çözülmez — sürümü sabitlenmiş uzak base'i gösterin:
-sed -i 's#^  - ../base.*#  - https://github.com/occultera/occultera//deploy/kubernetes/base?ref=v1.4.1#' kustomization.yaml
+sed -i 's#^  - ../base.*#  - https://github.com/occultera/occultera//deploy/kubernetes/base?ref=v1.4.2#' kustomization.yaml
 cp secret.env.example secret.env
 vi secret.env environments.yaml context.md
 kubectl apply -k .
