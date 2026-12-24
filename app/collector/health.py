@@ -174,13 +174,20 @@ class HealthMixin:
                 "aggs": {"a": {"terms": {"field": S.AGENT_NAME, "size": 10}},
                          "p": {"terms": {"field": S.PKG_NAME, "size": 8}},
                          "oldest": {"min": {"field": S.VULN_DETECTED}}}}
-        r = await self.ix.search(self.env.vuln_index, {"size": 0, "aggs": aggs})
-        if r["hits"]["total"]["value"] == 0:
+        from ..stale_os import find, without
+        old = await find(self.ix, self.api, self.env.vuln_index)        # records of a Windows build that is gone
+        body: dict[str, Any] = {"size": 0, "aggs": aggs}
+        if old:
+            body["query"] = {"bool": {"must_not": without(old)}}
+        r = await self.ix.search(self.env.vuln_index, body)
+        if r["hits"]["total"]["value"] == 0 and not old:
             return None
         ag = r["aggregations"]
         out = {"severity": {b["key"]: b["doc_count"] for b in _b(ag["sev"])},
                "critical_by_agent": {b["key"]: b["doc_count"] for b in _b(ag["crit_agents"]["a"])},
                "critical_by_package": {b["key"]: b["doc_count"] for b in _b(ag["crit_pkgs"]["p"])}}
+        if old:
+            out["out_of_date"] = old[:20]
         if sla:
             if not ag["dated"]["doc_count"]:
                 out["sla"] = {"unavailable": True}

@@ -166,6 +166,25 @@ Readiness and liveness never depend on Wazuh. A pod that is ready while Wazuh is
 | The archive cannot be opened | wrong passphrase, or the file was changed | there is no recovery without the passphrase |
 | No automatic backup | it needs S3, `BACKUP_PASSPHRASE` and the switch in Settings | configure all three |
 
+## An updated Windows server still shows as vulnerable
+
+Wazuh 4.x can keep the vulnerabilities of the previous Windows build after an update. Compare the build in the package name
+of the vulnerability with the version of the agent. Occultera leaves such records out (1.4.1) and names the server in the
+report; the Wazuh dashboard still shows them until they are deleted. Count first, delete only if the number fits, then
+restart the agent:
+
+```sh
+# on the Wazuh indexer; 010 and the build as shown in the report
+read -rsp "indexer admin password: " P; echo
+Q='{"query":{"bool":{"filter":[{"term":{"agent.id":"010"}},{"wildcard":{"package.name":"*10.0.20348.2849"}}]}}}'
+U=https://127.0.0.1:9200/wazuh-states-vulnerabilities-*
+curl -sk -u "admin:$P" -H 'Content-Type: application/json' "$U/_count" -d "$Q"
+curl -sk -u "admin:$P" -H 'Content-Type: application/json' -X POST "$U/_delete_by_query?refresh=true" -d "$Q"
+```
+
+If they come back, the manager keeps them in its own state as well: see the Wazuh documentation, *Vulnerability detection →
+Known issues*. That procedure rebuilds the list of every agent.
+
 ## When you report a problem
 
 Open an issue with the version (About page), how it is deployed, the request ID, and the relevant log lines.

@@ -584,6 +584,7 @@ MESSAGES: dict[str, str] = {
     'flag.inventory_missing': '{n} agent(s) attendu(s) non enregistré(s) : {a}',
     'flag.version_drift': '{n} agent(s) dans une version différente du manager ({v})',
     'flag.vuln_overdue': 'Vulnérabilités ouvertes au-delà du SLA : {s}',
+    'flag.vuln_out_of_date': 'Wazuh liste encore {n} vulnérabilités d’une ancienne version de Windows : {a}. Elles ne sont pas comptées ; pour les supprimer : wiki, Troubleshooting',
     'flag.personal_data': 'Données personnelles en clair dans {n} des {s} alertes échantillonnées ({k}) — masquez-les à la source ; principales : {src}',
     # ---- mp
     'mp.title': 'Saturation du canal de mails d’alerte',

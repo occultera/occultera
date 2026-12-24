@@ -165,6 +165,24 @@ davranıştır.
 | Arşiv açılmıyor | yanlış parola ya da dosya değişmiş | parola olmadan kurtarma yoktur |
 | Otomatik yedek alınmıyor | S3, `BACKUP_PASSPHRASE` ve Ayarlar'daki anahtar gerekir | üçünü de yapılandırın |
 
+## Güncellenen Windows sunucusu hâlâ açık görünüyor
+
+Wazuh 4.x, güncellemeden sonra önceki Windows sürümünün zafiyetlerini listede tutabilir. Zafiyetin paket adındaki sürümü
+agent'ın bildirdiği sürümle karşılaştırın. Occultera bu kayıtları sayılara katmaz (1.4.1) ve sunucuyu raporda yazar; Wazuh
+panosu ise silinene kadar gösterir. Önce sayın, sayı uyuyorsa silin, sonra agent'ı yeniden başlatın:
+
+```sh
+# Wazuh indexer üzerinde; agent numarası ve sürüm sizinkiyle aynı olmalı
+read -rsp "indexer admin parolası: " P; echo
+Q='{"query":{"bool":{"filter":[{"term":{"agent.id":"010"}},{"wildcard":{"package.name":"*10.0.20348.2849"}}]}}}'
+U=https://127.0.0.1:9200/wazuh-states-vulnerabilities-*
+curl -sk -u "admin:$P" -H 'Content-Type: application/json' "$U/_count" -d "$Q"
+curl -sk -u "admin:$P" -H 'Content-Type: application/json' -X POST "$U/_delete_by_query?refresh=true" -d "$Q"
+```
+
+Geri gelirlerse manager onları kendi kaydında da tutuyordur: Wazuh belgelerinde *Vulnerability detection → Known issues*.
+O yöntem bütün agent'ların listesini yeniden kurar.
+
 ## Sorun bildirirken
 
 Sürümü (Hakkında sayfası), kurulum biçimini, istek kimliğini ve ilgili log satırlarını içeren bir kayıt açın.

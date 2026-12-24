@@ -584,6 +584,7 @@ MESSAGES: dict[str, str] = {
     'flag.inventory_missing': '{n} erwartete Agent(en) nicht registriert: {a}',
     'flag.version_drift': '{n} Agent(en) laufen mit einer anderen Version als der Manager ({v})',
     'flag.vuln_overdue': 'Schwachstellen länger als die SLA offen: {s}',
+    'flag.vuln_out_of_date': 'Wazuh führt noch {n} Schwachstellen eines alten Windows-Builds: {a}. Sie werden nicht gezählt; Entfernen: Wiki, Troubleshooting',
     'flag.personal_data': 'Personenbezogene Daten im Klartext in {n} von {s} geprüften Alarmen ({k}) — an der Quelle maskieren; vor allem: {src}',
     # ---- mp
     'mp.title': 'Sättigung des Alarm-Mail-Kanals',

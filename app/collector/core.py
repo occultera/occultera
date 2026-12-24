@@ -278,6 +278,10 @@ class Collector(HealthMixin, ExtrasMixin):
         if over:
             add("warn" if over.get("Critical") else "info", "vuln_overdue",
                 s=", ".join(f"{k} {n}" for k, n in over.items()))
+        old = (d.get("vulnerabilities") or {}).get("out_of_date") or []
+        if old:
+            add("info", "vuln_out_of_date", n=sum(x["n"] for x in old),
+                a=", ".join(f"{x['agent']} ({x['recorded']} → {x['current']})" for x in old[:5]))
         pd = d.get("personal_data") or {}
         if pd.get("affected_alerts"):
             from ..privacy import SENSITIVE

@@ -23,6 +23,7 @@ from typing import Any, Literal
 from defusedxml import ElementTree as SafeET
 from defusedxml.common import DefusedXmlException
 
+from .. import stale_os
 from ..collector import _b, _parse, iso
 from ..config import Environment
 from ..errors import public_error
@@ -238,12 +239,11 @@ class ToolBox(RuleToolsV5, SourceTools):
                 "first_events": [_compact_event(h["_source"]) for h in r["hits"]["hits"]]}
 
     async def vulnerabilities(self, a):
-        f = []
-        if a.get("agent"):
-            f.append({"term": {S.AGENT_NAME: a["agent"]}})
+        f = [{"term": {S.AGENT_NAME: a["agent"]}}] if a.get("agent") else []
         if a.get("severity"):
             f.append({"term": {S.VULN_SEV: a["severity"]}})
-        r = await self.ix.search(self.env.vuln_index, {"size": 0, "query": {"bool": {"filter": f}}, "aggs": {
+        old = await stale_os.find(self.ix, self.api, self.env.vuln_index)
+        r = await self.ix.search(self.env.vuln_index, {"size": 0, "query": stale_os.query(f, old), "aggs": {
             "sev": {"terms": {"field": S.VULN_SEV, "size": 10}},
             "cve": {"terms": {"field": S.VULN_ID, "size": int(min(a.get("size", 15), 40))},
                     "aggs": {"p": {"terms": {"field": S.PKG_NAME, "size": 3}},
@@ -255,7 +255,8 @@ class ToolBox(RuleToolsV5, SourceTools):
                 "top_cves": [{"cve": b["key"], "n": b["doc_count"], "agents": b["a"]["value"],
                               "packages": [p["key"] for p in _b(b["p"])]} for b in _b(ag["cve"])],
                 "top_packages": {b["key"]: b["doc_count"] for b in _b(ag["pkg"])},
-                "note": "The Critical count alone is not a risk measure: leftover kernel packages and feed false positives inflate it."}
+                "note": "The Critical count alone is not a risk measure: leftover kernel packages and feed false positives inflate it."} | (
+                    {"out_of_date_not_counted": old[:20]} if old else {})
 
     async def agent_info(self, a):
         q = str(a["agent"])

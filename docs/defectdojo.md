@@ -39,6 +39,8 @@ DefectDojo recognises a generic finding by a hash of its content. Title, descrip
 only the CVE, package, agent and environment; version, CVE text and score are in other fields. A risk acceptance or
 false-positive mark so survives a package update that does not fix the CVE.
 
+Records of a Windows build the server no longer runs are left out (1.4.1; needs the Wazuh API).
+
 ## When it stops
 
 A reimport **closes** findings that are missing from the file. The export sends nothing when:

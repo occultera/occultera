@@ -33,6 +33,7 @@ from .config import DefectDojoCfg, Environment
 from .i18n import t
 from .notify import plain_message
 from .notify import send as notify_send
+from .stale_os import find, split
 from .store import now_iso
 from .wazuh.schema import VULN_DESC, VULN_PUBLISHED, VULN_REF, VULN_SCORE, VULN_SCORE_VERSION, S, dig
 
@@ -221,16 +222,19 @@ class DojoMixin:
         if send and not cfg.enabled:
             raise DojoError(f"defectdojo.enabled is false for {env_id}")
         docs, no_agent = await read(rt.ix, env.vuln_index, cfg.min_severity)
+        docs, old = split(docs, await find(rt.ix, rt.api, env.vuln_index))   # Windows builds the server no longer runs
+        gone = len(findings(env.id, old)[0])
         items, skipped = findings(env.id, docs)
         product, title = names(env)
         target = "|".join((cfg.url.rstrip("/"), product, cfg.engagement, title))
         sev = {s: sum(1 for f in items if f["severity"] == s) for s in wanted(cfg.min_severity)}
         out: dict[str, Any] = {"env": env_id, "documents": len(docs), "count": len(items), "severity": sev,
-                               "skipped": no_agent + skipped, "product": product, "test": title, "sent": False,
+                               "skipped": no_agent + skipped, "out_of_date": gone, "product": product, "test": title, "sent": False,
                                "problem": None, "defectdojo": None, "findings": items}
         prev = await rt.repo.get_state(STATE)
         try:
-            guard(len(items), prev, target, 100 if allow_drop else cfg.max_drop_percent)
+            guard(len(items) + gone, prev, target,     # an explained drop is no reason to stop
+                  100 if allow_drop else cfg.max_drop_percent)
         except DojoError as e:
             if send:
                 raise
@@ -313,6 +317,8 @@ async def _main(a: argparse.Namespace) -> int:
             json.dump({"findings": r["findings"]}, fh, ensure_ascii=False, indent=1)
     print(f"{r['env']}: {r['documents']} documents -> {r['count']} findings "
           f"({', '.join(f'{k} {v}' for k, v in r['severity'].items())}), {r['skipped']} skipped")
+    if r["out_of_date"]:
+        print(f"left out: {r['out_of_date']} findings of a Windows build that is no longer installed")
     print(f"target: product {r['product']!r}, test {r['test']!r}")
     for f in r["findings"][:5]:
         print(f"  [{f['severity']}] {f['title']}")

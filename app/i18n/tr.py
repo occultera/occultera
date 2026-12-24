@@ -584,6 +584,7 @@ MESSAGES: dict[str, str] = {
     'flag.inventory_missing': 'Beklenen {n} ajan kayıtlı değil: {a}',
     'flag.version_drift': "{n} ajan manager'dan ({v}) farklı sürümde",
     'flag.vuln_overdue': 'SLA süresini aşan açık zafiyetler: {s}',
+    'flag.vuln_out_of_date': "Wazuh, güncellenmiş Windows'un eski sürümüne ait {n} zafiyeti hâlâ listeliyor: {a}. Sayılara katılmadı; nasıl silineceği: wiki, Sorun giderme",
     'flag.personal_data': 'Örneklenen {s} alarmın {n} tanesinde açık kişisel veri var ({k}) — kaynakta maskelenmeli; başlıca: {src}',
     # ---- mp
     'mp.title': 'Alarm mail kanalı doluluğu',

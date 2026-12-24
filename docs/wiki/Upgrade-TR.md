@@ -72,6 +72,12 @@ etkisizdir. Eski sürüm yeni veriyle düzgün çalışmazsa yükseltmeden önce
 
 ## Sürüm notları
 
+### 1.4.1 (1.4.0'dan)
+
+- **Yapılandırma değişikliği yok.** İmajı değiştirin (`?ref=v1.4.1`, Helm chart 0.16.1).
+- Zafiyet sayıları düşebilir: artık kurulu olmayan bir Windows sürümüne ait kayıtlar sayılmıyor. Sonraki DefectDojo
+  gönderimi onları orada da kapatır.
+
 ### 1.4.0 (1.3.0'dan)
 
 - **Yapılandırma değişikliği yok.** İmajı değiştirin (Kustomize `newTag` / `?ref=v1.4.0`, Helm chart 0.16.0).

@@ -2,7 +2,7 @@
 
 What Occultera does today, what is being built and what comes next. Wazuh 4.x and 5.x are supported side by side; 5.x since 1.0, checked against Wazuh 5.0.0 GA.
 
-Current release: **1.4.0** · Updated 2026-12-24
+Current release: **1.4.1** · Updated 2026-12-24
 
 ## ✅ Shipped
 

@@ -70,6 +70,12 @@ you took before the upgrade.
 
 ## Version notes
 
+### 1.4.1 (from 1.4.0)
+
+- **No configuration change.** Replace the image (`?ref=v1.4.1`, Helm chart 0.16.1).
+- Vulnerability figures can drop: records of a Windows build that is no longer installed are not counted any more. The
+  next DefectDojo export closes them there.
+
 ### 1.4.0 (from 1.3.0)
 
 - **No configuration change.** Replace the image (Kustomize `newTag` / `?ref=v1.4.0`, Helm chart 0.16.0).

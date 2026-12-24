@@ -30,7 +30,7 @@ helm install occultera occultera/occultera \
   --version 0.9.0 -f my-values.yaml
 ```
 
-Chart 0.16.0 deploys application 1.4.0. The values that matter in production:
+Chart 0.16.1 deploys application 1.4.1. The values that matter in production:
 
 | Value | Set it to |
 |---|---|

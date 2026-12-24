@@ -5,6 +5,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.1] — 2026-12-24
+
+An updated Windows server no longer looks vulnerable because of old records. Update from 1.4.0 without configuration
+changes. Helm chart 0.16.1.
+
+### Fixed
+- **Records of a Windows build that is no longer installed are left out.** Wazuh can keep the vulnerabilities of the
+  previous build after an update. Occultera now compares them with the build the agent reports: older ones are not
+  counted in the report, the SLA figures and the MCP tool, and are not sent to DefectDojo, which closes them there. The
+  report names the servers. How to remove the records from Wazuh:
+  [Troubleshooting](https://github.com/occultera/occultera/wiki/Troubleshooting). Needs the Wazuh API (`api:`).
+
 ## [1.4.0] — 2026-12-24
 
 Everything that waits for you is on the Today page, and a new page shows what Occultera receives, what it sends, and
