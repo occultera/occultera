@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **"Check for updates" on the About page** for administrators. The automatic check runs once a day, so a release that came
+  out after it was only shown the next day.
+
 ## [1.4.1] — 2026-12-24
 
 An updated Windows server no longer looks vulnerable because of old records. Update from 1.4.0 without configuration

@@ -62,3 +62,30 @@ async def test_oversized_and_broken_answers_change_nothing():
             await u.check()
         assert u.releases == []
 
+
+
+def test_check_now(monkeypatch):
+    """The About page's button: finds a release, says when there is none, and when the file cannot be read."""
+    import os
+
+    import httpx
+
+    os.environ.update(WDT_DEMO="true", APP_PASSWORD="pw", VIEWER_PASSWORD="vwpw", APP_SECRET="s", WDT_SCHEDULER="false",
+                      WDT_CONFIG="config/demo.yaml")
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    monkeypatch.setenv("UPDATE_CHECK", "on")
+    answer = {"v": "99.0.0", "status": 200}
+    with TestClient(app) as c:
+        c.post("/login", data={"password": "pw"})
+        app.state.rt.updates.transport = httpx.MockTransport(lambda r: httpx.Response(
+            answer["status"], json={"releases": [{"version": answer["v"], "date": "2027-01-01"}]}))
+        assert c.post("/api/settings/update-check").json()["newer"] == ["99.0.0"]
+        assert "99.0.0" in c.get("/about").text
+        answer["v"] = "0.0.1"
+        assert c.post("/api/settings/update-check").json()["newer"] == []
+        answer["status"] = 503
+        assert c.post("/api/settings/update-check").status_code == 502
+        c.post("/login", data={"password": "vwpw"})
+        assert c.post("/api/settings/update-check").status_code == 403

@@ -1454,4 +1454,8 @@ MESSAGES: dict[str, str] = {
     'dt.err.host': 'Geben Sie zuerst den Server an.',
     'dt.err.text': 'Geben Sie einen Namen und einen Text mit 5 bis 80 Zeichen an: Buchstaben, Ziffern und . : @ / _ -',
     'dt.err.gone': 'Diesen Test gibt es nicht mehr, oder das ist hier nicht möglich.',
+    'upd.check': 'Nach Updates suchen',
+    'upd.none': 'Sie verwenden die neueste Version.',
+    'upd.off': 'Die Update-Prüfung ist ausgeschaltet (UPDATE_CHECK oder TELEMETRY).',
+    'upd.failed': 'Die Versionsliste konnte nicht gelesen werden ({e}). Ist ausgehendes HTTPS erlaubt?',
 }

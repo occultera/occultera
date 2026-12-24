@@ -1454,4 +1454,8 @@ MESSAGES: dict[str, str] = {
     'dt.err.host': 'Önce sunucuyu yazın.',
     'dt.err.text': 'Bir ad ve 5–80 karakterlik bir metin yazın: harf, rakam ve . : @ / _ -',
     'dt.err.gone': 'Bu deneme artık yok ya da bu işlem yapılamaz.',
+    'upd.check': 'Güncelleme var mı?',
+    'upd.none': 'En yeni sürümü kullanıyorsunuz.',
+    'upd.off': 'Güncelleme denetimi kapalı (UPDATE_CHECK ya da TELEMETRY).',
+    'upd.failed': 'Sürüm listesi okunamadı ({e}). Dışarı HTTPS çıkışı açık mı?',
 }

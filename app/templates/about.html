@@ -5,6 +5,7 @@
   <div class="titles"><div class="eyebrow">{{ app_title }} {{ version }}</div><h1>{{ _('ab.title') }}</h1>
     <div class="sub">{{ _('ab.intro') }}</div></div>
   <div class="tools">
+    {% if can.admin and not demo %}<span class="small" role="status" data-update-out></span><button class="btn" data-update-check>{{ _('upd.check') }}</button>{% endif %}
     <a class="btn" href="{{ links.home }}" rel="noopener" target="_blank">{{ _('ab.wiki') }}</a>
     <a class="btn" href="{{ SOURCE_URL }}/blob/main/CHANGELOG.md" rel="noopener" target="_blank">{{ _('ab.changelog') }}</a>
     <a class="btn" href="{{ SOURCE_URL }}" rel="noopener" target="_blank">{{ _('nav.source') }}</a>

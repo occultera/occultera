@@ -1454,4 +1454,8 @@ MESSAGES: dict[str, str] = {
     'dt.err.host': 'Enter the server first.',
     'dt.err.text': 'Enter a name and a text of 5 to 80 characters: letters, digits and . : @ / _ -',
     'dt.err.gone': 'This test no longer exists or cannot do that.',
+    'upd.check': 'Check for updates',
+    'upd.none': 'You are running the newest version.',
+    'upd.off': 'The update check is switched off (UPDATE_CHECK or TELEMETRY).',
+    'upd.failed': 'The list of versions could not be read ({e}). Is outgoing HTTPS allowed?',
 }

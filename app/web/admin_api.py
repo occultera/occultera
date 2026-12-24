@@ -14,11 +14,12 @@ from pydantic import BaseModel, Field, ValidationError
 
 from .. import auditlog
 from ..backup import MIN_PASSPHRASE, BackupError
+from ..i18n import t
 from ..privacy import DETECTORS, Masker
 from ..privacy_fields import catalogue
 from ..settingsdoc import CHANNELS, EGRESS_EXCLUDE, SPIKE_EXCLUDE, TRIGGERS, TUNABLE, EnvSettings, MaskProfile
 from ..watch.util import group_suggestions
-from .common import actor
+from .common import actor, ui_lang
 from .common import ctx as _ctx
 from .common import env as _env
 from .common import runtime as _rt
@@ -239,3 +240,17 @@ async def api_backup_import(request: Request, env_id: str, body: ImportReq):
                                                 actor(request))
     except BackupError as e:
         raise HTTPException(400, str(e)) from e
+
+
+@router.post("/api/settings/update-check")
+async def api_update_check(request: Request):
+    """Look for a newer version now instead of waiting for the daily check (About page)."""
+    from ..updates import enabled
+    up, lang = getattr(_rt(request), "updates", None), ui_lang(request)
+    if up is None or not enabled():
+        raise HTTPException(409, t(lang, "upd.off"))
+    try:
+        found = await up.check()
+    except Exception as e:  # noqa: BLE001 — offline, blocked egress or a broken file
+        raise HTTPException(502, t(lang, "upd.failed", e=type(e).__name__)) from e
+    return {"newer": [r["version"] for r in found], "message": t(lang, "upd.title", v=found[0]["version"]) if found else t(lang, "upd.none")}

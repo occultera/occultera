@@ -21,6 +21,7 @@ from . import __version__
 from .i18n import t
 from .notify import plain_message
 from .notify import send as notify_send
+from .store import now_iso
 
 log = logging.getLogger("wdt.updates")
 URL = "https://occultera.dev/releases.json"
@@ -68,6 +69,7 @@ class UpdateCheck:
         self.transport = transport
         self.releases: list[dict] = []
         self._task: asyncio.Task | None = None
+        self.checked_at = ""
 
     def start(self) -> None:
         if self._task or self.rt.demo or not enabled():
@@ -99,6 +101,7 @@ class UpdateCheck:
                     if len(body) > MAX_BYTES:
                         raise ValueError("release list too large")
         self.releases = newer(json.loads(body))
+        self.checked_at = now_iso()
         if self.releases:
             await self.announce()
         return self.releases

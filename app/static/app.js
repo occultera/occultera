@@ -508,6 +508,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (r.some(x => x && x.status !== "waiting")) location.reload();
   }, 20000);
 
+  // About: is there a newer version, now
+  document.querySelectorAll("[data-update-check]").forEach(b => b.addEventListener("click", async () => {
+    const out = document.querySelector("[data-update-out]");
+    b.disabled = true; out.textContent = tr("testing");
+    try {
+      const r = await api("/api/settings/update-check", "POST");
+      if (r.newer.length) { location.hash = "update"; location.reload(); return; }
+      out.textContent = r.message;
+    } catch (e) { out.textContent = e.message; }
+    b.disabled = false;
+  }));
+
   // notification test
   document.querySelectorAll("[data-notify-test]").forEach(btn => btn.addEventListener("click", async () => {
     const box = document.getElementById("checks");

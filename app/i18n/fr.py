@@ -1454,4 +1454,8 @@ MESSAGES: dict[str, str] = {
     'dt.err.host': 'Indiquez d’abord le serveur.',
     'dt.err.text': 'Indiquez un nom et un texte de 5 à 80 caractères : lettres, chiffres et . : @ / _ -',
     'dt.err.gone': 'Cet essai n’existe plus ou ne permet pas cette action.',
+    'upd.check': 'Rechercher une mise à jour',
+    'upd.none': 'Vous utilisez la version la plus récente.',
+    'upd.off': 'La recherche de mise à jour est désactivée (UPDATE_CHECK ou TELEMETRY).',
+    'upd.failed': 'La liste des versions n’a pas pu être lue ({e}). Le HTTPS sortant est-il autorisé ?',
 }
