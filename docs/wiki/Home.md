@@ -24,7 +24,7 @@ saw, explains it and suggests what to tune. You decide; nothing changes in Wazuh
 
 ![Today](images/today.png)
 
-**Current release:** 1.1.0 · **Licence:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x (checked on 5.0.0 GA) ([Wazuh 5](Wazuh-5))
+**Current release:** 1.2.0 · **Licence:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x (checked on 5.0.0 GA) ([Wazuh 5](Wazuh-5))
 
 ## What it is, and what it is not
 

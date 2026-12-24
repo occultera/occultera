@@ -70,6 +70,13 @@ you took before the upgrade.
 
 ## Version notes
 
+### 1.2.0 (from 1.1.0)
+
+- **No configuration change.** Replace the image (Kustomize `newTag` / `?ref=v1.2.0`, Helm chart 0.14.0).
+- **New, off by default:** open vulnerabilities to DefectDojo
+  ([docs/defectdojo.md](https://github.com/occultera/occultera/blob/main/docs/defectdojo.md)). Start with the dry run,
+  `python -m app.dojo --env <id>`. With the NetworkPolicy enabled, allow egress from the pod to DefectDojo.
+
 ### 1.1.0 (from 1.0.x)
 
 - **No configuration change.** Replace the image (Kustomize `newTag` / `?ref=v1.1.0`, Helm chart 0.13.0).

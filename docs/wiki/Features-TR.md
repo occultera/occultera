@@ -126,6 +126,28 @@ incident:
   jira: {url: "", email: "", token: "", project: "", issue_type: Task, verify_tls: true}
 ```
 
+## Açık zafiyetleri DefectDojo'ya gönderme
+
+Bir ortamın açık zafiyetlerini Wazuh 4.x ve 5.x'te DefectDojo'ya gönderir: ajan, CVE ve paket başına bir bulgu.
+Düzelenler orada kapanır. `python -m app.dojo --env <id>` kuru çalıştırmadır; `--send` ya da günlük `time` gönderir.
+Liste eksikse, boşsa ya da öncekinden çok kısaysa hiçbir şey göndermeden durur.
+Ayrıntılar: [docs/defectdojo.md](https://github.com/occultera/occultera/blob/main/docs/defectdojo.md).
+
+```yaml
+defectdojo:
+  enabled: false
+  url: ""
+  token: ""
+  product_type: ""               # DefectDojo'da önceden var olmalı
+  product: ""                    # varsayılan: "Wazuh - <ortam adı>"
+  engagement: Wazuh vulnerabilities
+  min_severity: High             # Critical | High | Medium | Low
+  time: ""                       # HH:MM, günde bir kez; boş = yalnız komutla
+  max_drop_percent: 30
+```
+
+DefectDojo gerçek sunucu adlarını alır; `privacy.mode` bu gönderimi değil, yapay zekâya gideni maskeler.
+
 ## Ek kaynaklar: Prometheus, Loki, Kubernetes
 
 Yapay zekâ, Wazuh'un tek başına açıklayamadığı şeyleri açıklayabilir: pod yeniden başlatmaları, OOM, node baskısı

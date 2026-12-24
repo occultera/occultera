@@ -227,7 +227,7 @@ environments:
 ```
 
 Yalnızca YAML'da bulunan ortam seçenekleri (tek ortam modunda `.env` karşılığı yok): `run_retention_days`,
-`window_max_hours`, `context_file`, `seed_file`, `vuln_sla`, `promote`, `sources`, `incident`, `anomaly`,
+`window_max_hours`, `context_file`, `seed_file`, `vuln_sla`, `promote`, `sources`, `incident`, `defectdojo`, `anomaly`,
 `query`, `mail`, ortam bazlı `llm` ve `notify` geçersiz kılmaları. Her blok için örnek dosyaya bakın.
 
 ### Sorgu limitleri (model ve MCP)

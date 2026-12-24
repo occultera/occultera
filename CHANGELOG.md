@@ -5,11 +5,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-24
+
+Open vulnerabilities can be sent to DefectDojo, on Wazuh 4.x and 5.x alike. Update from 1.1.0 without configuration
+changes; the export is off until you configure it. Helm chart 0.14.0.
+
 ### Added
 - **Open vulnerabilities to DefectDojo (optional, off by default).** `python -m app.dojo --env <id>` shows what
   would be sent; `--send` or a daily `defectdojo.time` sends it. Works the same on Wazuh 4.x and 5.x, one
   finding per agent, CVE and package. Fixed vulnerabilities are closed by the reimport; the export stops without
-  sending when the list is incomplete or drops by more than `max_drop_percent`. [docs/defectdojo.md](docs/defectdojo.md)
+  sending when the list is incomplete or drops by more than `max_drop_percent`. The connection test checks the DefectDojo account, and a failed scheduled export is
+  reported on the notification channels. Written against DefectDojo 3.5 and tested with a simulated API: start with
+  the dry run and `min_severity: Critical`. [docs/defectdojo.md](docs/defectdojo.md)
 
 ### Fixed
 - **A missing storage permission is named instead of a bare 403.** When the indexer user may not create or write

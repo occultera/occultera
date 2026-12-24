@@ -72,6 +72,13 @@ etkisizdir. Eski sürüm yeni veriyle düzgün çalışmazsa yükseltmeden önce
 
 ## Sürüm notları
 
+### 1.2.0 (1.1.0'dan)
+
+- **Yapılandırma değişikliği yok.** İmajı değiştirin (Kustomize `newTag` / `?ref=v1.2.0`, Helm chart 0.14.0).
+- **Yeni, varsayılan kapalı:** açık zafiyetleri DefectDojo'ya gönderme
+  ([docs/defectdojo.md](https://github.com/occultera/occultera/blob/main/docs/defectdojo.md)). Önce kuru çalıştırma:
+  `python -m app.dojo --env <id>`. NetworkPolicy açıksa pod'dan DefectDojo'ya çıkış izni verin.
+
 ### 1.1.0 (1.0.x'ten)
 
 - **Yapılandırma değişikliği yok.** İmajı değiştirin (Kustomize `newTag` / `?ref=v1.1.0`, Helm chart 0.13.0).

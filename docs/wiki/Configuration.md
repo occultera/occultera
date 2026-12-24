@@ -228,7 +228,7 @@ environments:
 
 Per-environment options that only exist in YAML (no `.env` equivalent in single-environment mode):
 `run_retention_days`, `window_max_hours`, `context_file`, `seed_file`, `vuln_sla`, `promote`, `sources`,
-`incident`, `anomaly`, `query`, `mail`, per-environment `llm` and `notify` overrides. See the example file for
+`incident`, `defectdojo`, `anomaly`, `query`, `mail`, per-environment `llm` and `notify` overrides. See the example file for
 each block.
 
 ### Query limits (AI and MCP)

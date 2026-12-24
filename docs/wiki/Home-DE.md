@@ -21,7 +21,7 @@ entscheiden; ohne Ihre Freigabe ändert sich nichts in Wazuh.
 
 ![Heute](images/today.png)
 
-**Aktuelle Version:** 1.1.0 · **Lizenz:** AGPL-3.0-only · **Wazuh:** 4.x · 5.x (geprüft mit 5.0.0 GA) ([Wazuh 5](Wazuh-5))
+**Aktuelle Version:** 1.2.0 · **Lizenz:** AGPL-3.0-only · **Wazuh:** 4.x · 5.x (geprüft mit 5.0.0 GA) ([Wazuh 5](Wazuh-5))
 
 ## Was es ist, und was nicht
 

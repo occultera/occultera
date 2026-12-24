@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: occultera
-          image: ghcr.io/occultera/occultera:1.1.0
+          image: ghcr.io/occultera/occultera:1.2.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

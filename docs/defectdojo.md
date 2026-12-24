@@ -49,3 +49,7 @@ A failed scheduled export is written to the log and sent to the notification cha
 
 Use a separate DefectDojo account that is not a superuser. DefectDojo receives real host names, package names and
 CVEs: `privacy.mode` masks what goes to the AI, not this export.
+
+With the Kubernetes NetworkPolicy enabled, allow egress from the Occultera pod to DefectDojo.
+
+Written against DefectDojo 3.5 and tested with a simulated API. Start with the dry run and `min_severity: Critical`.

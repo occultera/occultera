@@ -126,6 +126,28 @@ incident:
   jira: {url: "", email: "", token: "", project: "", issue_type: Task, verify_tls: true}
 ```
 
+## Open vulnerabilities to DefectDojo
+
+Sends the open vulnerabilities of an environment to DefectDojo, on Wazuh 4.x and 5.x: one finding per agent, CVE and
+package. Fixed ones are closed there. `python -m app.dojo --env <id>` is a dry run; `--send` or a daily `time` sends.
+The export stops without sending when the list is incomplete, empty or much shorter than last time.
+Details: [docs/defectdojo.md](https://github.com/occultera/occultera/blob/main/docs/defectdojo.md).
+
+```yaml
+defectdojo:
+  enabled: false
+  url: ""
+  token: ""
+  product_type: ""               # must already exist in DefectDojo
+  product: ""                    # default: "Wazuh - <environment name>"
+  engagement: Wazuh vulnerabilities
+  min_severity: High             # Critical | High | Medium | Low
+  time: ""                       # HH:MM, once a day; empty = only by command
+  max_drop_percent: 30
+```
+
+DefectDojo receives real host names; `privacy.mode` masks what goes to the AI, not this export.
+
 ## Extra sources: Prometheus, Loki, Kubernetes
 
 The AI can explain what Wazuh alone cannot, such as pod restarts, OOM kills, node pressure and service logs
