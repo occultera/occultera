@@ -31,7 +31,7 @@ helm install occultera occultera/occultera \
   --version 0.9.0 -f my-values.yaml
 ```
 
-Chart 0.16.2, uygulamanın 1.4.2 sürümünü kurar. Üretimde önemli değerler:
+Chart 0.16.3, uygulamanın 1.4.3 sürümünü kurar. Üretimde önemli değerler:
 
 | Değer | Ne yazılır |
 |---|---|

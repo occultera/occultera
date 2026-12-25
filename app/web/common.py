@@ -298,7 +298,7 @@ def ctx(request: Request, **kw):
             "v5_envs": _v5_envs(visible(request)),
             "dojo_ids": {r.env.id for r in visible(request) if dojo_ready(r.env.defectdojo)},
             "pulse_ids": {r.env.id for r in visible(request)
-                          if rt.demo or (getattr(r, "sources", None) or {}).get("prometheus")},
+                          if (getattr(r, "sources", None) or {}).get("prometheus")},
             **kw}
 
 

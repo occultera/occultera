@@ -24,7 +24,7 @@ lo explica y propone qué ajustar. Usted decide; nada cambia en Wazuh sin su apr
 
 ![Hoy](images/today.png)
 
-**Versión:** 1.4.2 · **Licencia:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x (verificado con 5.0.0 GA) ([Wazuh 5](Wazuh-5))
+**Versión:** 1.4.3 · **Licencia:** AGPL-3.0-only · **Python:** 3.11–3.15 · **Wazuh:** 4.x · 5.x (verificado con 5.0.0 GA) ([Wazuh 5](Wazuh-5))
 
 ## Qué es y qué no es
 

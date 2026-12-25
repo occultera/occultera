@@ -106,7 +106,7 @@ Bildirimlerin kendi **Bildirim testi** düğmesi vardır.
 > parçası sayar.
 
 > **Üretimde imajı sabitleyin.** `docker-compose.yml` demoyu kolaylaştırmak için `:latest` kullanır. Üretimde
-> `ghcr.io/occultera/occultera:1.4.2` (veya kendi digest'inizi) yazın; böylece yükseltme bilinçli
+> `ghcr.io/occultera/occultera:1.4.3` (veya kendi digest'inizi) yazın; böylece yükseltme bilinçli
 > bir adım olur.
 
 ### A3. Birden çok Wazuh ortamı
@@ -189,7 +189,7 @@ Depodan doğrudan: `helm install occultera ./deploy/helm/occultera -f my-values.
 cp -r deploy/kubernetes/example ~/triage-overlay
 cd ~/triage-overlay
 # depo dışında göreli "../base" çözülmez — sürümü sabitlenmiş uzak base'i gösterin:
-sed -i 's#^  - ../base.*#  - https://github.com/occultera/occultera//deploy/kubernetes/base?ref=v1.4.2#' kustomization.yaml
+sed -i 's#^  - ../base.*#  - https://github.com/occultera/occultera//deploy/kubernetes/base?ref=v1.4.3#' kustomization.yaml
 cp secret.env.example secret.env
 vi secret.env environments.yaml context.md
 kubectl apply -k .

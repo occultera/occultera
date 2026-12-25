@@ -70,6 +70,13 @@ you took before the upgrade.
 
 ## Version notes
 
+### 1.4.3 (from 1.4.2)
+
+- **No configuration change.** Replace the image (`?ref=v1.4.3`, Helm chart 0.16.3).
+- **Wazuh 5.x:** the watch now reports logins after failed attempts and password attacks, which it missed before. Expect
+  new messages if a server is open to the internet. High vulnerabilities are no longer announced one by one.
+- The SCA line of the audit report needs read access to `wazuh-states-*` (part of the documented 5.x role).
+
 ### 1.4.2 (from 1.4.1)
 
 - **No configuration change.** Replace the image (`?ref=v1.4.2`, Helm chart 0.16.2).

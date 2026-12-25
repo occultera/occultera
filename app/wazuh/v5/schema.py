@@ -12,6 +12,7 @@ levels: ``RULE_LEVEL`` is ``occultera_level``, a query-time number the 5.x index
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from typing import Any
@@ -82,6 +83,16 @@ QUERY_PREFIXES = ("orchestrator.",)
 EVENT_EXTRA = ("process.command_line", "user.effective.name", "user.target.name", "event.category")
 
 
+# 4.x rule groups → tags of the 5.x ruleset (seen on 5.0.0 GA). Group names in the settings keep working on 5.x.
+# Every failed login carries attack.t1110; a successful one has no tag of its own (see login_ok).
+GROUP_TAGS = {
+    "syscheck": "wazuh-fim", "rootcheck": "wazuh-rootcheck", "sca": "wazuh-sca",
+    "vulnerability-detector": "wazuh-vd", "authentication_failed": "attack.t1110",
+    "authentication_failures": "attack.t1110",
+}
+VULN_TAG = GROUP_TAGS["vulnerability-detector"]
+
+
 @dataclass(frozen=True)
 class SchemaV5(Schema):
     bands: Bands = LEVEL_BANDS
@@ -107,6 +118,41 @@ class SchemaV5(Schema):
 
     def level_range(self, gte: int | None = None, lte: int | None = None) -> dict[str, Any]:
         return {"terms": {LEVEL_KEYWORD: self.severities_between(gte, lte)}}
+
+    # ------------------------------------------------------------ what the watch looks for
+    def _login(self, outcome: str) -> dict[str, Any]:
+        return {"bool": {"filter": [{"term": {"event.category": "authentication"}}, {"term": {self.STATUS: outcome}}]}}
+
+    def login_failed(self) -> dict[str, Any]:
+        return self._login("failure")
+
+    def login_ok(self) -> dict[str, Any]:
+        return self._login("success")
+
+    def login_user(self) -> str:
+        return self.USERNAME              # user.target.name is not filled for a login
+
+    def tags_for(self, groups: Iterable[str]) -> list[str]:
+        out: list[str] = []
+        for g in groups:
+            out += [x for x in (g, GROUP_TAGS.get(g)) if x and x not in out]
+        return out
+
+    def urgent(self, n: int) -> dict[str, Any]:
+        """Without the vulnerability findings of severity high: they are level 10 on 4.x, below the default
+        threshold, but count as 12 here. Critical ones stay in."""
+        high = self.level_of("high")
+        return {"bool": {"filter": [self.level_gte(n)], "must_not": [
+            {"bool": {"filter": [{"term": {self.RULE_GROUPS: VULN_TAG}}, self.level_range(lte=high)]}}]}}
+
+    def routine_scan(self, groups: set[str], level: int) -> bool:
+        return VULN_TAG in groups and level <= (self.level_of("high") or 0)
+
+    def spike_floor(self, n: int) -> dict[str, Any]:
+        """Failed logins from the network count whatever their level: 5.0 has no frequency rules, so a password
+        attack stays at severity low, where 4.x raised a level 10 alert."""
+        return {"bool": {"should": [self.level_gte(n), {"bool": {"filter": [
+            self.login_failed(), {"exists": {"field": self.SRCIP}}]}}], "minimum_should_match": 1}}
 
     def for_env(self, env: Any) -> Schema:
         b = bands_from(getattr(env, "severity_bands", None))

@@ -24,7 +24,8 @@ from typing import Any
 
 from .demo import AGENTS, MITRE, FakeAPI, FakeIndexer, generate, generate_vulns
 from .demo_engine import _agg, _match, _sort, _src
-from .wazuh.v5.schema import LEVEL, V5
+from .wazuh.schema import AUTH_FAIL, AUTH_OK
+from .wazuh.v5.schema import GROUP_TAGS, LEVEL, V5
 
 NS = uuid.UUID("6f1c5c2e-6c43-4d0f-9a43-0ccc17e7a000")
 FINDINGS, EVENTS, VULNS = "wazuh-findings-v5", "wazuh-events-v5", "wazuh-states-vulnerabilities"
@@ -71,12 +72,17 @@ def finding(ev: dict) -> dict | None:
     sev = V5.severity_of(int(ev["rule"]["level"]))
     custom = len(rid) == 6 and rid.startswith("1")
     space = "custom" if custom else "standard"
-    tags = list(ev["rule"]["groups"])
+    groups = ev["rule"]["groups"]
+    failed, ok = bool({*groups} & {*AUTH_FAIL}), bool({*groups} & {*AUTH_OK})
+    # as the 5.x ruleset tags them: the 4.x names of logins and scans do not exist there
+    tags = [GROUP_TAGS.get(g, g) for g in groups if g not in AUTH_FAIL + AUTH_OK]
+    if failed or ok:
+        tags += ["normalized-authentication"] + (["attack.t1110"] if failed else [])
     rule = _rule(rule_uuid(rid), sev, ev["rule"]["description"], tags, space)
     if rid in MITRE:
         ids, tactics, names = MITRE[rid]
         rule["mitre"] = {"technique": {"id": list(ids), "name": list(names)}, "tactic": {"name": list(tactics)}}
-        rule["tags"] += ["attack." + i.lower() for i in ids]
+        rule["tags"] += [x for x in ("attack." + i.lower() for i in ids) if x not in rule["tags"]]
     a = next(x for x in AGENTS if x[0] == ev["agent"]["id"])
     integ, cat = INTEGRATIONS.get(ev["decoder"]["name"], ("system-auth", "system-activity"))
     log = ev.get("full_log") or ""
@@ -92,6 +98,10 @@ def finding(ev: dict) -> dict | None:
     data = ev.get("data") or {}
     if data.get("srcip"):
         d["source"] = {"ip": data["srcip"]}
+    if failed or ok:
+        d["event"].update(category=["authentication"], action="authentication-failure" if failed else "logged-in",
+                          outcome="failure" if failed else "success")
+        data = {**data, "srcuser": data.get("dstuser") or data.get("srcuser"), "dstuser": None}
     user = {k: v for k, v in (("name", data.get("srcuser")), ("target", {"name": data.get("dstuser")}
                                                               if data.get("dstuser") else None)) if v}
     if user:

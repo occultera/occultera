@@ -121,6 +121,8 @@ class Detector:
     optional: bool = False    # off unless listed in privacy.kinds (more false positives)
 
 
+# sudo writes the working directory as "; PWD=/some/dir ; USER=root": a path, not a password
+_SUDO_PWD = r"(?!(?-i:PWD)=/[^;\n]{0,300} ; (?:USER|GROUP|ENV|COMMAND)=)"
 SECRET_KEYS = r"pass(?:word|wd)?|parola|şifre|sifre|pwd|secret|token|api[_-]?key|client[_-]?secret|access[_-]?key"
 
 DETECTORS: list[Detector] = [
@@ -130,7 +132,7 @@ DETECTORS: list[Detector] = [
     Detector("bearer", re.compile(r"(?i)(?<=bearer )[A-Za-z0-9._~+/=\-]{8,}"), secret=True),
     Detector("aws_key", re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"), secret=True),
     # key=value / "key":"value" / key: value — the value only
-    Detector("password", re.compile(rf"(?i)(?<![A-Za-z])(?:{SECRET_KEYS})[\"']?\s*[=:]\s*[\"']?"
+    Detector("password", re.compile(rf"(?i)(?<![A-Za-z]){_SUDO_PWD}(?:{SECRET_KEYS})[\"']?\s*[=:]\s*[\"']?"
                                     r"(?P<v>[^\s\"'&,;}{\]\[]{3,})"), secret=True),
     Detector("email", re.compile(r"(?<![\w.%+-])[\w.%+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b")),
     Detector("iban", re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?\b"), iban_ok),

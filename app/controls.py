@@ -113,7 +113,11 @@ def _a8_8(d: dict, c) -> Result:
 
 
 def _a8_9(d: dict, c) -> Result:
-    return "no_data", "au.c.sca_none", {}
+    s = d.get("sca") or {}
+    if not s.get("total"):
+        return "no_data", "au.c.sca_none", {}
+    return "evidence", "au.c.sca_ok", {"n": f"{s['total']:,}", "a": s["agents"], "p": f"{s['passed']:,}",
+                                       "f": f"{s['failed']:,}"}
 
 
 def _a8_32(d: dict, c) -> Result:

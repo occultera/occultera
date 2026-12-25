@@ -89,7 +89,7 @@ class Runtime(KnowledgeIOMixin, RunMixin, ExternalMixin, ReviewMixin, RuleDeploy
         net = None
         if demo:                           # every external system of the demo is in memory (app/demo_net.py)
             from .demo_net import DemoNet
-            net = DemoNet()
+            net = DemoNet(settings)
             self.notify_transport = net.transport
         for e in settings.environments:
             ix: Any

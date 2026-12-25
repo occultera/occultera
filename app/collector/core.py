@@ -14,6 +14,7 @@ from ..wazuh import indexer_health as IH
 from ..wazuh.api import WazuhAPI
 from ..wazuh.indexer import Indexer
 from ..wazuh.schema import V4, S, bind, to_logical_doc
+from ..wazuh.v5.sca import sca_summary
 from .extras import ExtrasMixin
 from .health import HealthMixin
 from .util import _b, accept_flags, iso, rng
@@ -54,6 +55,8 @@ class Collector(HealthMixin, ExtrasMixin):
             "watch": self._watch(frm, to),
             "vulnerabilities": self._vulns(to),
         }
+        if S.version == 5:
+            tasks["sca"] = sca_summary(self.ix)
         if self.env.mail:
             tasks["mail_pressure"] = self._mail_pressure(frm, to)
         if self.env.anomaly:
@@ -188,7 +191,8 @@ class Collector(HealthMixin, ExtrasMixin):
                                  "aggs": {"g": {"terms": {"field": S.RULE_GROUPS, "size": 50}}}})
         g = {b["key"]: b["doc_count"] for b in _b(r["aggregations"]["g"])}
         if self.env.watch_groups:
-            g = {"top": g, "watched": {k: g.get(k, 0) for k in self.env.watch_groups}}
+            g = {"top": g, "watched": {k: sum(g.get(x, 0) for x in S.tags_for([k]))
+                                     for k in self.env.watch_groups}}
         return g
 
     async def _srcips(self, frm, to) -> list[dict]:
@@ -217,8 +221,8 @@ class Collector(HealthMixin, ExtrasMixin):
         v = d.get("volume") or {}
         L = self.lang
 
-        def add(sev, code, **kw):
-            f.append({"severity": sev, "code": code, "message": t(L, f"flag.{code}", **kw)})
+        def add(sev, code, text=None, **kw):
+            f.append({"severity": sev, "code": code, "message": t(L, f"flag.{text or code}", **kw)})
 
         sil = h.get("silence_minutes")
         if h.get("last_alert") is None and "last_alert" in h:
@@ -244,7 +248,9 @@ class Collector(HealthMixin, ExtrasMixin):
                 add("critical" if any(x["severity"] == "critical" for x in drift) else "warn", "schema_drift",
                     n=len(drift), f=summary(drift))
         for x in IH.findings(ix, h.get("indexer_nodes") or [], h.get("indexer_shards"), cfg=self.env.indexer_health):
-            add(x.pop("severity"), x.pop("code"), **x)
+            sev, code = x.pop("severity"), x.pop("code")
+            # the 5.x templates already use one shard per index: other advice than on 4.x
+            add(sev, code, text="indexer_shards_v5" if code == "indexer_shards" and S.version == 5 else None, **x)
         if any("circuit_breaking_exception" in e or "out of heap memory" in e for e in self.errors) and not any(
                 x["code"] in ("indexer_heap", "indexer_breaker") for x in f):
             add("critical", "indexer_breaker_now")

@@ -80,6 +80,20 @@ New in 5.x with no 4.x equivalent: `wazuh.integration.category`, `wazuh.rule.sta
 `experimental`), `wazuh.space.name`, `event.index` + `event.doc_id` (the source event in `wazuh-events-v5-*`),
 `wazuh.event.id`, `rule.name` (an ECS field filled by some decoders: **not** the Wazuh rule).
 
+## What the watch looks for (5.0.0 GA)
+
+Findings carry no 4.x rule groups. `app/wazuh/v5/schema.py` maps them:
+
+| 4.x | 5.x |
+|---|---|
+| `authentication_failed`, `authentication_failures` | `event.category: authentication` and `event.outcome: failure` (tag `attack.t1110`) |
+| `authentication_success` | `event.category: authentication` and `event.outcome: success`; the account is `user.name` |
+| `syscheck`, `rootcheck`, `sca`, `vulnerability-detector` | tags `wazuh-fim`, `wazuh-rootcheck`, `wazuh-sca`, `wazuh-vd` |
+| `active_response` | not in the findings: data stream `wazuh-active-responses*` (not read yet) |
+
+SCA results: `wazuh-states-sca*`, one document per check and agent, `check.result` (compared without case). The GA
+templates set one primary shard per index.
+
 ## Severity
 
 There is no numeric level in 5.x. To keep thresholds working, each severity stands for a band of 4.x-style

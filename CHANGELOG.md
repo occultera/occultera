@@ -5,6 +5,39 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.3] — 2026-12-25
+
+The watch finds what it should on Wazuh 5.x. Recommended for every 5.x environment. Update from 1.4.2 without
+configuration changes. Helm chart 0.16.3.
+
+### Fixed
+- **Wazuh 5.x: a login after failed attempts is found.** The watch looked for the 4.x rule groups
+  (`authentication_failed`, `authentication_success`), which no 5.x finding carries, so this trigger never fired. It now
+  reads the event's category and outcome, and names the account that logged in.
+- **Wazuh 5.x: a password attack nobody succeeds with is announced.** Failed logins are severity low on 5.x and 5.0 has
+  no frequency rules, so nothing rose above the threshold. Failed logins with a source address now count for *Sudden
+  increase* whatever their level.
+- **Wazuh 5.x: scan results are left out of *Sudden increase* again** (vulnerability detector, rootcheck, file integrity,
+  SCA). 4.x group names in the watch settings and in `watch_groups` are translated to the 5.x tags.
+- **Wazuh 5.x: vulnerabilities of severity high are no longer announced at once** by the level trigger, as on 4.x where
+  they are level 10. Critical ones are.
+- **Wazuh 5.x: no more false "Wazuh 5 changed" flag** for a field that no finding has filled yet
+  (`user.target.name → package.name?`).
+- **Wazuh 5.x: the advice for too many shards fits 5.x**, whose templates already use one shard per index.
+- **The working directory in sudo log lines (`PWD=/…`) is no longer masked as a password.** 4.x and 5.x.
+
+### Added
+- **Wazuh 5.x: configuration assessment (SCA) in the audit report**: checks passed and failed as evidence for A.8.9, read
+  from `wazuh-states-sca*`.
+
+### Known limits
+- The *Active Response* trigger does not work on Wazuh 5.x: 5.0 writes these events to an index of its own
+  (`wazuh-active-responses*`), which Occultera does not read yet.
+
+### Fixed in the demo
+- **Demo: the sample integrations appear with any configuration file.** 1.4.2 defined them in `config/demo.yaml`; a demo
+  running with its own older copy had none of them, and the Cluster status page answered with an error.
+
 ## [1.4.2] — 2026-12-24
 
 The demo is complete: every integration has sample data. Update from 1.4.1 without configuration changes. Helm chart

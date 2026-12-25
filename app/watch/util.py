@@ -15,6 +15,8 @@ from ..i18n import t
 from ..notify import NotifyCfg
 from ..settingsdoc import CHANNELS, TUNABLE, WatchSettings
 from ..store import new_id, now_iso
+from ..wazuh.schema import AUTH_FAIL as AUTH_FAIL
+from ..wazuh.schema import AUTH_OK as AUTH_OK
 from ..wazuh.schema import S
 
 if TYPE_CHECKING:
@@ -25,8 +27,6 @@ log = logging.getLogger("wdt.watch")
 def fields() -> list[str]:
     return [S.TS, S.AGENT_NAME, S.RULE_ID, S.RULE_LEVEL, S.RULE_DESC, S.RULE_GROUPS, S.SRCIP,
             S.SRCUSER, S.DSTUSER, S.LOCATION, S.FULL_LOG]
-AUTH_FAIL = ["authentication_failed", "authentication_failures"]
-AUTH_OK = ["authentication_success"]
 MAX_HITS = 500
 MAX_WINDOW_MINUTES = 120          # after downtime the watch does not replay more than this
 PROM_FRESH = 2 * 3600             # a cluster alert active longer than this when first seen is not "new"
@@ -59,7 +59,7 @@ def classify(src: dict, cfg: WatchSettings, rules: set[str], groups: set[str]) -
     lvl = _level(src)
     if cfg.on("active_response") and "active_response" in g:
         return "active_response", "high"
-    if cfg.on("level") and lvl >= cfg.critical_level:
+    if cfg.on("level") and lvl >= cfg.critical_level and not S.routine_scan(g, lvl):
         return "level", "critical" if lvl >= max(cfg.critical_level, 15) else "high"
     if cfg.on("rules") and str(_get(src, S.RULE_ID)) in rules:
         return "rules", "high"

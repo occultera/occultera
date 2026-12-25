@@ -138,6 +138,8 @@ async def build(runtime, env_id: str, month: str | None = None) -> dict:
         out["snapshot_at"] = last["started_at"]
         out["coverage"] = c.get("coverage")
         out["vulnerabilities"] = c.get("vulnerabilities")
+        if c.get("sca"):
+            out["sca"] = c["sca"]
     mail = [x for x in runs]
     sat = 0
     for x in mail:

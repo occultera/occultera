@@ -13,10 +13,8 @@ from typing import TYPE_CHECKING
 from ..collector import _b, _parse, iso, rng
 from ..i18n import t
 from ..settingsdoc import WatchSettings
-from ..wazuh.schema import S, bind
+from ..wazuh.schema import S, bind, schema_for
 from .util import (
-    AUTH_FAIL,
-    AUTH_OK,
     MAX_HITS,
     NAME_OK,
     POD_SUFFIX,
@@ -45,7 +43,8 @@ class Scanner:
         self.env, self.ix, self.api, self.cfg, self.lang, self.prom = env, ix, api, cfg, lang, prom
         self.clusters = clusters or ({"default": prom} if prom is not None else {})
         self.rules = {str(x) for x in (cfg.rules if cfg.rules is not None else env.watch_rules)}
-        self.groups = {str(x) for x in (cfg.groups if cfg.groups is not None else env.watch_groups)}
+        self.groups = set(schema_for(env).tags_for(
+            str(x) for x in (cfg.groups if cfg.groups is not None else env.watch_groups)))
         self.errors: list[str] = []
 
     async def _safe(self, name: str, coro, default):
@@ -106,7 +105,7 @@ class Scanner:
         cfg = self.cfg
         should: list[dict] = []
         if cfg.on("level"):
-            should.append(S.level_gte(cfg.critical_level))
+            should.append(S.urgent(cfg.critical_level))
         if cfg.on("rules") and self.rules:
             should.append({"terms": {S.RULE_ID: sorted(self.rules)}})
         if cfg.on("groups") and self.groups:
@@ -154,18 +153,18 @@ class Scanner:
         if not cfg.on("brute_force"):
             return []
         ok = await self.ix.search(self.env.alerts_index, {
-            "size": 0, "query": {"bool": {"filter": [rng(frm, to), {"terms": {S.RULE_GROUPS: AUTH_OK}},
+            "size": 0, "query": {"bool": {"filter": [rng(frm, to), S.login_ok(),
                                                      {"exists": {"field": S.SRCIP}}]}},
             "aggs": {"ip": {"terms": {"field": S.SRCIP, "size": 200},
                             "aggs": {"last": {"max": {"field": S.TS}},
                                      "agent": {"terms": {"field": S.AGENT_NAME, "size": 3}},
-                                     "user": {"terms": {"field": S.DSTUSER, "size": 3}}}}}})
+                                     "user": {"terms": {"field": S.login_user(), "size": 3}}}}}})
         winners = {str(x["key"]): x for x in _b(ok["aggregations"]["ip"])}
         if not winners:
             return []
         start = frm - timedelta(minutes=cfg.brute_window_minutes)
         fails = await self.ix.search(self.env.alerts_index, {
-            "size": 0, "query": {"bool": {"filter": [rng(start, to), {"terms": {S.RULE_GROUPS: AUTH_FAIL}},
+            "size": 0, "query": {"bool": {"filter": [rng(start, to), S.login_failed(),
                                                      {"terms": {S.SRCIP: sorted(winners)}}]}},
             "aggs": {"ip": {"terms": {"field": S.SRCIP, "size": 200},
                             "aggs": {"first": {"min": {"field": S.TS}}}}}})
@@ -192,10 +191,10 @@ class Scanner:
         cfg = self.cfg
         flt: list[dict] = [rng(frm, to)]
         if cfg.spike_min_level > 0:
-            flt.append(S.level_gte(cfg.spike_min_level))
+            flt.append(S.spike_floor(cfg.spike_min_level))
         if rule_ids:
             flt.append({"terms": {S.RULE_ID: rule_ids}})
-        excl = cfg.spike_excluded()
+        excl = S.tags_for(cfg.spike_excluded())
         return {"bool": {"filter": flt, "must_not": [{"terms": {S.RULE_GROUPS: excl}}] if excl else []}}
 
     async def spike(self, frm: datetime, to: datetime) -> list[dict]:
@@ -257,7 +256,7 @@ class Scanner:
         agents = list(dict.fromkeys(a for c in main for a in c["agents"]))[:5]
         names = "; ".join(f"{c['rule']} “{c['description']}” ×{c['count']:,}" for c in main)
         m = round(span / 60)
-        lvl = cfg.spike_min_level
+        lvl = min([cfg.spike_min_level, *(c["level"] for c in main)])     # 5.x: failed logins count below it
         if avg > 0:
             x = cur / avg
             title = t(self.lang, "watch.ev.spike", n=f"{cur:,}", m=m, lvl=lvl,

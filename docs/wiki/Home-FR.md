@@ -26,7 +26,7 @@ Wazuh sans votre accord.
 
 ![Aujourd’hui](images/today.png)
 
-**Version :** 1.4.2 · **Licence :** AGPL-3.0-only · **Python :** 3.11–3.15 · **Wazuh :** 4.x · 5.x (vérifié sur 5.0.0 GA) ([Wazuh 5](Wazuh-5))
+**Version :** 1.4.3 · **Licence :** AGPL-3.0-only · **Python :** 3.11–3.15 · **Wazuh :** 4.x · 5.x (vérifié sur 5.0.0 GA) ([Wazuh 5](Wazuh-5))
 
 ## Ce que c'est, et ce que ce n'est pas
 

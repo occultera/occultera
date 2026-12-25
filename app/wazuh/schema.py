@@ -14,9 +14,14 @@ The level is kept as a number on every version: 5.x severities map to 4.x-style 
 from __future__ import annotations
 
 import contextvars
+from collections.abc import Iterable
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
+
+# 4.x rule groups of a failed and a successful login
+AUTH_FAIL = ["authentication_failed", "authentication_failures"]
+AUTH_OK = ["authentication_success"]
 
 
 @dataclass(frozen=True)
@@ -93,6 +98,33 @@ class Schema:
         if lte is not None:
             r["lte"] = int(lte)
         return {"range": {self.RULE_LEVEL: r}}
+
+    # What the watch looks for. On 4.x these are rule groups; 5.x has no such groups (v5/schema.py).
+    def login_failed(self) -> dict[str, Any]:
+        return {"terms": {self.RULE_GROUPS: AUTH_FAIL}}
+
+    def login_ok(self) -> dict[str, Any]:
+        return {"terms": {self.RULE_GROUPS: AUTH_OK}}
+
+    def login_user(self) -> str:
+        """The field with the account that logged in."""
+        return self.DSTUSER
+
+    def tags_for(self, groups: Iterable[str]) -> list[str]:
+        """The values of ``RULE_GROUPS`` that the 4.x group names in ``groups`` stand for."""
+        return list(groups)
+
+    def urgent(self, n: int) -> dict[str, Any]:
+        """Alerts at level ``n`` and above that are announced at once."""
+        return self.level_gte(n)
+
+    def routine_scan(self, groups: set[str], level: int) -> bool:
+        """A result of a scheduled scan that ``urgent`` leaves out."""
+        return False
+
+    def spike_floor(self, n: int) -> dict[str, Any]:
+        """Alerts that count for a sudden increase."""
+        return self.level_gte(n)
 
     def can(self, capability: str) -> bool:
         return capability in self.capabilities

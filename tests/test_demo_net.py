@@ -65,9 +65,23 @@ def test_demo_tickets(offline):
     assert offline == []
 
 
-def test_demo_addresses_never_resolve():
-    """Reserved names only: even a forgotten transport cannot reach a real system."""
+def test_demo_addresses_never_resolve_and_own_settings_stay():
+    """Reserved names only: even a forgotten transport cannot reach a real system. The samples are in code, so a demo with
+    an older copy of config/demo.yaml has them too; a block of the file is kept."""
     import re
     from pathlib import Path
-    urls = re.findall(r"https?://([^/\"\s:]+)", Path("config/demo.yaml").read_text(encoding="utf-8"))
-    assert urls and all(u.endswith(".demo.invalid") or u in ("demo", "demo5") for u in urls), urls
+    assert "defectdojo:" not in Path("config/demo.yaml").read_text(encoding="utf-8")
+    s = load_settings("config/demo.yaml")
+    s.environments[0].defectdojo = type(s.environments[0].defectdojo)(url="https://own.demo.invalid", token="t", product_type="own")
+    rt = Runtime(s, demo=True)
+    assert rt.get("demo").env.defectdojo.product_type == "own" and rt.get("demo5").env.defectdojo.enabled
+    text = s.model_dump_json(include={"notify", "backup"}) + "".join(
+        e.model_dump_json(include={"sources", "incident", "defectdojo"}) for e in s.environments)
+    urls = re.findall(r"https?://([^/\"\s:]+)", text)
+    assert len(urls) > 10 and all(u.endswith(".demo.invalid") for u in urls), urls
+
+
+def test_an_installation_gets_no_samples():
+    s = load_settings("config/demo.yaml")
+    Runtime(s)
+    assert not s.notify.channels and not s.backup.s3.enabled and not s.environments[0].defectdojo.url

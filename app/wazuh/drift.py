@@ -114,15 +114,23 @@ def build_reference(schema: Any, mappings: dict[str, set[str]], release: str,
     return out
 
 
+@lru_cache(maxsize=1)
+def _known() -> frozenset[str]:
+    from .v5.schema import V5
+    return frozenset(used_fields(V5))
+
+
 def compare(kind: str, present: set[str], candidates: set[str] | None = None) -> list[dict]:
     """Missing reference fields of one index kind, worst first: ``{severity, kind, field, hint}``."""
     out = []
-    pool = sorted((candidates if candidates is not None else present) - set(reference().get(kind, [])))
+    # a field Occultera already knows under its own meaning (package.name) is not the new name of another one
+    pool = sorted((candidates if candidates is not None else present) - set(reference().get(kind, [])) - _known())
     for f in reference().get(kind, []):
         if f in present:
             continue
         leaf = f.rsplit(".", 1)[-1]
-        same_leaf = [c for c in pool if c.rsplit(".", 1)[-1] == leaf]
+        above = set(f.split(".")[:-1])      # "name" or "id" alone says nothing: another part must match too
+        same_leaf = [c for c in pool if c.rsplit(".", 1)[-1] == leaf and above & set(c.split(".")[:-1])]
         close = difflib.get_close_matches(f, same_leaf, 1, 0.3) or difflib.get_close_matches(f, pool, 1, 0.75)
         hint: str | None = close[0] if close else None
         out.append({"severity": "critical" if f in REQUIRED.get(kind, set()) else "warn", "kind": kind, "field": f,

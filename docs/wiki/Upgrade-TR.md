@@ -72,6 +72,13 @@ etkisizdir. Eski sürüm yeni veriyle düzgün çalışmazsa yükseltmeden önce
 
 ## Sürüm notları
 
+### 1.4.3 (1.4.2'den)
+
+- **Yapılandırma değişikliği yok.** İmajı değiştirin (`?ref=v1.4.3`, Helm chart 0.16.3).
+- **Wazuh 5.x:** nöbet, daha önce kaçırdığı başarısız denemelerden sonra girişi ve parola saldırılarını artık bildirir.
+  İnternete açık bir sunucunuz varsa yeni mesajlar bekleyin. Yüksek önemdeki zafiyetler artık tek tek bildirilmez.
+- Denetim raporundaki SCA satırı `wazuh-states-*` okuma yetkisi ister (belgelenen 5.x rolünde vardır).
+
 ### 1.4.2 (1.4.1'den)
 
 - **Yapılandırma değişikliği yok.** İmajı değiştirin (`?ref=v1.4.2`, Helm chart 0.16.2).

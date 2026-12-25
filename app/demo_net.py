@@ -16,7 +16,11 @@ from typing import Any
 
 import httpx
 
+from .backupcfg import S3Cfg
+from .config import DefectDojoCfg
+from .config.models import JiraCfg, ZammadCfg
 from .demo_pulse import DEMO_ALERTS
+from .notify import NotifyCfg
 from .services import Clusters
 from .sources import Kubernetes, Loki, Prometheus
 
@@ -49,15 +53,45 @@ def _z(minutes: float = 0) -> str:
     return (datetime.now(UTC) - timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _url(name: str) -> str:
+    return f"https://{name}.demo.invalid"
+
+
+def connect(settings: Any) -> None:
+    """Add every integration the configuration does not have. In code, not in config/demo.yaml: a demo that runs with its
+    own (older) copy of that file shows the same as the image."""
+    if not settings.notify.channels:
+        settings.notify = NotifyCfg.model_validate({
+            **settings.notify.model_dump(), "on_run_summary": True, "slack": {"webhook_url": _url("slack")},
+            "teams": {"webhook_url": _url("teams")}, "webhook": {"url": _url("webhook")}})
+    if not settings.backup.s3.enabled:
+        settings.backup = settings.backup.model_copy(update={"s3": S3Cfg(
+            endpoint=_url("s3"), bucket="occultera-demo", access_key="demo", secret_key="demo")})
+    for env in settings.environments:
+        sc = env.sources
+        if not (sc.prometheus or sc.loki or sc.kubernetes.enabled):
+            env.sources = type(sc).model_validate({
+                "prometheus": {"name": "demo", "url": _url("prometheus")}, "loki": {"url": _url("loki")},
+                "kubernetes": {"enabled": True, "in_cluster": False, "api_url": _url("kubernetes"), "token": "demo"}})
+        if not (env.incident.zammad or env.incident.jira):
+            env.incident = env.incident.model_copy(update={
+                "zammad": ZammadCfg(url=_url("zammad"), token="demo"),
+                "jira": JiraCfg(url=_url("jira"), email="demo@example.com", token="demo", project="SEC")})
+        if not env.defectdojo.url:
+            env.defectdojo = DefectDojoCfg(enabled=True, url=_url("defectdojo"), token="demo", product_type=env.id,
+                                           min_severity="High", time="06:30")
+
+
 class DemoPrometheus(Prometheus):
     demo = True          # app/pulse.py: the pulse page shows its fixed sample panels
 
 
 class DemoNet:
-    def __init__(self) -> None:
+    def __init__(self, settings: Any) -> None:
+        connect(settings)
         self.transport = httpx.MockTransport(self)
         self.tests: dict[str, list[dict]] = {}          # DefectDojo product -> its findings
-        self.types = ["demo", "demo5"]                  # product types: one per environment
+        self.types = [e.defectdojo.product_type for e in settings.environments]     # one per environment
         self.owner: dict[str, str] = {}                 # product Occultera created -> its product type
         self.tickets = 1041
         rnd = random.Random(7)
