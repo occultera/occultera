@@ -2,7 +2,20 @@
 """The web tests start the app in demo mode; they expect an empty store, so the demo sample data is off."""
 import os
 
+import pytest
+
 os.environ.setdefault("WDT_DEMO_SEED", "false")
+
+from app.wazuh import schema as _schema  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _wazuh_4_schema():
+    """Every test starts on the 4.x schema: Runtime.get() and bind() in a sync test set it for the whole process,
+    so a test that ends on a 5.x environment would change the tests after it."""
+    _schema._CUR.set(_schema.V4)
+    yield
+    _schema._CUR.set(_schema.V4)
 
 
 # ---- query recorder (refactor safety net) -----------------------------------------------------------
@@ -12,8 +25,6 @@ _REC = os.environ.get("OCC_RECORD")
 if _REC:
     import json
     import re
-
-    import pytest
 
     from app.demo import FakeIndexer
     from app.wazuh.indexer import Indexer
