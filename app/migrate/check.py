@@ -85,6 +85,8 @@ def check(xml: str, rows: list[dict], events: list[dict]) -> dict[str, dict]:
             continue
         tests, skipped = compile_rule(by_id[row["id"]])
         if not tests:
+            if skipped:
+                row["review"].append("match check not run: " + ", ".join(skipped))
             continue
         x = [all(t(e) for t in tests) for e in events]
         try:

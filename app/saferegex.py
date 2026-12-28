@@ -20,10 +20,16 @@ class PatternError(ValueError):
     """The pattern is not valid, or uses something RE2 does not have."""
 
 
+def _clean(text: str) -> str:
+    """RE2 works on UTF-8; a broken log line can carry a lone surrogate, which has no UTF-8 form."""
+    return text if text.isascii() else text.encode("utf-8", "replace").decode("utf-8")
+
+
 @lru_cache(maxsize=512)
 def compile_pattern(pattern: str) -> Any:
     if len(pattern) > MAX_PATTERN:
         raise PatternError(f"the regular expression is longer than {MAX_PATTERN} characters")
+    pattern = _clean(pattern)
     opts = re2.Options()
     opts.log_errors = False
     try:
@@ -35,4 +41,4 @@ def compile_pattern(pattern: str) -> Any:
 
 
 def search(pattern: str, text: str) -> bool:
-    return compile_pattern(pattern).search(text) is not None
+    return compile_pattern(pattern).search(_clean(text)) is not None

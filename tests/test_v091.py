@@ -80,6 +80,36 @@ def test_whatif_several_srcip_are_ored():
     assert not tests[0]({"data": {"srcip": "10.0.0.3"}})
 
 
+def test_whatif_regexes_run_on_re2():
+    import time
+
+    from app.whatif import os_regex
+    tests, skipped = compile_rule(_el(
+        r'<rule id="1" level="3"><if_sid>5</if_sid><regex>user \S+ from \d+.\d+</regex>'
+        r'<field name="u" type="pcre2" negate="yes">(?i)^admin$</field></rule>'))
+    assert not skipped and len(tests) == 2
+    ok = {"full_log": "user bob from 10.1", "data": {"u": "bob"}}
+    assert all(t(ok) for t in tests)
+    assert not all(t({**ok, "data": {"u": "ADMIN"}}) for t in tests)          # negate + (?i)
+    assert not all(t({**ok, "full_log": "user bob from 10x1"}) for t in tests)     # "." is literal in OS_Regex
+    assert os_regex(r"a.b\.+") == r"a\.b.+"
+    slow, _ = compile_rule(_el('<rule id="2" level="3"><regex type="pcre2">(a+)+$</regex></rule>'))
+    t0 = time.perf_counter()
+    assert not slow[0]({"full_log": "a" * 20000 + "!"})
+    assert time.perf_counter() - t0 < 5
+
+
+def test_whatif_lists_a_regex_it_cannot_run():
+    for p in ("(?=POST)P", "(", r"(a)\1"):
+        tests, skipped = compile_rule(_el(f'<rule id="1" level="3"><regex type="pcre2">{p}</regex></rule>'))
+        assert not tests and len(skipped) == 1 and "regular expression not supported" in skipped[0]
+
+
+def test_regex_on_a_broken_log_line():
+    from app.saferegex import search
+    assert search("b$", "a\ud800b") and search("ş", "ğüş") and not search("x", "\ud800")
+
+
 # ---------------------------------------------------------------- inbox
 def _f(fid, label, rules, agents, title, status="new", draft=None):
     f = {"id": fid, "label": label, "severity": "low", "title": title, "rule_ids": rules, "agents": agents,

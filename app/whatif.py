@@ -12,7 +12,8 @@ The matched share is scaled to the full count. The result answers, before anythi
 
 It is an estimate: Wazuh matches `<match>`/`<regex>` against the decoded log, here the stored `full_log` and
 `data.*` are used; CDB lists, time windows and frequency (`if_matched_sid`) are not replayed — they are listed
-under `not_evaluated`, and the numbers are then an upper bound.
+under `not_evaluated`, and the numbers are then an upper bound. Regexes run on RE2 (app/saferegex.py): a pcre2
+pattern with look-around or back-references is listed there too.
 """
 from __future__ import annotations
 
@@ -23,6 +24,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from .rules import parse
+from .saferegex import PatternError, compile_pattern, search
 from .wazuh.schema import V4 as S4
 
 TS = "timestamp"
@@ -60,8 +62,8 @@ def _flat(v: Any) -> str:
     return "" if v is None else str(v)
 
 
-def os_regex(pattern: str) -> re.Pattern:
-    """Translate Wazuh OS_Regex to Python: `\\.` is any char, `.` is literal, `\\p` punctuation, no {n}."""
+def os_regex(pattern: str) -> str:
+    """Translate Wazuh OS_Regex to a standard pattern: `\\.` is any char, `.` is literal, `\\p` punctuation, no {n}."""
     out, i = [], 0
     while i < len(pattern):
         c = pattern[i]
@@ -74,7 +76,7 @@ def os_regex(pattern: str) -> re.Pattern:
             continue
         out.append({".": r"\.", "{": r"\{", "}": r"\}", "[": r"\[", "]": r"\]", "?": r"\?"}.get(c, c))
         i += 1
-    return re.compile("".join(out))
+    return "".join(out)
 
 
 def os_match(pattern: str):
@@ -108,13 +110,14 @@ def _matcher(tag: str, attrs: dict, text: str):
 
     def textual(value_of):
         if typ in ("pcre2", "PCRE2"):
-            rx = re.compile(text)
-            return lambda d: bool(rx.search(value_of(d))) != neg
+            compile_pattern(text)                            # refused here, not on the first event
+            return lambda d: search(text, value_of(d)) != neg
         if tag in ("match",) or typ == "osmatch":
             m = os_match(text)
             return lambda d: m(value_of(d)) != neg
-        rx = os_regex(text)
-        return lambda d: bool(rx.search(value_of(d))) != neg
+        pat = os_regex(text)
+        compile_pattern(pat)
+        return lambda d: search(pat, value_of(d)) != neg
 
     if tag in ("match", "regex"):
         return textual(lambda d: _flat(_get(d, "full_log")))
@@ -169,8 +172,8 @@ def compile_rule(rule_el) -> tuple[list, list[str]]:
             continue
         try:
             m = _matcher(el.tag, dict(el.attrib), el.text or "")
-        except re.error as e:
-            skipped.append(f"<{el.tag}> (regex: {e})")
+        except PatternError as e:
+            skipped.append(f"<{el.tag}> ({e})")
             continue
         if m is None:
             skipped.append(f"<{el.tag}>")

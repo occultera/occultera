@@ -60,7 +60,7 @@ def _value(tag: str, attrs: dict, text: str) -> tuple[str, Any, list[str]]:
     if typ == "osregex" or tag in ("regex", "field") or tag in CONDITION_FIELD:
         if tag in ("srcip", "dstip"):
             return "|cidr", [x.strip() for x in text.split(",") if x.strip()], []
-        pat = os_regex(text).pattern
+        pat = os_regex(text)
         if re.fullmatch(r"[A-Za-z0-9_.@:/ -]+", text) and tag not in ("regex", "field"):
             return "", text, []                              # a plain word: exact value
         return "|re", pat, ["OS_Regex translated to PCRE; check the dialect"]

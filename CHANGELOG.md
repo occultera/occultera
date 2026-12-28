@@ -6,10 +6,15 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Security
-- **A regular expression in a rule can no longer stall the application.** `|re` conditions of exceptions, the 5.x demo and
-  the match check of the rule converter are matched with RE2 (new dependency `google-re2`), in time linear in the text.
-  Look-around and back-references are refused with the reason; an invalid pattern in an exception is now a clear message
-  instead of an internal error.
+- **A regular expression in a rule can no longer stall the application.** `|re` conditions of exceptions, the 5.x demo,
+  the match check of the rule converter and the `<regex>`/pcre2 conditions of the 4.x rule replay are matched with RE2
+  (new dependency `google-re2`), in time linear in the text. Look-around and back-references are refused with the
+  reason; an invalid pattern in an exception is now a clear message instead of an internal error. The replay lists a
+  pcre2 pattern it cannot run under "not evaluated".
+
+### Changed
+- **The container image has the library versions the tests run with:** `requirements.lock` was behind `requirements.txt`
+  for httpx, pydantic, PyYAML and ReportLab. A test now keeps the two files together.
 
 ## [1.4.4] — 2026-12-28
 
