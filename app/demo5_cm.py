@@ -19,6 +19,7 @@ from typing import Any
 
 from .demo_engine import _match
 from .migrate.check import _one
+from .saferegex import PatternError
 from .wazuh.v5.content import CM, INTEGRATIONS_INDEX, RULES_INDEX, SA
 from .wazuh.v5.schema import LEVEL, V5
 
@@ -34,7 +35,10 @@ def selection_matches(block: Any, doc: dict) -> bool:
         return any(selection_matches(b, doc) for b in block)
     if not isinstance(block, dict):
         return False
-    return all(_one(str(k), v, doc) for k, v in block.items())
+    try:
+        return all(_one(str(k), v, doc) for k, v in block.items())
+    except PatternError:                                     # as on a real indexer: such a rule never matches
+        return False
 
 
 def detection_matches(det: dict, doc: dict) -> bool:

@@ -50,6 +50,17 @@ def test_whatif_and_tests_from_findings():
     assert s[0]["field"] == "user.name" and not s[0]["fixed"] and s[0]["values"][0] == {"value": "argocd", "n": 3}
 
 
+def test_filter_regex_is_checked_before_anything_runs():
+    from app.wazuh.v5 import exceptions as X
+    res = {"detection": {"sel": {"event.action": "x"}, "condition": "sel"}}
+    assert X.add_filter(res, "ok", {"url.path|re": "/api/v[0-9]+/.*"})
+    for bad in ("(", "(?=a)b", ["ok", r"(a)\1"]):
+        with pytest.raises(X.ExceptionError, match="regular expression"):
+            X.add_filter(res, "bad", {"url.path|re": bad})
+    with pytest.raises(X.ExceptionError):
+        X.matches({"url.path|re": "("}, {"url": {"path": "/x"}})
+
+
 async def test_exception_end_to_end_on_the_5x_demo():
     rt, er, rec = await _live_rule()
     s = await rt.exception_suggest("demo5", rec["sa_id"])

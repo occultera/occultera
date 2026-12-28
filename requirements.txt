@@ -7,6 +7,8 @@ pydantic>=2.14.4,<3
 pyyaml>=6.0.4,<7
 python-multipart>=0.0.34
 defusedxml>=0.7.1,<1
+# regular expressions written in rules: linear time, cannot stall the application (app/saferegex.py)
+google-re2>=1.1.20250805
 reportlab>=5.1.2,<6
 # backup archives: AES-256-GCM (the key is derived with scrypt from the standard library)
 cryptography>=50.0.2,<60

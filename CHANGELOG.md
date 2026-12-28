@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+- **A regular expression in a rule can no longer stall the application.** `|re` conditions of exceptions, the 5.x demo and
+  the match check of the rule converter are matched with RE2 (new dependency `google-re2`), in time linear in the text.
+  Look-around and back-references are refused with the reason; an invalid pattern in an exception is now a clear message
+  instead of an internal error.
+
 ## [1.4.4] — 2026-12-28
 
 A new version is shown when you sign in. Update from 1.4.3 without configuration changes. Helm chart 0.16.4.

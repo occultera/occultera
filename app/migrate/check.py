@@ -8,11 +8,11 @@ on your events; a check against a real Wazuh 5.x indexer follows in the 4.x/5.x 
 from __future__ import annotations
 
 import ipaddress
-import re
 from typing import Any
 
 from defusedxml import ElementTree as SafeET
 
+from .. import saferegex
 from ..rules import _normalise
 from ..whatif import compile_rule
 from .fields import _get, alert_to_wcs
@@ -44,7 +44,7 @@ def _one(field_mod: str, want: Any, doc: dict) -> bool:
                 return True
             if "endswith" in mods and hl.endswith(wl):
                 return True
-            if "re" in mods and re.search(ws, h):
+            if "re" in mods and saferegex.search(ws, h):
                 return True
             if "cidr" in mods:
                 try:
@@ -87,7 +87,11 @@ def check(xml: str, rows: list[dict], events: list[dict]) -> dict[str, dict]:
         if not tests:
             continue
         x = [all(t(e) for t in tests) for e in events]
-        s = [sigma_matches(row["sigma"], w) for w in wcs]
+        try:
+            s = [sigma_matches(row["sigma"], w) for w in wcs]
+        except saferegex.PatternError as e:
+            row["review"].append(f"match check not run: {e}")
+            continue
         out[row["id"]] = {"events": len(events), "xml_matches": sum(x), "sigma_matches": sum(s),
                           "agree": sum(a == b for a, b in zip(x, s, strict=True)), "skipped": skipped}
     return out

@@ -114,3 +114,22 @@ def test_5x_fields_are_the_ones_events_carry():
     assert rows["100300"]["status"] == "review" and any("if_group" in x for x in rows["100300"]["review"])
     assert any("user.effective.name" in n for n in rows["100300"]["notes"])
     assert rows["100301"]["status"] == "unsupported" and any("if_level" in x for x in rows["100301"]["review"])
+
+
+def test_rule_regex_is_linear_and_still_a_regex():
+    """CodeQL alert 17: the pattern comes from a rule. It must stay a pattern (no re.escape) and not backtrack."""
+    import time
+
+    from app.migrate.check import _one
+    assert _one("u|re", r"^/wp-.*\.php$", {"u": "/wp-login.php"}) and not _one("u|re", r"^/wp-.*\.php$", {"u": "/wp-php"})
+    t0 = time.perf_counter()
+    for p in ("(a+)+$", "(a|aa)*$", "a.*a.*a.*a.*b"):
+        _one("u|re", p, {"u": "a" * 20000 + "\x00"})
+    assert time.perf_counter() - t0 < 5
+
+
+def test_unsupported_regex_is_reported_not_raised():
+    xml = '<group name="x,"><rule id="100200" level="5"><regex type="pcre2">(?=POST)P</regex><description>d</description></rule></group>'
+    res = convert(xml)
+    assert check(xml, res["rules"], [{"full_log": "POST"}]) == {}
+    assert any("match check not run" in x for x in res["rules"][0]["review"])

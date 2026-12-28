@@ -23,6 +23,7 @@ from typing import Any
 
 import yaml
 
+from ...saferegex import PatternError, compile_pattern
 from .content import INTEGRATIONS_INDEX, RULES_INDEX, SA
 
 FINDINGS = "wazuh-findings-v5-*"
@@ -172,6 +173,12 @@ def add_filter(resource: dict, name: str, selection: dict) -> dict:
             raise ExceptionError(f"{field}: a Wazuh 4.x field name does not exist on 5.x events")
         if v in (None, "", []):
             raise ExceptionError(f"{k}: a value is required")
+        if "re" in str(k).split("|")[1:]:
+            for p in v if isinstance(v, list) else [v]:
+                try:
+                    compile_pattern(str(p))
+                except PatternError as e:
+                    raise ExceptionError(f"{k}: {e}") from e
     det = deepcopy((resource or {}).get("detection") or {})
     cond = str(det.get("condition") or "").strip()
     if not cond:
@@ -188,7 +195,10 @@ def add_filter(resource: dict, name: str, selection: dict) -> dict:
 
 def matches(selection: dict, doc: dict) -> bool:
     from ...migrate.check import _one
-    return all(_one(str(k), v, doc) for k, v in selection.items())
+    try:
+        return all(_one(str(k), v, doc) for k, v in selection.items())
+    except PatternError as e:
+        raise ExceptionError(str(e)) from e
 
 
 def as_yaml(resource: dict) -> str:
