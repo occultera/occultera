@@ -1,7 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """The update notice: a plain GET, untrusted input, one message per version."""
+import os
+
 import httpx
 import pytest
+
+# read when app.web.common is imported: set before anything here imports it
+os.environ.update(WDT_DEMO="true", APP_PASSWORD="pw", VIEWER_PASSWORD="vwpw", APP_SECRET="s", WDT_SCHEDULER="false",
+                  WDT_CONFIG="config/demo.yaml")
 
 from app import updates
 from app.config import load_settings
@@ -89,3 +95,113 @@ def test_check_now(monkeypatch):
         assert c.post("/api/settings/update-check").status_code == 502
         c.post("/login", data={"password": "vwpw"})
         assert c.post("/api/settings/update-check").status_code == 403
+
+
+def _live(monkeypatch, server):
+    monkeypatch.setenv("UPDATE_CHECK", "on")
+    rt = Runtime(load_settings("config/demo.yaml"), demo=True)
+    rt.demo = False
+    return UpdateCheck(rt, transport=httpx.MockTransport(server))
+
+
+async def test_checks_right_after_the_start_and_soon_again_after_a_failure(monkeypatch):
+    import asyncio
+    calls, naps, real = [], [], asyncio.sleep
+
+    def server(req):
+        calls.append(1)
+        return httpx.Response(503) if len(calls) < 3 else httpx.Response(200, json=DATA)
+
+    async def nap(s):
+        naps.append(s)
+        if len(naps) > 3:
+            raise asyncio.CancelledError
+        await real(0)
+    u = _live(monkeypatch, server)
+    monkeypatch.setattr(updates.asyncio, "sleep", nap)
+    with pytest.raises(asyncio.CancelledError):
+        await u._loop()
+    assert naps == [updates.FIRST_S, updates.RETRY_S, 2 * updates.RETRY_S, updates.EVERY_S]
+    assert u.releases[0]["version"] == "99.0.0" and u.checked_at and not u.error
+
+
+async def test_retries_never_wait_longer_than_a_day(monkeypatch):
+    import asyncio
+    naps = []
+
+    async def nap(s):
+        naps.append(s)
+        if len(naps) > 20:
+            raise asyncio.CancelledError
+    u = _live(monkeypatch, lambda req: httpx.Response(503))
+    monkeypatch.setattr(updates.asyncio, "sleep", nap)
+    with pytest.raises(asyncio.CancelledError):
+        await u._loop()
+    assert max(naps) == updates.EVERY_S
+
+
+async def test_page_view_checks_when_stale_and_a_sign_in_always(monkeypatch):
+    calls = []
+
+    def server(req):
+        calls.append(1)
+        return httpx.Response(200, json=DATA)
+    u = _live(monkeypatch, server)
+    await u.refresh()
+    await u.refresh()                                    # just checked
+    assert len(calls) == 1 and u.releases
+    u.expire()                                           # signed in
+    await u.refresh()
+    assert len(calls) == 2
+    monkeypatch.setenv("UPDATE_CHECK", "off")
+    u.expire()
+    await u.refresh()
+    assert len(calls) == 2
+
+
+async def test_a_slow_answer_does_not_hold_the_page(monkeypatch):
+    import asyncio
+    import time
+
+    async def slow(req):
+        await asyncio.sleep(30)
+        return httpx.Response(200, json=DATA)
+    u = _live(monkeypatch, slow)
+    t0 = time.monotonic()
+    await u.refresh(wait=0.05)
+    assert time.monotonic() - t0 < 2
+    await u.close()
+
+
+async def test_a_message_that_cannot_be_sent_keeps_the_badge(monkeypatch):
+    async def broken():
+        raise RuntimeError("indexer down")
+    u = _live(monkeypatch, lambda req: httpx.Response(200, json=DATA))
+    monkeypatch.setattr(u, "announce", broken)
+    assert await u.attempt() and u.releases and not u.error
+
+
+def test_sign_in_shows_the_release_to_administrators_only(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    calls = []
+
+    def server(req):
+        calls.append(1)
+        return httpx.Response(calls_status[0], json=DATA)
+    calls_status = [200]
+    monkeypatch.setenv("UPDATE_CHECK", "on")
+    with TestClient(app) as c:
+        up = app.state.rt.updates
+        up.transport = httpx.MockTransport(server)
+        monkeypatch.setattr(up, "active", lambda: True)
+        c.post("/login", data={"password": "vwpw"})
+        assert not calls and "99.0.0" not in c.get("/").text and not calls
+        c.post("/login", data={"password": "pw"}, follow_redirects=False)
+        page = c.get("/").text                           # the first page after the sign-in
+        assert len(calls) == 1 and page.count("99.0.0") >= 2
+        calls_status[0] = 503
+        c.post("/login", data={"password": "pw"}, follow_redirects=False)
+        about = c.get("/about").text
+        assert "HTTPStatusError" in about and "99.0.0" in about      # the failure is visible, the known release stays

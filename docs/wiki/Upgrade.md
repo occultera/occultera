@@ -70,6 +70,12 @@ you took before the upgrade.
 
 ## Version notes
 
+### 1.4.4 (from 1.4.3)
+
+- **No configuration change.** Replace the image (`?ref=v1.4.4`, Helm chart 0.16.4).
+- The update check also runs right after the start and when an administrator signs in; a failed check is tried again after
+  15 minutes and is visible on the About page.
+
 ### 1.4.3 (from 1.4.2)
 
 - **No configuration change.** Replace the image (`?ref=v1.4.3`, Helm chart 0.16.3).

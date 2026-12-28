@@ -291,6 +291,7 @@ def ctx(request: Request, **kw):
             "who": sso_user(request) if AUTH_DISABLED else None,
             "storage_errors": getattr(request.state, "storage_errors", []), "request_id": REQUEST_ID.get(),
             "updates": (getattr(getattr(rt, "updates", None), "releases", None) or []) if can[authz.ADMINISTER] else [],
+            "upcheck": getattr(rt, "updates", None) if can[authz.ADMINISTER] else None,
             "storage_lost": [{**x, "env": r.env.id} for r in visible(request)
                              for x in (getattr(r.store, "health", None) or {}).get("lost") or []],
             "ftext": lambda f, context=None: finding_text(f, lang, context),

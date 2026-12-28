@@ -64,10 +64,12 @@ Point `TELEMETRY_URL` elsewhere to run your own collector.
 
 ## Update check
 
-Separate from telemetry: once a day Occultera downloads `https://occultera.dev/releases.json`, a public file with the
+Separate from telemetry: right after the start, once a day and when an administrator signs in or opens **Today** or
+**About** (at most every 10 minutes) Occultera downloads `https://occultera.dev/releases.json`, a public file with the
 latest versions and their release notes, and compares it with its own version. The request carries no installation id,
 version or other data; like any web request it shows the server your outbound IP address. When there is a newer version,
-administrators see it in the top bar and under **About**, and the notification channels get one message per version
-(`notify.on_update`). Nothing is downloaded or installed.
+administrators see it in the top bar, on **Today** and under **About**, and the notification channels get one message per version
+(`notify.on_update`). Nothing is downloaded or installed. A failed check is tried again after 15 minutes, then less often;
+**About** shows when the last check ran and why it failed. *(1.4.4)*
 
 `UPDATE_CHECK=off` switches it off. With `TELEMETRY=off` it is off too, unless you set `UPDATE_CHECK=on`. *(1.3)*

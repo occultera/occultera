@@ -61,6 +61,7 @@
   <a class="tc tc-{{ color }} {{ 'zero' if not n }}" href="#{{ id }}"><b>{{ n }}</b><span>{{ label }}</span></a>{% endfor %}
 </nav>
 
+{% if updates %}<div class="flags"><div class="flag blue">{{ _('upd.title', v=updates[0].version) }} <a class="small" href="/about#update">{{ _('upd.how') }} →</a></div></div>{% endif %}
 {% if t.live and t.live.problems %}
 <div class="flags">{% for code, p in t.live.problems.items() %}<div class="flag red">{{ p.msg }} <span class="small muted">· {{ _('live.since', t=p.since|ts) }}</span></div>{% endfor %}</div>
 {% endif %}

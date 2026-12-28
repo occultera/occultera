@@ -66,10 +66,12 @@ yapıştırın.
 
 ## Güncelleme denetimi
 
-Telemetriden ayrıdır: Occultera günde bir kez `https://occultera.dev/releases.json` dosyasını indirir. Bu, son sürümleri
+Telemetriden ayrıdır: Occultera açılıştan hemen sonra, günde bir kez ve bir yönetici giriş yaptığında ya da **Bugün** veya
+**Hakkında** sayfasını açtığında (en çok 10 dakikada bir) `https://occultera.dev/releases.json` dosyasını indirir. Bu, son sürümleri
 ve sürüm notlarını içeren herkese açık bir dosyadır; kendi sürümüyle karşılaştırır. İstek kurulum kimliği, sürüm ya da
 başka veri taşımaz; her web isteği gibi sunucuya çıkış IP adresinizi gösterir. Yeni sürüm varsa yöneticiler bunu üst
-çubukta ve **Hakkında** sayfasında görür, bildirim kanallarına sürüm başına bir mesaj gider (`notify.on_update`).
-Hiçbir şey indirilip kurulmaz.
+çubukta, **Bugün** ve **Hakkında** sayfalarında görür, bildirim kanallarına sürüm başına bir mesaj gider (`notify.on_update`).
+Hiçbir şey indirilip kurulmaz. Başarısız denetim 15 dakika sonra, ardından seyrekleşerek yeniden denenir; **Hakkında**
+sayfası son denetimin zamanını ve hatasını gösterir. *(1.4.4)*
 
 `UPDATE_CHECK=off` kapatır. `TELEMETRY=off` ise bu da kapalıdır; açmak için `UPDATE_CHECK=on` yazın. *(1.3)*

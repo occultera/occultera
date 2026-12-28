@@ -203,6 +203,10 @@ async def handle_request(request: Request, call_next, p: str, role_: str | None)
         resp = deny(request, 503, "audit trail is not writable; state-changing requests are refused "
                                   "(fix AUDIT_LOG_FILE or set AUDIT_STRICT=false)")
         return finish(request, resp, role_, "denied:audit")
+    if request.method == "GET" and p in ("/", "/about") and authz.permitted(role_, authz.ADMINISTER):
+        up = getattr(request.app.state.rt, "updates", None)
+        if up:
+            await up.refresh()          # also behind SSO, where Occultera does not see the sign-in itself
     resp = await call_next(request)
     return finish(request, resp, role_, "")
 
@@ -242,6 +246,9 @@ async def login(request: Request, password: str = Form(...)):
     if APP_PASSWORD and hmac.compare_digest(password.encode(), APP_PASSWORD.encode()):
         LOGIN_THROTTLE.clear(ip)
         role_ = "admin"
+        up = getattr(request.app.state.rt, "updates", None)
+        if up:
+            up.expire()                 # the page after the sign-in looks for a newer version
     elif VIEWER_PASSWORD and hmac.compare_digest(password.encode(), VIEWER_PASSWORD.encode()):
         LOGIN_THROTTLE.clear(ip)
         role_ = "viewer"

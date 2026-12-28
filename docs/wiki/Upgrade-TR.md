@@ -72,6 +72,12 @@ etkisizdir. Eski sürüm yeni veriyle düzgün çalışmazsa yükseltmeden önce
 
 ## Sürüm notları
 
+### 1.4.4 (1.4.3'ten)
+
+- **Yapılandırma değişikliği yok.** İmajı değiştirin (`?ref=v1.4.4`, Helm chart 0.16.4).
+- Güncelleme denetimi açılıştan hemen sonra ve yönetici giriş yaptığında da çalışır; başarısız denetim 15 dakika sonra
+  yeniden denenir ve Hakkında sayfasında görünür.
+
 ### 1.4.3 (1.4.2'den)
 
 - **Yapılandırma değişikliği yok.** İmajı değiştirin (`?ref=v1.4.3`, Helm chart 0.16.3).

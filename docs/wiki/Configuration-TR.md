@@ -81,7 +81,7 @@ aksi halde                    → WAZUH_* değişkenleriyle tek ortam modu
 |---|---|---|
 | `LLM_PROVIDER` | `anthropic` | `anthropic`, `openai` (OpenAI uyumlu her uç nokta) `mock` ya da `none` — API anahtarı yok: AI turu MCP istemcisinde ya da başka asistanda yapılır ([MCP](MCP-TR#api-anahtarı-olmadan-ai-turu)). |
 | `TELEMETRY` | `errors+usage` | `off`, `errors` ya da `errors+usage` — çökme raporları ve haftalık kullanım bilgisi, yalnız yapısal veri ([Telemetri](Telemetry-TR)). |
-| `UPDATE_CHECK` | açık; `TELEMETRY=off` ise kapalı | `on` ya da `off` — günde bir kez yeni sürüm var mı bakar. Herkese açık bir dosyayı indirir, veri göndermez ([Telemetri](Telemetry-TR)). |
+| `UPDATE_CHECK` | açık; `TELEMETRY=off` ise kapalı | `on` ya da `off` — açılışta, günde bir kez ve girişte yeni sürüm var mı bakar. Herkese açık bir dosyayı indirir, veri göndermez ([Telemetri](Telemetry-TR)). |
 | `UPDATE_URL` | `https://occultera.dev/releases.json` | sürüm listesinin kendi kopyanız. |
 | `TELEMETRY_URL` | `https://telemetry.occultera.dev/v1/events` | kendi toplayıcınız. |
 | `TELEMETRY_ID` | tuzdan türetilir | kurulum kimliğini sıfırlamak için yeni bir değer verin. |

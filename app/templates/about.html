@@ -3,7 +3,8 @@
 {% block body %}
 <div class="page-head">
   <div class="titles"><div class="eyebrow">{{ app_title }} {{ version }}</div><h1>{{ _('ab.title') }}</h1>
-    <div class="sub">{{ _('ab.intro') }}</div></div>
+    <div class="sub">{{ _('ab.intro') }}</div>
+    {% if upcheck and upcheck.tried_at %}<div class="small {{ 'red' if upcheck.error else 'muted' }}">{{ _('upd.last_failed', t=upcheck.tried_at|ts, e=upcheck.error) if upcheck.error else _('upd.last', t=upcheck.checked_at|ts) }}</div>{% endif %}</div>
   <div class="tools">
     {% if can.admin and not demo %}<span class="small" role="status" data-update-out></span><button class="btn" data-update-check>{{ _('upd.check') }}</button>{% endif %}
     <a class="btn" href="{{ links.home }}" rel="noopener" target="_blank">{{ _('ab.wiki') }}</a>

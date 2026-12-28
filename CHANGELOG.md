@@ -5,6 +5,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.4] — 2026-12-28
+
+A new version is shown when you sign in. Update from 1.4.3 without configuration changes. Helm chart 0.16.4.
+
+### Changed
+- **The update check runs at the start and at sign-in,** not only once a day: a few seconds after the container starts,
+  and when an administrator signs in or opens Today or About (at most every 10 minutes; also behind SSO). The page waits
+  two seconds at most.
+- **The notice is on the Today page too,** next to the badge in the top bar.
+
+### Fixed
+- **A failed update check is no longer silent for a day.** It is tried again after 15 minutes, then less often, leaves a
+  line in the log, and the About page shows when the last check ran and why it failed.
+- **The badge no longer depends on the notification:** when the message cannot be stored or sent, the release is still
+  shown.
+
 ## [1.4.3] — 2026-12-25
 
 The watch finds what it should on Wazuh 5.x. Recommended for every 5.x environment. Update from 1.4.2 without
