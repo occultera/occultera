@@ -44,7 +44,7 @@ def _one(field_mod: str, want: Any, doc: dict) -> bool:
                 return True
             if "endswith" in mods and hl.endswith(wl):
                 return True
-            if "re" in mods and re.search(ws, h):
+            if "re" in mods and re.search(re.escape(ws), h):
                 return True
             if "cidr" in mods:
                 try:
