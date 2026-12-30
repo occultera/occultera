@@ -11,6 +11,18 @@ All notable changes to this project are documented here. The format follows
   (new dependency `google-re2`), in time linear in the text. Look-around and back-references are refused with the
   reason; an invalid pattern in an exception is now a clear message instead of an internal error. The replay lists a
   pcre2 pattern it cannot run under "not evaluated".
+- **The MCP rate limit counts messages, not HTTP requests:** a JSON-RPC batch passed any number of tool calls as one
+  request. A batch may hold 50 messages at most.
+- **A personal MCP token follows its owner's rights.** It kept the role and environments of the day it was created. Now
+  `ADMIN_ENVS` / `VIEWER_ENVS` apply as they are, and behind SSO a former admin's token becomes read-only and the token
+  of a user without a role is refused. `MCP_SSO_RECHECK_DAYS` (off by default) also pauses tokens whose owner no longer
+  opens Occultera.
+- **MCP results are marked as untrusted data,** with the boundary the built-in AI already uses. **A script that parses
+  the JSON of a tool result needs `MCP_UNTRUSTED_WRAP=false`.**
+
+### Added
+- **MCP access log:** every tool call, reads included, and every refused token in `logs/mcp-access.jsonl` (hash-chained,
+  arguments masked, no results).
 
 ### Changed
 - **The container image has the library versions the tests run with:** `requirements.lock` was behind `requirements.txt`

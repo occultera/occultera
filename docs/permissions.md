@@ -201,6 +201,15 @@ warns that there is no trail. If the path is not writable, production mode (`AUD
 lost record is logged as an error and counted in `wdt_audit_write_failures_total`. A read-only root filesystem
 is fine as long as the log directory itself is writable.
 
+### MCP access log
+
+`logs/mcp-access.jsonl` (`MCP_ACCESS_LOG_FILE`; `MCP_ACCESS_LOG=false` turns it off) records every MCP tool call, reads
+included (`mcp.call`), and every request with an unknown token (`mcp.denied`). It is a file of its own so that frequent
+reads never rotate the audit trail away; format, hash chain and rotation are the same. `detail` holds the masked
+arguments (500 characters at most; only the names for the tools that write), the duration, the size of the answer, the
+address and the token id, never the answer itself. It names who looked at what: treat it as personal data, and ship it
+like the audit file. When it cannot be written, the failure is logged and counted and the read still answers.
+
 ## 6. Metrics endpoint
 
 `GET /metrics` exposes an in-memory Prometheus text exposition: build info, uptime, HTTP requests and

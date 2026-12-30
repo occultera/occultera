@@ -68,7 +68,10 @@ aksi halde                    → WAZUH_* değişkenleriyle tek ortam modu
 | `SSO_VIEWER_GROUPS` | *(boş)* | SSO modu: üyeleri salt okunur görüntüleyici olan gruplar. |
 | `SSO_DEFAULT_ROLE` | `viewer` (`SSO_VIEWER_GROUPS` tanımlıysa `deny`) | SSO modu: hiçbir listede olmayan kullanıcının rolü: `viewer`, `admin` ya da `deny`. |
 | `GROUP_HEADER` | `X-authentik-groups,X-Forwarded-Groups,X-Auth-Request-Groups,Remote-Groups` | SSO modu: grupların okunduğu başlıklar (`|`, `,` ya da `;` ile ayrılmış). |
-| `MCP_RATE_PER_MINUTE` | `120` | İstemci adresi başına dakikalık MCP isteği (`0` = sınırsız). |
+| `MCP_RATE_PER_MINUTE` | `120` | İstemci başına dakikalık MCP mesajı (`0` = sınırsız); toplu istek, içindeki mesaj sayısı kadar sayılır. |
+| `MCP_SSO_RECHECK_DAYS` | `0` | SSO: sahibi bu kadar gün Occultera'yı açmadıysa kişisel MCP token'ı duraklatılır (`0` = kapalı). *(yayımlanmadı)* |
+| `MCP_ACCESS_LOG` / `MCP_ACCESS_LOG_FILE` | `true` / denetim dosyasının yanı | Okumalar dahil her MCP araç çağrısının kaydı. *(yayımlanmadı)* |
+| `MCP_UNTRUSTED_WRAP` | `true` | MCP sonuçlarını `<untrusted_data>` ile sarar; `false` yalnız JSON'u ayrıştıran betikler içindir. *(yayımlanmadı)* |
 | `BACKUP_S3_*`, `BACKUP_PASSPHRASE` | *(boş)* | S3 hedefi ve otomatik yedek parolası — bkz. [Yedekleme](Backup-TR). |
 | `METRICS_TOKEN` | *(boş)* | `/metrics` için Bearer token; boşsa admin oturumu gerekir. |
 | `MCP_TOKEN` | *(boş)* | `POST /mcp` için yönetici token'ı (tam erişim). [MCP](MCP-TR). |

@@ -68,7 +68,10 @@ otherwise                → single-environment mode from WAZUH_* variables
 | `SSO_VIEWER_GROUPS` | *(empty)* | SSO mode: groups whose members are read-only viewers. |
 | `SSO_DEFAULT_ROLE` | `viewer` (`deny` if `SSO_VIEWER_GROUPS` is set) | SSO mode: role of a user in no listed group: `viewer`, `admin` or `deny`. |
 | `GROUP_HEADER` | `X-authentik-groups,X-Forwarded-Groups,X-Auth-Request-Groups,Remote-Groups` | SSO mode: headers the groups are read from (`|`, `,` or `;` separated). |
-| `MCP_RATE_PER_MINUTE` | `120` | MCP requests per minute and client address (`0` = unlimited). |
+| `MCP_RATE_PER_MINUTE` | `120` | MCP messages per minute and client (`0` = unlimited); a batch counts as many as it contains. |
+| `MCP_SSO_RECHECK_DAYS` | `0` | SSO: pause a personal MCP token when its owner has not opened Occultera for this many days (`0` = off). *(unreleased)* |
+| `MCP_ACCESS_LOG` / `MCP_ACCESS_LOG_FILE` | `true` / next to the audit file | Log of every MCP tool call, reads included. *(unreleased)* |
+| `MCP_UNTRUSTED_WRAP` | `true` | Wrap MCP results in `<untrusted_data>`; `false` only for scripts that parse the JSON. *(unreleased)* |
 | `BACKUP_S3_*`, `BACKUP_PASSPHRASE` | *(empty)* | S3 target and the passphrase for automatic backups — see [Backup](Backup). |
 | `METRICS_TOKEN` | *(empty)* | Bearer token for `/metrics`; when empty an admin session is required. |
 | `MCP_TOKEN` | *(empty)* | Operator token for `POST /mcp` (full access). See [MCP](MCP). |

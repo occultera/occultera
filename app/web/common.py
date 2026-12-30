@@ -180,15 +180,16 @@ class Throttle:
     def _recent(self, key: str, now: float) -> list[float]:
         return [x for x in self.hits.get(key, []) if now - x < self.window]
 
-    def blocked(self, key: str, now: float | None = None) -> bool:
-        return self.limit > 0 and len(self._recent(key, now or time.time())) >= self.limit
+    def blocked(self, key: str, now: float | None = None, n: int = 1) -> bool:
+        """Would ``n`` more hits exceed the limit?"""
+        return self.limit > 0 and len(self._recent(key, now or time.time())) + n > self.limit
 
-    def add(self, key: str, now: float | None = None) -> None:
+    def add(self, key: str, now: float | None = None, n: int = 1) -> None:
         now = now or time.time()
         if len(self.hits) > self.cap:
             for k in [k for k, v in self.hits.items() if not v or now - v[-1] > self.window]:
                 self.hits.pop(k, None)
-        self.hits[key] = self._recent(key, now) + [now]
+        self.hits[key] = self._recent(key, now) + [now] * n
 
     def clear(self, key: str) -> None:
         self.hits.pop(key, None)

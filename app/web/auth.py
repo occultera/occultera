@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 
-from .. import auditlog, authz
+from .. import auditlog, authz, mcp_tokens
 from ..config import LANGUAGES
 from ..i18n import t
 from ..observability import REQUEST_ID, metrics, new_request_id
@@ -30,6 +30,7 @@ from .common import (
     proxy_problem,
     role,
     sign,
+    sso_user,
     ui_lang,
 )
 from .ui import tpl
@@ -171,6 +172,7 @@ async def handle_request(request: Request, call_next, p: str, role_: str | None)
             resp = deny(request, 401 if why == "no_user" else 403, "this request did not come through the "
                         "authenticating proxy" + (" (no user header)" if why == "no_user" else ""))
             return finish(request, resp, role_, f"denied:{why}")
+        await mcp_tokens.seen(request.app.state.rt, sso_user(request), role_)     # their MCP tokens follow the role
         if not role_:
             resp = deny(request, 403, t(ui_lang(request), "auth.no_role"))
             return finish(request, resp, role_, "denied:no_role")

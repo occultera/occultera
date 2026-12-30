@@ -132,7 +132,9 @@ def test_settings_page_save_and_mcp_output(monkeypatch):
     def search(c):
         r = c.post("/mcp", headers=h, json={"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {
             "name": "search_alerts", "arguments": {"env": "demo", "size": 5}}}).json()
-        return json.loads(r["result"]["content"][0]["text"])
+        text = r["result"]["content"][0]["text"]
+        assert text.startswith('<untrusted_data id="')               # the JSON sits inside the boundary
+        return json.loads(text.split("\n", 1)[1].rsplit("\n", 1)[0])
 
     with TestClient(app) as c:
         assert c.post("/login", data={"password": "pw"}, follow_redirects=False).status_code == 303

@@ -120,6 +120,17 @@ def _rotate(p: Path) -> bool:
         return False
 
 
+def append_chained(p: Path, rec: dict, last: str | None) -> str:
+    """Append ``rec`` to ``p``, linked to the line with hash ``last``; returns the new head. The caller holds the
+    file's lock. Also used by the MCP access log (:mod:`app.mcp_accesslog`)."""
+    body = json.dumps(rec, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    h = hashlib.sha256(((last or "") + body).encode()).hexdigest()
+    rec["prev"], rec["hash"] = last, h
+    with p.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n")
+    return h
+
+
 def record(action: str, *, actor: str = "", role: str = "", env: str = "", target: str = "",
            result: str = "", request_id: str = "", method: str = "", path_: str = "",
            detail: dict | None = None) -> dict | None:
@@ -142,12 +153,7 @@ def record(action: str, *, actor: str = "", role: str = "", env: str = "", targe
                 _last_hash = None          # a new generation starts a new chain
             if _last_hash is None:
                 _last_hash = _tail_hash(p)
-            body = json.dumps(rec, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-            h = hashlib.sha256(((_last_hash or "") + body).encode()).hexdigest()
-            rec["prev"], rec["hash"] = _last_hash, h
-            with p.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n")
-            _last_hash = h
+            _last_hash = append_chained(p, rec, _last_hash)
         return rec
     except OSError as e:
         log.error("audit record LOST (%s): action=%s target=%s result=%s request_id=%s: %s",

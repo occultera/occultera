@@ -16,6 +16,22 @@ It exposes the same **read-only** tools the built-in AI uses, for every environm
 Nothing else can be written. The server asks the client to tell a new user what is possible and to call `help` when they ask; the same guide is on the About page of the application. `privacy.mode: mask` applies to MCP results as well: personal data comes back as
 pseudonyms (`<email:3f9a1c2b7d4e9a10>`), which the server resolves again when they are passed as tool arguments.
 
+## Guards
+
+- **Rate limit:** `MCP_RATE_PER_MINUTE` (120) counts messages, so a JSON-RPC batch costs what it contains; at most 50
+  messages per batch.
+- **Untrusted data:** alerts, logs and reports can carry text an attacker wrote. Results come back as
+  `<untrusted_data id="…" kind="search_alerts">` … `</untrusted_data id="…">` with a random id the text cannot close.
+  It makes prompt injection harder, not impossible: the tools stay read-only and proposals need a person. A script that
+  parses the JSON itself sets `MCP_UNTRUSTED_WRAP=false`.
+- **Rights follow the owner:** a personal token never has more than its owner has now. The environments are cut to the
+  current `ADMIN_ENVS` / `VIEWER_ENVS`. Behind SSO the role is the one the proxy last reported: a former admin's token
+  becomes read-only, the token of a user without a role is refused. Occultera learns this when the user opens it, so it
+  does not notice somebody who left: revoke their tokens on the **MCP access** page, or set
+  `MCP_SSO_RECHECK_DAYS=30` to pause a token until its owner opens Occultera again (default `0`, off).
+- **Access log:** every tool call, reads included, and every refused token is a line in `logs/mcp-access.jsonl`
+  ([permissions.md §5](permissions.md)).
+
 ## Enable
 
 1. **Personal tokens (0.19, default on):** every signed-in user creates their own on the **MCP access** page
